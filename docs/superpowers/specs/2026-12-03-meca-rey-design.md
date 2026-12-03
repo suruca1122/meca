@@ -51,6 +51,7 @@ Hay tres papeles. Nadie se registra por su cuenta: todas las cuentas las crea al
 - Puede hacer en cualquier grupo todo lo que hace un profesor: dar de alta alumnos, cambiar claves, crear y reabrir exámenes, cambiar la configuración de la nota, poner objetivos…
 - **Puede asumir un grupo** (gestionarlo él mismo) o **cambiar el profesor de un grupo**, por ejemplo cuando llega un sustituto. El grupo pasa entero, con alumnos, notas, exámenes e historial. El profesor anterior deja de verlo hasta que el administrador se lo devuelva.
 - Crea el curso escolar nuevo y archiva el anterior (apartado 9).
+- **Fija los valores por defecto de la nota de todo el centro** para cada nivel y evaluación: pulsaciones mínimas y errores sin restar de cada nota, y la resta por error (apartado 5.1).
 - **Es el único que puede borrar datos**, y siempre por orden suya y con confirmación. Nunca se borra nada automáticamente.
 - Puede haber más de un administrador **[propuesta]**.
 
@@ -140,7 +141,14 @@ El profesor fija, para cada evaluación de cada grupo:
 - **Resta por cada error de más,** en puntos de nota. Ejemplo: 0,5.
 - **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
 
-Cada nivel trae una configuración por defecto que el profesor puede cambiar. **Todo es progresivo:** en cada evaluación, FP Básica pide menos pulsaciones que Grado Medio, y Grado Medio menos que Grado Superior. Dentro de cada nivel, la 1ª evaluación pide menos que la 2ª, y la 2ª menos que la 3ª.
+**Dos niveles de configuración:**
+1. **Valores por defecto del centro.** Los fija el **administrador** para cada nivel (FP Básica, Grado Medio, Grado Superior) y cada evaluación (1ª, 2ª, 3ª): las pulsaciones mínimas y los errores sin restar de cada nota del 1 al 10, y la resta por error **[propuesta]**.
+2. **Configuración del grupo.** Al crear un grupo, este recibe una **copia** de los valores por defecto de su nivel. El profesor puede cambiarlos y guardarlos, pero **los cambios solo afectan a su grupo**.
+
+- Si el administrador cambia más tarde los valores por defecto, **los grupos ya creados no cambian**. Los nuevos valores se aplican a los grupos que se creen después. El administrador puede aplicarlos expresamente a los grupos que elija, y en ese caso se sustituye lo que tuvieran. **[propuesta]**
+- El profesor tiene un botón para **volver a los valores del centro** en su grupo **[propuesta]**.
+
+**Valores con los que viene el programa** (el administrador puede cambiarlos). **Todo es progresivo:** en cada evaluación, FP Básica pide menos pulsaciones que Grado Medio, y Grado Medio menos que Grado Superior. Dentro de cada nivel, la 1ª evaluación pide menos que la 2ª, y la 2ª menos que la 3ª.
 
 Pulsaciones por minuto mínimas por defecto para cada nota:
 
@@ -156,9 +164,9 @@ Pulsaciones por minuto mínimas por defecto para cada nota:
 | Grado Superior | 2ª | 80 | 100 | 115 | 130 | **150** | 170 | 185 | 205 | 220 | **240** |
 | Grado Superior | 3ª | 100 | 120 | 140 | 160 | **180** | 200 | 220 | 240 | 260 | **280** |
 
-Errores sin restar por defecto, iguales en todos los niveles y evaluaciones **[propuesta]**: 1 → 12, 2 → 11, 3 → 10, 4 → 9, 5 → 8, 6 → 7, 7 → 6, 8 → 5, 9 → 4, 10 → 3.
+Errores sin restar con los que viene el programa, iguales en todos los niveles y evaluaciones hasta que el administrador los cambie **[propuesta]**: 1 → 12, 2 → 11, 3 → 10, 4 → 9, 5 → 8, 6 → 7, 7 → 6, 8 → 5, 9 → 4, 10 → 3.
 
-Las cifras concretas son una **[propuesta]**: las ha calculado quien redacta a partir de la regla de progresión, y cada profesor puede ajustarlas en su grupo. Al guardar, el programa avisa (sin impedirlo) si una tabla deja de ser progresiva: por ejemplo, si una nota pide menos pulsaciones que la anterior. **[propuesta]** También puede copiar la configuración de otra evaluación u otro grupo **[propuesta]**.
+Las cifras concretas son una **[propuesta]**: las ha calculado quien redacta a partir de la regla de progresión, el administrador puede cambiarlas para todo el centro y cada profesor puede ajustarlas en su grupo. Al guardar, el programa avisa (sin impedirlo) si una tabla deja de ser progresiva: por ejemplo, si una nota pide menos pulsaciones que la anterior. **[propuesta]** También puede copiar la configuración de otra evaluación u otro grupo **[propuesta]**.
 
 ### 5.2 Cálculo de la nota de un ejercicio
 
