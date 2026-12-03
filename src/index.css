@@ -85,3 +85,32 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .nav-group[aria-current='page'] { background: var(--sel-bg); color: var(--accent); }
 .nav-group[aria-current='page'] strong { color: var(--accent); }
 .nav-date { font-size: 11px; opacity: .85; }
+
+/* Pantalla de escritura (plan 2) */
+.typing-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: space-between; }
+.stats-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin: 0; }
+.stats-bar > div { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+.stats-bar dt { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+.stats-bar dd { margin: 2px 0 0; font: 700 26px 'Space Grotesk', sans-serif; }
+.stats-bar dd.small { font: 400 12px Inter, sans-serif; }
+.typing-area { cursor: text; }
+.typing-area:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
+.typing-text { font: 400 24px/1.7 'JetBrains Mono', ui-monospace, monospace; white-space: pre-wrap; word-break: break-word; margin-bottom: 8px; }
+.typing-text .ok { color: var(--ok); font-weight: 400; }
+.typing-text .error { color: var(--err); background: color-mix(in srgb, var(--err) 18%, transparent); text-decoration: underline wavy; font-weight: 400; }
+.typing-text .next { background: var(--accent); color: var(--on-accent); border-radius: 4px; box-shadow: var(--glow); }
+.keyboard-wrap { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.keyboard { display: flex; flex-direction: column; gap: 6px; width: min(900px, 100%); }
+.kb-row { display: flex; gap: 6px; }
+.kb-key {
+  flex: 1 1 0; min-width: 0; height: 44px; display: grid; place-items: center; border-radius: 8px; font-size: 13px; font-weight: 600;
+  border: 1px solid var(--border); color: var(--text); white-space: nowrap; overflow: hidden;
+}
+.kb-key.lit { outline: 3px solid var(--accent); outline-offset: 1px; background: var(--accent); color: var(--on-accent); box-shadow: var(--glow); }
+.finger-meñique-izq, .finger-meñique-der { background: color-mix(in srgb, #E5484D 22%, var(--surface)); }
+.finger-anular-izq, .finger-anular-der { background: color-mix(in srgb, #F5A524 24%, var(--surface)); }
+.finger-corazón-izq, .finger-corazón-der { background: color-mix(in srgb, #30A46C 22%, var(--surface)); }
+.finger-índice-izq { background: color-mix(in srgb, #3E63DD 22%, var(--surface)); }
+.finger-índice-der { background: color-mix(in srgb, #8E4EC6 22%, var(--surface)); }
+.finger-pulgar { background: var(--surface2); }
+.kb-hint { margin: 0; font-weight: 600; }

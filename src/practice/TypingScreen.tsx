@@ -1,0 +1,77 @@
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import type { GradeConfig } from '@shared/grade';
+import { isTypingKey } from './engine';
+import Keyboard from './Keyboard';
+import StatsBar from './StatsBar';
+import TextView from './TextView';
+import { useTyping, type FinishedPractice } from './useTyping';
+
+type Props = {
+  title: string;
+  subtitle: string;
+  text: string;
+  gradeConfig: GradeConfig;
+  allowBackspace?: boolean;
+  onFinish: (r: FinishedPractice) => void;
+};
+
+const KB_KEY = 'meca.keyboard';
+
+export default function TypingScreen({ title, subtitle, text, gradeConfig, allowBackspace = true, onFinish }: Props) {
+  const { state, stats, press } = useTyping(text, allowBackspace, onFinish);
+  const [showKb, setShowKb] = useState(() => localStorage.getItem(KB_KEY) !== 'hidden');
+  const area = useRef<HTMLDivElement>(null);
+
+  useEffect(() => area.current?.focus(), []);
+
+  // Avisa antes de perder un ejercicio empezado.
+  const dirty = state.typed.length > 0 && !state.finished;
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+
+  function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
+    const input = { key: e.key, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, at: performance.now() };
+    if (!isTypingKey(input)) return;
+    e.preventDefault();
+    press(input);
+  }
+
+  function toggleKb() {
+    localStorage.setItem(KB_KEY, showKb ? 'hidden' : 'shown');
+    setShowKb(!showKb);
+  }
+
+  return (
+    <section className="typing-screen stack">
+      <header className="typing-head">
+        <div>
+          <p className="muted small">{subtitle}</p>
+          <h1>{title}</h1>
+        </div>
+        <button type="button" className="btn" onClick={toggleKb}>{showKb ? 'Ocultar teclado' : 'Mostrar teclado'}</button>
+      </header>
+      <StatsBar {...stats} started={state.firstAt !== null} gradeConfig={gradeConfig} />
+      <div
+        ref={area}
+        className="typing-area card"
+        role="application"
+        aria-label="Zona de escritura"
+        aria-describedby="typing-help"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onPaste={(e) => e.preventDefault()}
+        onDrop={(e) => e.preventDefault()}
+      >
+        <TextView state={state} />
+        <p id="typing-help" className="small muted">
+          {state.firstAt === null ? 'Empieza a escribir cuando quieras: el tiempo cuenta desde la primera tecla.' : `${Math.round(stats.progress * 100)} % del texto`}
+        </p>
+      </div>
+      {showKb && <Keyboard next={state.finished ? undefined : state.target[state.typed.length]} />}
+    </section>
+  );
+}
