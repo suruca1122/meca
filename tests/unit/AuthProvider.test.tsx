@@ -1,0 +1,44 @@
+import { act, render, screen } from '@testing-library/react';
+import { vi } from 'vitest';
+
+// Perfil que devolverá la base de datos en cada consulta.
+let fail = false;
+const row = { id: 'u1', role: 'student', username: 'alux', full_name: 'Alumno X', theme: 'auto', active: true };
+
+vi.mock('../../src/lib/supabase', () => {
+  const query = { select: () => query, eq: () => query, maybeSingle: async () => (fail ? { data: null, error: { message: 'Failed to fetch' } } : { data: { ...row }, error: null }) };
+  return {
+    supabase: {
+      from: () => query,
+      auth: {
+        getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }),
+        onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+      },
+    },
+  };
+});
+
+const { AuthProvider, useAuth } = await import('../../src/auth/AuthProvider');
+
+function Estado() {
+  const { profile } = useAuth();
+  return <p>{profile ? (profile.active ? 'activa' : 'de baja') : 'sin perfil'}</p>;
+}
+
+test('al volver a la ventana se vuelve a leer el perfil, para notar una baja sin esperar', async () => {
+  render(<AuthProvider><Estado /></AuthProvider>);
+  expect(await screen.findByText('activa')).toBeInTheDocument();
+  row.active = false;
+  await act(async () => { window.dispatchEvent(new Event('focus')); });
+  expect(await screen.findByText('de baja')).toBeInTheDocument();
+});
+
+test('un fallo de red al volver a leer el perfil no hace creer que la cuenta no existe', async () => {
+  row.active = true;
+  render(<AuthProvider><Estado /></AuthProvider>);
+  expect(await screen.findByText('activa')).toBeInTheDocument();
+  fail = true;
+  await act(async () => { window.dispatchEvent(new Event('focus')); });
+  expect(screen.getByText('activa')).toBeInTheDocument();
+  fail = false;
+});

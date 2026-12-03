@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { suggestUsername, USERNAME_RULE_TEXT } from '@shared/accounts';
+import { useState, type FormEvent } from 'react';
+import { USERNAME_RULE_TEXT } from '@shared/accounts';
+import { useSuggestedUsername } from '../ui/useSuggestedUsername';
 import { createAccount, freeUsername as freeUsernameRpc, type NewAccount } from '../data/people';
 import { toSpanishError } from '../lib/errors';
 import Dialog from '../ui/Dialog';
@@ -15,27 +16,12 @@ type Props = {
 
 export default function AddStudentDialog({ groupId, freeUsername = freeUsernameRpc, create = createAccount, onClose, onCreated }: Props) {
   const [fullName, setFullName] = useState('');
-  const [username, setUsername] = useState('');
   const [touched, setTouched] = useState(false);
+  const [username, setUsername] = useSuggestedUsername(fullName, touched, freeUsername);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ username: string; password: string } | null>(null);
 
-  // Sugerencia: inicial + primer apellido, y el servidor añade un número si ya existe en el centro.
-  useEffect(() => {
-    if (touched) return;
-    const base = suggestUsername(fullName, new Set());
-    setUsername(base);
-    if (!base) return;
-    let alive = true;
-    const t = setTimeout(() => {
-      freeUsername(base).then((free) => alive && setUsername(free)).catch(() => {});
-    }, 250);
-    return () => {
-      alive = false;
-      clearTimeout(t);
-    };
-  }, [fullName, touched, freeUsername]);
 
   function onName(v: string) {
     setFullName(v);

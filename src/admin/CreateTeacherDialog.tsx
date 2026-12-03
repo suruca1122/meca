@@ -1,30 +1,34 @@
 import { useState, type FormEvent } from 'react';
-import { suggestUsername, USERNAME_RULE_TEXT } from '@shared/accounts';
-import { createAccount } from '../data/people';
+import { USERNAME_RULE_TEXT } from '@shared/accounts';
+import { createAccount, freeUsername as freeUsernameRpc, type NewAccount } from '../data/people';
+import { useSuggestedUsername } from '../ui/useSuggestedUsername';
 import { toSpanishError } from '../lib/errors';
 import Dialog from '../ui/Dialog';
 import PasswordReveal from '../ui/PasswordReveal';
 
-export default function CreateTeacherDialog({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+type Props = {
+  onClose: () => void;
+  onCreated: () => void;
+  freeUsername?: (base: string) => Promise<string>;
+  create?: (input: NewAccount) => Promise<{ userId: string; username: string; password: string }>;
+};
+
+export default function CreateTeacherDialog({ onClose, onCreated, freeUsername = freeUsernameRpc, create = createAccount }: Props) {
   const [fullName, setFullName] = useState('');
-  const [username, setUsername] = useState('');
   const [touched, setTouched] = useState(false);
+  const [username, setUsername] = useSuggestedUsername(fullName, touched, freeUsername);
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ username: string; password: string } | null>(null);
 
-  function onName(v: string) {
-    setFullName(v);
-    if (!touched) setUsername(suggestUsername(v, new Set()));
-  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     setError(null);
     setBusy(true);
     try {
-      const r = await createAccount({ role: 'teacher', fullName, username, password: password || undefined });
+      const r = await create({ role: 'teacher', fullName, username, password: password || undefined });
       setDone({ username: r.username, password: r.password });
       onCreated();
     } catch (err) {
@@ -44,7 +48,7 @@ export default function CreateTeacherDialog({ onClose, onCreated }: { onClose: (
       ) : (
         <form className="dialog-body" onSubmit={submit}>
           <label className="field"><span>Nombre y apellidos</span>
-            <input value={fullName} onChange={(e) => onName(e.target.value)} required maxLength={120} />
+            <input value={fullName} onChange={(e) => setFullName(e.target.value)} required maxLength={120} />
           </label>
           <div className="field"><label className="field"><span>Usuario</span>
             <input aria-describedby="hint-usuario" value={username} onChange={(e) => { setTouched(true); setUsername(e.target.value); }} required />

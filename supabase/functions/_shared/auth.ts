@@ -46,14 +46,18 @@ export async function teachesStudent(db: Db, teacherId: string, studentId: strin
   return (data ?? []).length > 0;
 }
 
-/** Puede gestionar la cuenta (clave, baja) de la persona indicada. */
-export async function canManage(db: Db, caller: Caller, targetId: string): Promise<boolean> {
-  if (!caller.active) return false;
-  if (caller.role === 'admin') return true;
-  if (caller.role !== 'teacher') return false;
+/**
+ * Puede gestionar la cuenta (clave, baja) de la persona indicada: 200 sí, 403 no, 404 no existe.
+ * Solo el administrador recibe 404; a un profesor no se le dice si la cuenta existe.
+ */
+export async function manageStatus(db: Db, caller: Caller, targetId: string): Promise<200 | 403 | 404> {
+  if (!caller.active || (caller.role !== 'admin' && caller.role !== 'teacher')) return 403;
   const target = await db.selectOne<{ role: Role }>('profiles', `select=role&id=eq.${targetId}`);
-  return target?.role === 'student' && (await teachesStudent(db, caller.id, targetId));
+  if (caller.role === 'admin') return target ? 200 : 404;
+  return target?.role === 'student' && (await teachesStudent(db, caller.id, targetId)) ? 200 : 403;
 }
+
+export const NOT_FOUND = 'Esa cuenta no existe';
 
 export async function readBody(req: Request): Promise<Record<string, unknown>> {
   try {

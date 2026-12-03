@@ -43,7 +43,15 @@ export async function listGroups(
   if (opts.schoolYearId) q = q.eq('school_year_id', opts.schoolYearId);
   const { data, error } = await q;
   if (error) throw error;
-  return sortGroups((data as unknown as Row[]).map(toGroup));
+  const groups = (data as unknown as Row[]).map(toGroup);
+  // El alumno no lee el perfil de su profesor: el nombre llega por una función que solo da eso.
+  await Promise.all(
+    groups.filter((g) => !g.teacherName).map(async (g) => {
+      const { data: name } = await db.rpc('group_teacher_name', { gid: g.id });
+      g.teacherName = typeof name === 'string' ? name : '';
+    }),
+  );
+  return sortGroups(groups);
 }
 
 export async function createGroup(

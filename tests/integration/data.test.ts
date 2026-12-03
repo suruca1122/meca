@@ -54,3 +54,13 @@ test('listTeachers devuelve profesores con sus grupos', async () => {
   expect(p.groups.map((g) => g.name)).toEqual(['De Pedro']);
   expect(p.active).toBe(true);
 });
+
+test('el alumno ve su grupo con el nombre del profesor, sin leer su perfil', async () => {
+  const g = (await listGroups({}, pedro)).find((x) => x.name === 'De Pedro')!;
+  const r = await callFn(pedro, 'create-user', { role: 'student', fullName: 'Alumno Dos', username: 'alumno.dos.data', groupId: g.id });
+  const alumno = await signIn('alumno.dos.data', r.body.password);
+  const mine = await listGroups({}, alumno);
+  expect(mine.map((x) => [x.name, x.teacherName])).toEqual([['De Pedro', 'Pedro Sanz']]);
+  const { data } = await alumno.from('profiles').select('username').eq('id', pedroId);
+  expect(data).toEqual([]);
+});

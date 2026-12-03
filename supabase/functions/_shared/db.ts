@@ -5,7 +5,13 @@ export type DbError = { code?: string; message: string };
 export type Result<T> = { data: T | null; error: DbError | null };
 
 export class Db {
-  constructor(private url: string, private key: string) {}
+  private url: string;
+  private key: string;
+
+  constructor(url: string, key: string) {
+    this.url = url;
+    this.key = key;
+  }
 
   private headers(extra: Record<string, string> = {}): Record<string, string> {
     return { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', ...extra };
@@ -14,7 +20,13 @@ export class Db {
   private async call<T>(path: string, init: RequestInit = {}): Promise<Result<T>> {
     const res = await fetch(`${this.url}${path}`, init);
     const text = await res.text();
-    const body = text ? JSON.parse(text) : null;
+    let body = null;
+    try {
+      body = text ? JSON.parse(text) : null;
+    } catch {
+      // Respuesta que no es JSON (p. ej. una página de error de un proxy).
+      if (res.ok) return { data: null, error: { message: 'Respuesta no válida del servidor' } };
+    }
     if (!res.ok) return { data: null, error: { code: body?.code ?? body?.error_code, message: body?.message ?? body?.msg ?? res.statusText } };
     return { data: body as T, error: null };
   }

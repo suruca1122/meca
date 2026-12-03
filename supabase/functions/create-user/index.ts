@@ -5,6 +5,7 @@ import {
   usernameToEmail,
   USERNAME_RULE_TEXT,
 } from '../_shared/accounts.ts';
+import { undoCreate } from '../_shared/account-state.ts';
 import { activeYearId, corsHeaders, FORBIDDEN, getCaller, json, readBody, serviceClient } from '../_shared/auth.ts';
 
 const UUID = /^[0-9a-f-]{36}$/i;
@@ -50,14 +51,13 @@ Deno.serve(async (req) => {
   // Si falla un paso posterior se deshace el alta (la cuenta no llegó a existir).
   const { error: pErr } = await db.insert('profiles', { id: userId, role, username, full_name: fullName });
   if (pErr) {
-    await db.deleteAuthUser(userId);
+    await undoCreate(db, userId, { profile: false });
     return json(pErr.code === '23505' ? 409 : 500, { error: pErr.code === '23505' ? 'Ese usuario ya existe' : 'No se ha podido crear la cuenta' });
   }
   if (role === 'student') {
     const { error: eErr } = await db.insert('enrollments', { student_id: userId, group_id: groupId });
     if (eErr) {
-      await db.remove('profiles', `id=eq.${userId}`);
-      await db.deleteAuthUser(userId);
+      await undoCreate(db, userId, { profile: true });
       return eErr.code === '23505'
         ? json(409, { error: 'Este alumno ya está en un grupo este curso' })
         : json(500, { error: 'No se ha podido crear la cuenta' });

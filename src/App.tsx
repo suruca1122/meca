@@ -2,19 +2,13 @@ import AdminPage from './admin/AdminPage';
 import TeacherPage from './teacher/TeacherPage';
 import StudentHome from './student/StudentHome';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
-import { AuthProvider, homeFor, useAuth } from './auth/AuthProvider';
+import { AuthProvider, useAuth } from './auth/AuthProvider';
+import Home from './auth/Home';
 import LoginPage from './auth/LoginPage';
 import RequireRole from './auth/RequireRole';
 import { supabase } from './lib/supabase';
 import { ThemeProvider } from './theme/ThemeProvider';
 import type { ThemeId } from './theme/themes';
-
-function Home() {
-  const { session, profile, loading } = useAuth();
-  if (loading) return <p className="loading">Cargando…</p>;
-  if (!session || !profile) return <Navigate to="/entrar" replace />;
-  return <Navigate to={homeFor(profile.role)} replace />;
-}
 
 function Themed({ children }: { children: React.ReactNode }) {
   const { profile } = useAuth();

@@ -1,12 +1,14 @@
 import { generatePassword } from '../_shared/accounts.ts';
-import { canManage, corsHeaders, FORBIDDEN, getCaller, json, readBody, serviceClient } from '../_shared/auth.ts';
+import { corsHeaders, FORBIDDEN, manageStatus, NOT_FOUND, getCaller, json, readBody, serviceClient } from '../_shared/auth.ts';
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   const db = serviceClient();
   const caller = await getCaller(req, db);
   const { userId } = await readBody(req);
-  if (!caller || typeof userId !== 'string' || !/^[0-9a-f-]{36}$/i.test(userId) || !(await canManage(db, caller, userId))) return json(403, { error: FORBIDDEN });
+  if (!caller || typeof userId !== 'string' || !/^[0-9a-f-]{36}$/i.test(userId)) return json(403, { error: FORBIDDEN });
+  const status = await manageStatus(db, caller, userId);
+  if (status !== 200) return json(status, { error: status === 404 ? NOT_FOUND : FORBIDDEN });
 
   const password = generatePassword();
   const { error } = await db.updateAuthUser(userId, { password });

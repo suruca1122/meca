@@ -102,3 +102,11 @@ test('dar de baja a un profesor impide entrar y el admin sigue viendo sus grupos
   expect(on.body.active).toBe(true);
   await signIn('cnavarro', pw);
 });
+
+test('una cuenta que no existe da 404 al administrador, no un error del servidor', async () => {
+  const nadie = '00000000-0000-4000-8000-000000000999';
+  const r1 = await callFn(admin, 'reset-password', { userId: nadie });
+  expect(r1).toEqual({ status: 404, body: { error: 'Esa cuenta no existe' } });
+  const r2 = await callFn(admin, 'set-active', { userId: nadie, active: false });
+  expect(r2).toEqual({ status: 404, body: { error: 'Esa cuenta no existe' } });
+});

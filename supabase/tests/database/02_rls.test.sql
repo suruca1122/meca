@@ -16,10 +16,10 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a0', 'admin2@usuarios.mecarey.invalid');
 insert into public.profiles (id, role, username, full_name, active) values
   ('00000000-0000-0000-0000-0000000000ad', 'admin', 'admin', 'Admin', true),
-  ('00000000-0000-0000-0000-0000000000aa', 'teacher', 'pa', 'Profe A', true),
-  ('00000000-0000-0000-0000-0000000000bb', 'teacher', 'pb', 'Profe B', true),
-  ('00000000-0000-0000-0000-0000000000c1', 'student', 'ax', 'Alumno X', true),
-  ('00000000-0000-0000-0000-0000000000c2', 'student', 'ay', 'Alumno Y', true),
+  ('00000000-0000-0000-0000-0000000000aa', 'teacher', 'profa', 'Profe A', true),
+  ('00000000-0000-0000-0000-0000000000bb', 'teacher', 'profb', 'Profe B', true),
+  ('00000000-0000-0000-0000-0000000000c1', 'student', 'alux', 'Alumno X', true),
+  ('00000000-0000-0000-0000-0000000000c2', 'student', 'aluy', 'Alumno Y', true),
   ('00000000-0000-0000-0000-0000000000a0', 'admin', 'admin2', 'Admin de baja', false);
 insert into public.school_years (id, name) values ('00000000-0000-0000-0000-00000000c001', '2026-27');
 insert into public.groups (id, school_year_id, level, name, teacher_id) values
@@ -51,7 +51,7 @@ select is_empty($$ select 1 from public.audit_log $$, 'A no ve el registro de ca
 -- Como alumno X
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
 select results_eq($$ select name from public.groups $$, $$ values ('Grupo A') $$, 'X solo ve su grupo');
-select isnt_empty($$ select 1 from public.profiles where id = '00000000-0000-0000-0000-0000000000aa' $$, 'X ve el nombre de su profesor');
+select is(public.group_teacher_name('00000000-0000-0000-0000-00000000d00a'), 'Profe A', 'X ve el nombre de su profesor');
 select is_empty($$ select 1 from public.profiles where id = '00000000-0000-0000-0000-0000000000c2' $$, 'X no ve a otros alumnos');
 select throws_ok(
   $$ insert into public.groups (school_year_id, level, name, teacher_id) values ('00000000-0000-0000-0000-00000000c001', 'medio', 'X', '00000000-0000-0000-0000-0000000000aa') $$,

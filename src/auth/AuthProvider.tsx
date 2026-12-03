@@ -17,7 +17,8 @@ export type AuthState = {
 export const AuthContext = createContext<AuthState | null>(null);
 
 async function loadProfile(userId: string): Promise<Profile | null> {
-  const { data } = await supabase.from('profiles').select('id, role, username, full_name, theme, active').eq('id', userId).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('id, role, username, full_name, theme, active').eq('id', userId).maybeSingle();
+  if (error) throw error;
   return data ? { id: data.id, role: data.role, username: data.username, fullName: data.full_name, theme: data.theme, active: data.active } : null;
 }
 
@@ -31,7 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     supabase.auth.getSession().then(async ({ data }) => {
       if (!alive) return;
       setSession(data.session);
-      setProfile(data.session ? await loadProfile(data.session.user.id) : null);
+      setProfile(data.session ? await loadProfile(data.session.user.id).catch(() => null) : null);
       setLoading(false);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
@@ -43,6 +44,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sub.subscription.unsubscribe();
     };
   }, []);
+
+  // Si el administrador da de baja una cuenta con la sesión abierta, se nota al volver a la ventana.
+  const userId = session?.user.id;
+  useEffect(() => {
+    if (!userId) return;
+    const refresh = () => {
+      loadProfile(userId).then((p) => setProfile(p)).catch(() => {});
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [userId]);
 
   const signIn = useCallback(async (username: string, password: string) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(normalizeUsername(username)), password });
