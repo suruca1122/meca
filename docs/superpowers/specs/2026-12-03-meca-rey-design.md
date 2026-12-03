@@ -76,7 +76,7 @@ Queda registrado quién y cuándo **cambia una nota, reabre un examen, cambia la
 
 ```
 Curso escolar (2026-27)
-└── Grupo (p. ej. "1º GM Gestión Administrativa") — nivel: Grado Medio — profesor: Carmen Navarro
+└── Grupo "Medio 1" (nombre: "1º GM Gestión Administrativa") — nivel: Grado Medio — profesora: Carmen Navarro — creado el 15/09/2026
     ├── Alumnos
     ├── Evaluaciones (1ª, 2ª, 3ª), cada una con:
     │   ├── fechas de inicio y fin
@@ -86,6 +86,11 @@ Curso escolar (2026-27)
     └── Ajustes del grupo (comparación entre alumnos, etc.)
 ```
 
+- **Puede haber varios grupos de cada nivel**, de uno o de varios profesores.
+- **Cada grupo tiene un número** que se asigna solo al crearlo, por orden dentro de su nivel y curso: Básica 1, Básica 2, Medio 1, Medio 2, Superior 1… **[propuesta]**. El número no cambia aunque el grupo pase a otro profesor (sustituciones), y no se reutiliza dentro del curso aunque se borre un grupo.
+- **Cada grupo está ligado a un profesor**, que lo crea. El administrador puede cambiarlo (apartado 2.1). El cambio de profesor queda en el registro de cambios con su fecha.
+- **Cada grupo guarda y muestra su fecha de creación.** Número, nivel, nombre, profesor y fecha de creación aparecen juntos en el panel del profesor (menú "Mis grupos" y cabecera del grupo) y en el panel del administrador, que tiene además una tabla con todos los grupos del curso (ver boceto 6).
+- El nombre del grupo es libre (por ejemplo "1º GM Gestión Administrativa") y sirve para reconocerlo; el número es lo que lo identifica sin confusión.
 - **Las tres evaluaciones vienen creadas por defecto en cada grupo**, y el profesor solo pone las fechas. Se puede cambiar el número de evaluaciones **[propuesta]**.
 - **Los niveles son fijos** y sirven para tres cosas: etiquetar el grupo, dar unos objetivos y una tabla de nota por defecto distintos para cada nivel, y filtrar en el panel del administrador.
 - **Todos los niveles comparten la misma progresión de lecciones**, porque un alumno de Grado Superior puede no haber mecanografiado nunca. Lo que cambia entre niveles son los objetivos y la tabla de nota.
