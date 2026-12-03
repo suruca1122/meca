@@ -120,7 +120,9 @@ Ver el boceto 2.
 - El teclado y la ayuda de dedos se pueden ocultar, y en los exámenes se ocultan siempre **[propuesta]**.
 
 ### 4.4 Medidas
-- **PPM:** ver la pregunta pendiente en el apartado 13.
+- **PPM = pulsaciones por minuto.** Es la unidad de todo el programa: pantallas, tablas de nota, objetivos, trofeos y rankings.
+  - Se cuenta cada carácter escrito, incluidos los espacios, como una pulsación. Una letra con tilde o una mayúscula cuenta como una sola pulsación, aunque se pulsen dos teclas, para que la medida no dependa de cuántas tildes tenga el texto. **[propuesta]**
+  - Son pulsaciones brutas (todo lo escrito ÷ minutos). Los errores no se descuentan de las PPM porque ya penalizan en la nota. **[propuesta]**
 - **Error:** cada carácter escrito que no coincide con el esperado.
 - **Precisión:** caracteres correctos ÷ caracteres escritos.
 - En práctica, el alumno puede corregir con la tecla de borrar. Los errores corregidos cuentan igual como errores. **[propuesta]**
@@ -133,7 +135,7 @@ Ver el boceto 2.
 
 ### 5.1 Configuración (por grupo y por evaluación)
 El profesor fija, para cada evaluación de cada grupo:
-- **Tabla de PPM mínimas para cada nota del 1 al 10.** Ejemplo: 1 → 8 PPM, 2 → 11 PPM … 10 → 35 PPM.
+- **Tabla de PPM mínimas para cada nota del 1 al 10.** Ejemplo (Grado Medio, 2ª evaluación): 1 → 60, 2 → 75, 3 → 90, 4 → 105, 5 → 120, 6 → 135, 7 → 150, 8 → 165, 9 → 180, 10 → 200 PPM.
 - **Errores permitidos sin restar.** Ejemplo: 3.
 - **Resta por cada error de más,** en puntos de nota. Ejemplo: 0,5.
 - **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
@@ -143,15 +145,19 @@ Cada nivel trae una configuración por defecto que el profesor puede cambiar. Ta
 ### 5.2 Cálculo de la nota de un ejercicio
 
 ```
-nota_ppm  = la nota más alta cuya PPM mínima sea ≤ PPM conseguidas
-            (si no llega a la PPM mínima del 1, nota_ppm = 1)
+si PPM < PPM_mín(1):   nota_ppm = 1
+si PPM ≥ PPM_mín(10):  nota_ppm = 10
+si no:                 n = la nota más alta con PPM_mín(n) ≤ PPM
+                       nota_ppm = n + (PPM − PPM_mín(n)) / (PPM_mín(n+1) − PPM_mín(n))
 exceso    = max(0, errores − errores_permitidos)
 nota      = max(1, nota_ppm − exceso × resta)
 ```
 
 - **La nota nunca baja de 1 ni sube de 10.**
 - Se guarda con dos decimales y se muestra con coma decimal (6,5).
-- Ejemplo: 24 PPM y 6 errores, con la tabla del ejemplo, 3 permitidos y 0,5 de resta → nota_ppm = 6; exceso = 3; nota = 6 − 1,5 = **4,5**.
+- **Entre dos notas, la nota es proporcional a las PPM.** Ejemplo de la responsable: si 100 PPM es un 6 y 110 PPM es un 7, con 104 PPM la nota es 6,4.
+- Ejemplo completo con la tabla anterior, 3 errores permitidos y 0,5 de resta: 145 PPM y 6 errores → nota_ppm = 6 + 10/15 = 6,67; exceso = 3; nota = 6,67 − 1,5 = **5,17**.
+- **Pendiente:** la responsable quiere poder fijar un número máximo de errores distinto para cada nota a partir del 5. Falta decidir cómo se aplica (apartado 13). Hasta entonces, la fórmula usa un único número de errores permitidos.
 - La pantalla de configuración incluye un **simulador**: el profesor escribe unas PPM y unos errores y ve la nota resultante (boceto 4).
 
 ### 5.3 Qué cuenta para la nota del instituto
@@ -178,8 +184,8 @@ Todo esto funciona con la práctica libre y no influye en la nota oficial.
 - **Avatar:** un piloto de carreras con casco y coche personalizables (colores, accesorios, pegatinas, estelas). Las piezas se desbloquean subiendo de nivel o ganando premios. Estilo juvenil, nada infantil.
 - **Experiencia (XP) y nivel de piloto:** cada práctica da XP según el tiempo, la precisión y si mejora su marca personal. Así se premia también al que practica mucho aunque aún no llegue al objetivo.
 - **La carrera:** una pista del 0 al 10 con banderas en el 5 (aprobado) y en el 10 (meta). El coche del alumno avanza según la **nota estimada de su mejor práctica** en la evaluación actual, calculada con la configuración de nota del profesor. Si el profesor lo permite, se ven los coches de los compañeros.
-- **Trofeos automáticos:** por ejemplo, completar la fila guía, cinco días seguidos practicando, primera vez a X PPM, una lección sin errores o aprobar un examen. Unos 30 trofeos **[propuesta]**.
-- **Objetivos del profesor:** el profesor crea objetivos para su grupo, con fecha límite y premio (una pieza de avatar, un trofeo o XP). Por ejemplo, "practicar 2 horas esta semana" o "llegar a 30 PPM antes del 1 de marzo".
+- **Trofeos automáticos:** por ejemplo, completar la fila guía, cinco días seguidos practicando, primera vez a 125 PPM, una lección sin errores o aprobar un examen. Unos 30 trofeos **[propuesta]**.
+- **Objetivos del profesor:** el profesor crea objetivos para su grupo, con fecha límite y premio (una pieza de avatar, un trofeo o XP). Por ejemplo, "practicar 2 horas esta semana" o "llegar a 150 PPM antes del 1 de marzo".
 - **Racha de días practicando.**
 - **Celebraciones:** animación, confeti y un sonido de aplausos que se puede desactivar, al conseguir un trofeo, cumplir un objetivo o batir una marca.
 - **Minijuegos**, que usan solo las teclas ya aprendidas:
@@ -291,5 +297,10 @@ La responsable eligió **A**.
 8. Temas visuales y accesibilidad completos (aunque desde el principio se construye con temas).
 
 ## 13. Preguntas pendientes para la responsable
-1. **¿"PPM" significa pulsaciones por minuto o palabras por minuto?** De esto dependen la fórmula, los valores por defecto de las tablas de nota y lo que ve el alumno. En los bocetos se usaron valores bajos (17 PPM para aprobar), que encajan con palabras por minuto. En la enseñanza de mecanografía en España suele hablarse de pulsaciones (con valores de 100 a 300).
-2. **Valores por defecto de la tabla de nota para cada nivel**, en la unidad elegida en la pregunta 1. Si no se indican, se propondrán unos razonables y el profesor podrá ajustarlos.
+1. ~~¿PPM son pulsaciones o palabras?~~ **Resuelto: pulsaciones por minuto.**
+2. **Errores máximos para cada nota a partir del 5.** Hay que decidir entre:
+   - **A)** el máximo de cada nota funciona como tolerancia y los errores de más restan (recomendado);
+   - **B)** el máximo es un requisito, y quien lo supera no puede obtener esa nota.
+
+   También falta saber si para las notas del 1 al 4 se mantiene un único número de errores permitidos.
+3. **Valores por defecto de la tabla de nota para cada nivel** (FP Básica, Grado Medio, Grado Superior). Si no se indican, se usarán unos razonables (por ejemplo, el de Grado Medio del apartado 5.1) y cada profesor podrá ajustarlos.
