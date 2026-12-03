@@ -32,7 +32,7 @@
   },
   "include": [
     "src",
-    "supabase/functions/_shared",
+    "supabase/functions/_shared/accounts.ts",
     "tests/unit",
     "tests/setup.ts"
   ]
