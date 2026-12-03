@@ -1,8 +1,8 @@
-# Mecarey: diseño del programa de mecanografía
+# Meca-Rey: diseño del programa de mecanografía
 
 **IES Rey Don García · Departamento de Administración**
 Fecha: 3 de diciembre de 2026 · Estado: borrador para aprobación
-Bocetos: `bocetos/Mecarey-bocetos.pdf` y https://claude.ai/artifact/LiNaYQsxxK8cMqjGFGm5f3
+Bocetos: `bocetos/Meca-Rey-bocetos.pdf` y https://claude.ai/artifact/LiNaYQsxxK8cMqjGFGm5f3
 
 Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta y la persona responsable del proyecto puede cambiarlas. El resto lo ha decidido ella en la conversación.
 
@@ -10,7 +10,7 @@ Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta y la per
 
 ## 1. Para qué sirve
 
-Mecarey es una aplicación web para enseñar mecanografía a alumnos de FP Básica, Grado Medio y Grado Superior del departamento. Tiene dos objetivos:
+Meca-Rey es una aplicación web para enseñar mecanografía a alumnos de FP Básica, Grado Medio y Grado Superior del departamento. Tiene dos objetivos:
 
 1. **Motivar a los alumnos para que practiquen**, en el aula y en casa. Para eso hay un avatar, minijuegos, una "carrera" hacia el objetivo de la evaluación, trofeos y celebraciones cuando consiguen algo.
 2. **Dar al profesor una evaluación fiable y un seguimiento completo** de cada alumno. La nota oficial del instituto sale solo de exámenes que el profesor marca como tales y se calcula con reglas que configura él.
@@ -23,7 +23,7 @@ Mecarey es una aplicación web para enseñar mecanografía a alumnos de FP Bási
 
 ### Qué no es (objetivos descartados)
 - No es un curso con vídeos ni teoría: es práctica guiada.
-- No sustituye a la plataforma de notas del centro: Mecarey exporta las notas y alguien las pasa.
+- No sustituye a la plataforma de notas del centro: Meca-Rey exporta las notas y alguien las pasa.
 - No es para teclados de móvil o tablet. Se practica con un teclado físico de distribución española (España). El panel del profesor sí debe poder consultarse desde el móvil.
 
 ### Lo que lo convertiría en un fracaso aunque funcione
@@ -219,7 +219,7 @@ Ver el boceto 3.
 ## 8. Aspecto visual
 
 - **Temas:** claro, oscuro, neón y alto contraste, y además un modo automático que sigue la configuración del ordenador. Cada usuario elige el suyo y se recuerda. Disponibles para alumnos, profesores y administrador.
-- **Marca:** el nombre "Mecarey" y el texto "IES Rey Don García · Departamento de Administración" aparecen en la cabecera o el pie de todas las pantallas. Logotipo provisional: una "M" en un cuadrado de color. Se cambiará si el centro aporta un logotipo propio.
+- **Marca:** el nombre "Meca-Rey" y el texto "IES Rey Don García · Departamento de Administración" aparecen en la cabecera o el pie de todas las pantallas. Logotipo provisional: una "M" en un cuadrado de color. Se cambiará si el centro aporta un logotipo propio.
 - **Tipografía:** Inter para la interfaz, Space Grotesk para los títulos y una monoespaciada para el texto que se escribe.
 - **Accesibilidad:** contraste suficiente, todo manejable con teclado, estados indicados también con texto (no solo con color), y opción de letra grande. Hay opción de fuente para dislexia **[propuesta]**.
 - La referencia de aspecto son los bocetos aprobados.
