@@ -142,7 +142,7 @@ El profesor fija, para cada evaluación de cada grupo:
 - **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
 
 **Dos niveles de configuración:**
-1. **Valores por defecto del centro.** Los fija el **administrador** para cada nivel (FP Básica, Grado Medio, Grado Superior) y cada evaluación (1ª, 2ª, 3ª): las pulsaciones mínimas y los errores sin restar de cada nota del 1 al 10, y la resta por error **[propuesta]**.
+1. **Valores por defecto del centro.** Los fija el **administrador** para cada nivel (FP Básica, Grado Medio, Grado Superior) y cada evaluación (1ª, 2ª, 3ª): las pulsaciones mínimas y los errores sin restar de cada nota del 1 al 10, y la resta por error **[propuesta]**. Ver el boceto 6: muestra las tres evaluaciones de un nivel a la vez, avisa si algo deja de ser progresivo y permite aplicar los valores a grupos ya existentes.
 2. **Configuración del grupo.** Al crear un grupo, este recibe una **copia** de los valores por defecto de su nivel. El profesor puede cambiarlos y guardarlos, pero **los cambios solo afectan a su grupo**.
 
 - Si el administrador cambia más tarde los valores por defecto, **los grupos ya creados no cambian**. Los nuevos valores se aplican a los grupos que se creen después. El administrador puede aplicarlos expresamente a los grupos que elija, y en ese caso se sustituye lo que tuvieran. **[propuesta]**
