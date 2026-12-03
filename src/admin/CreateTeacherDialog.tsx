@@ -46,14 +46,14 @@ export default function CreateTeacherDialog({ onClose, onCreated }: { onClose: (
           <label className="field"><span>Nombre y apellidos</span>
             <input value={fullName} onChange={(e) => onName(e.target.value)} required maxLength={120} />
           </label>
-          <label className="field"><span>Usuario</span>
-            <input value={username} onChange={(e) => { setTouched(true); setUsername(e.target.value); }} required />
-            <span className="hint">{USERNAME_RULE_TEXT}</span>
+          <div className="field"><label className="field"><span>Usuario</span>
+            <input aria-describedby="hint-usuario" value={username} onChange={(e) => { setTouched(true); setUsername(e.target.value); }} required />
           </label>
-          <label className="field"><span>Clave (opcional)</span>
-            <input value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} />
-            <span className="hint">Si la dejas vacía, se genera una.</span>
+          <span id="hint-usuario" className="hint">{USERNAME_RULE_TEXT}</span></div>
+          <div className="field"><label className="field"><span>Clave (opcional)</span>
+            <input aria-describedby="hint-claveopciona" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} />
           </label>
+          <span id="hint-claveopciona" className="hint">Si la dejas vacía, se genera una.</span></div>
           {error && <p role="alert" className="error">{error}</p>}
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={onClose}>Cancelar</button>
