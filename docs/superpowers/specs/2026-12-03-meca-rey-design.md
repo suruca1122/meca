@@ -135,12 +135,30 @@ Ver el boceto 2.
 
 ### 5.1 Configuración (por grupo y por evaluación)
 El profesor fija, para cada evaluación de cada grupo:
-- **Tabla de PPM mínimas para cada nota del 1 al 10.** Ejemplo (Grado Medio, 2ª evaluación): 1 → 60, 2 → 75, 3 → 90, 4 → 105, 5 → 120, 6 → 135, 7 → 150, 8 → 165, 9 → 180, 10 → 200 PPM.
+- **Tabla de PPM mínimas para cada nota del 1 al 10.** Ejemplo (Grado Medio, 2ª evaluación): 1 → 60, 5 → 120, 10 → 200 PPM. Las tablas por defecto de cada nivel están más abajo.
 - **Errores sin restar para cada nota del 1 al 10.** Cuanto más alta es la nota, menos errores se perdonan. Ejemplo: 1 → 12, 2 → 11, 3 → 10, 4 → 9, 5 → 8, 6 → 7, 7 → 6, 8 → 5, 9 → 4, 10 → 3.
 - **Resta por cada error de más,** en puntos de nota. Ejemplo: 0,5.
 - **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
 
-Cada nivel trae una configuración por defecto que el profesor puede cambiar. También puede copiar la configuración de otra evaluación u otro grupo **[propuesta]**.
+Cada nivel trae una configuración por defecto que el profesor puede cambiar. **Todo es progresivo:** en cada evaluación, FP Básica pide menos pulsaciones que Grado Medio, y Grado Medio menos que Grado Superior. Dentro de cada nivel, la 1ª evaluación pide menos que la 2ª, y la 2ª menos que la 3ª.
+
+Pulsaciones por minuto mínimas por defecto para cada nota:
+
+| Nivel | Evaluación | 1 | 2 | 3 | 4 | **5** | 6 | 7 | 8 | 9 | **10** |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| FP Básica | 1ª | 30 | 40 | 45 | 50 | **60** | 70 | 75 | 85 | 90 | **100** |
+| FP Básica | 2ª | 40 | 50 | 60 | 65 | **75** | 85 | 95 | 100 | 110 | **120** |
+| FP Básica | 3ª | 50 | 60 | 70 | 80 | **90** | 100 | 110 | 120 | 130 | **140** |
+| Grado Medio | 1ª | 40 | 50 | 60 | 70 | **80** | 90 | 100 | 110 | 120 | **130** |
+| Grado Medio | 2ª | 60 | 75 | 90 | 105 | **120** | 135 | 150 | 170 | 185 | **200** |
+| Grado Medio | 3ª | 80 | 95 | 110 | 125 | **140** | 155 | 170 | 190 | 205 | **220** |
+| Grado Superior | 1ª | 60 | 70 | 85 | 100 | **110** | 120 | 135 | 145 | 160 | **170** |
+| Grado Superior | 2ª | 80 | 100 | 115 | 130 | **150** | 170 | 185 | 205 | 220 | **240** |
+| Grado Superior | 3ª | 100 | 120 | 140 | 160 | **180** | 200 | 220 | 240 | 260 | **280** |
+
+Errores sin restar por defecto, iguales en todos los niveles y evaluaciones **[propuesta]**: 1 → 12, 2 → 11, 3 → 10, 4 → 9, 5 → 8, 6 → 7, 7 → 6, 8 → 5, 9 → 4, 10 → 3.
+
+Las cifras concretas son una **[propuesta]**: las ha calculado quien redacta a partir de la regla de progresión, y cada profesor puede ajustarlas en su grupo. Al guardar, el programa avisa (sin impedirlo) si una tabla deja de ser progresiva: por ejemplo, si una nota pide menos pulsaciones que la anterior. **[propuesta]** También puede copiar la configuración de otra evaluación u otro grupo **[propuesta]**.
 
 ### 5.2 Cálculo de la nota de un ejercicio
 
@@ -302,4 +320,4 @@ La responsable eligió **A**.
 ## 13. Preguntas pendientes para la responsable
 1. ~~¿PPM son pulsaciones o palabras?~~ **Resuelto: pulsaciones por minuto.**
 2. ~~Errores máximos por nota~~ **Resuelto:** cada nota del 1 al 10 tiene sus propios errores sin restar, que disminuyen al subir de nota; los errores de más restan (opción A).
-3. **Valores por defecto de la tabla de nota para cada nivel** (FP Básica, Grado Medio, Grado Superior). Si no se indican, se usarán unos razonables (por ejemplo, el de Grado Medio del apartado 5.1) y cada profesor podrá ajustarlos.
+3. ~~Valores por defecto por nivel~~ **Resuelto:** todo es progresivo por nivel y por evaluación (tabla del apartado 5.1).
