@@ -142,7 +142,7 @@ El profesor fija, para cada evaluación de cada grupo:
 - **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
 
 **Dos niveles de configuración:**
-1. **Valores por defecto del centro.** Los fija el **administrador** para cada nivel (FP Básica, Grado Medio, Grado Superior) y cada evaluación (1ª, 2ª, 3ª): las pulsaciones mínimas y los errores sin restar de cada nota del 1 al 10, y la resta por error **[propuesta]**. Ver el boceto 6: muestra las tres evaluaciones de un nivel a la vez, avisa si algo deja de ser progresivo y permite aplicar los valores a grupos ya existentes.
+1. **Valores por defecto del centro.** Los fija el **administrador** para cada nivel (FP Básica, Grado Medio, Grado Superior) y cada evaluación (1ª, 2ª, 3ª): las pulsaciones mínimas y los errores sin restar de cada nota del 1 al 10, y la resta por error **[propuesta]**. Ver el boceto 7: muestra las tres evaluaciones de un nivel a la vez, avisa si algo deja de ser progresivo y permite aplicar los valores a grupos ya existentes.
 2. **Configuración del grupo.** Al crear un grupo, este recibe una **copia** de los valores por defecto de su nivel. El profesor puede cambiarlos y guardarlos, pero **los cambios solo afectan a su grupo**.
 
 - Si el administrador cambia más tarde los valores por defecto, **los grupos ya creados no cambian**. Los nuevos valores se aplican a los grupos que se creen después. El administrador puede aplicarlos expresamente a los grupos que elija, y en ese caso se sustituye lo que tuvieran. **[propuesta]**
@@ -187,7 +187,7 @@ nota      = max(1, nota_ppm − exceso × resta)
 - **Los errores que no restan dependen de la nota alcanzada por pulsaciones.** Cuando la nota cae entre dos escalones, se usan los errores de la nota inferior: con 6,4 se aplican los del 6. **[propuesta]**
 - Ejemplo completo con las tablas anteriores y 0,5 de resta: 145 PPM y 9 errores → nota_ppm = 6 + 10/15 = 6,67; el 6 admite 7 errores, así que exceso = 2; nota = 6,67 − 1 = **5,67**.
 - Ejemplo de la responsable: 104 PPM (6,4 por pulsaciones) y 9 errores, con un 6 que admite 7 → exceso = 2 → nota = 6,4 − 1 = **5,4**.
-- La pantalla de configuración incluye un **simulador**: el profesor escribe unas PPM y unos errores y ve la nota resultante (boceto 4).
+- La pantalla de configuración incluye un **simulador**: el profesor escribe unas PPM y unos errores y ve la nota resultante (boceto 5).
 
 ### 5.3 Qué cuenta para la nota del instituto
 - **Solo los exámenes.** La práctica libre nunca cuenta.
@@ -249,6 +249,40 @@ Ver el boceto 3.
 - Trofeos, objetivos cumplidos y avatar.
 - Cambiar la clave del alumno.
 
+### 7.1 En clase ahora (seguimiento en vivo)
+
+Ver el boceto 4. Una vista del panel del profesor (y del administrador) que muestra en directo qué hace cada alumno del grupo y cómo le está yendo en la sesión de hoy. Sirve igual en el aula que cuando practican en casa.
+
+**Resumen arriba:** conectados / total, escribiendo ahora, en minijuego, en pausa y PPM media del grupo en este momento.
+
+**Una tarjeta por alumno**, con:
+- Estado: Escribiendo, Minijuego, Examen, En pausa (más de 60 s sin pulsar una tecla **[propuesta]**) o Sin conectar (con la última conexión).
+- Qué está haciendo: lección y ejercicio ("Lección 8 · Ejercicio 3 de 5"), minijuego o examen, y la barra de progreso del ejercicio.
+- PPM ahora, comparadas con su mejor marca (▲ si la supera, ▼ si va claramente por debajo).
+- Precisión y nota estimada con la tabla de la evaluación actual (orientativa, no cuenta).
+- Resumen de la sesión: minutos conectado, minutos escribiendo de verdad y ejercicios hechos hoy.
+- Un aviso cuando hay algo que mirar.
+
+**Avisos [propuesta]** (arriba de la vista y en la tarjeta; se pueden filtrar con "Necesitan atención"):
+- Sin escribir desde hace 3 minutos o más.
+- Precisión por debajo de la necesaria para pasar de lección, o varios intentos sin superarla.
+- Ritmo bajando: 10 PPM o más por debajo de su inicio de sesión en los últimos 10 minutos.
+- En examen: ha salido de la ventana del examen, o tiempo que le queda.
+- En positivo: nuevo récord personal o lección superada (para poder felicitarle).
+
+**Al pulsar un alumno**, ficha de la sesión:
+- Tiempo de sesión y tiempo escribiendo, PPM ahora y mejor marca, precisión, ejercicios de hoy y progreso del ejercicio actual.
+- Gráfica de PPM minuto a minuto de la sesión, con la línea de su mejor marca.
+- Ejercicios de hoy, con PPM y errores de cada uno.
+- Teclas que más falla hoy.
+- Enlace a su ficha completa (apartado 7).
+
+**Cómo funciona [propuesta]:**
+- El programa del alumno manda un pequeño mensaje de estado cada 10 segundos mientras escribe, y además al empezar o terminar un ejercicio, al cambiar de lección y al pasar a "en pausa". Se usa Supabase Realtime (canal privado por grupo, protegido con los mismos permisos).
+- **Solo se mandan mensajes mientras un profesor o el administrador tiene abierta la vista** de ese grupo. El alumno lo sabe por la presencia del profesor en el canal. Si nadie mira, no se gasta nada.
+- Los mensajes en vivo no se guardan. Lo que se guarda en la base de datos es el resultado de cada ejercicio al terminarlo, como ya estaba previsto; con eso se reconstruye la sesión si el profesor entra a mitad de clase.
+- Si se corta la conexión del alumno, su tarjeta pasa a "Sin conectar" a los 30 s.
+
 ---
 
 ## 8. Aspecto visual
@@ -304,6 +338,7 @@ La responsable eligió **A**.
 ### 10.3 Límites del plan gratuito
 - Calculado para unos **150 alumnos y 5 profesores por curso**; cabe con mucho margen.
 - **Pausa por inactividad:** si nadie entra en 7 días, Supabase pausa el proyecto. El administrador lo reactiva desde el panel de Supabase. Se dejarán instrucciones paso a paso.
+- **Seguimiento en vivo:** el plan gratuito permite 200 conexiones a la vez y 2 millones de mensajes de Realtime al mes. Una clase de 30 alumnos con el profesor mirando gasta unos 11.000 mensajes por hora (unos 22.000 contando la entrega al profesor). Con 5 profesores mirando unas 15 horas a la semana cada uno salen unos 1,3 millones al mes: cabe, pero es el límite más ajustado. Si se acercara, se manda cada 20 s en vez de cada 10 s. Si se llega al límite, Supabase no cobra: deja de entregar mensajes en vivo hasta el mes siguiente, y el resto del programa sigue funcionando.
 - **El plan gratuito no incluye copias de seguridad automáticas descargables.** Por eso el administrador tendrá un botón de **"Exportar todo"** y se recomendará usarlo al final de cada evaluación **[propuesta]**.
 
 ---
@@ -319,7 +354,7 @@ La responsable eligió **A**.
 1. Cuentas, papeles y permisos (administrador, profesor, alumno), grupos y cursos.
 2. Lecciones, pantalla de escritura y guardado de prácticas.
 3. Configuración de la nota, exámenes y cálculo de notas en el servidor.
-4. Panel del profesor y exportación a Excel.
+4. Panel del profesor, vista "En clase ahora" y exportación a Excel.
 5. Motivación: XP, avatar, carrera, trofeos, objetivos, celebraciones y ranking.
 6. Minijuegos.
 7. Panel del administrador: sustituciones, archivado, borrado y registro de cambios.
