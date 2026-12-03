@@ -1,0 +1,120 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabase } from '../lib/supabase';
+
+export type NewPractice = {
+  source: 'lesson' | 'custom' | 'reinforcement';
+  lessonNumber?: number;
+  exerciseNumber?: number;
+  customTextId?: string;
+  title: string;
+  startedAt: string;
+  durationMs: number;
+  keystrokes: number;
+  errors: number;
+  keyErrors: Record<string, number>;
+};
+
+export type PracticeResult = NewPractice & { id: string; studentId: string; ppm: number; accuracy: number; createdAt: string };
+
+const PENDING = 'meca.pending';
+const SELECT = 'id, student_id, source, lesson_number, exercise_number, custom_text_id, title, started_at, duration_ms, keystrokes, errors, ppm, accuracy, key_errors, created_at';
+
+type Row = {
+  id: string; student_id: string; source: NewPractice['source']; lesson_number: number | null; exercise_number: number | null;
+  custom_text_id: string | null; title: string; started_at: string; duration_ms: number; keystrokes: number; errors: number;
+  ppm: number | string; accuracy: number | string; key_errors: Record<string, number>; created_at: string;
+};
+
+function toResult(r: Row): PracticeResult {
+  return {
+    id: r.id, studentId: r.student_id, source: r.source,
+    lessonNumber: r.lesson_number ?? undefined, exerciseNumber: r.exercise_number ?? undefined,
+    customTextId: r.custom_text_id ?? undefined, title: r.title, startedAt: r.started_at, durationMs: r.duration_ms,
+    keystrokes: r.keystrokes, errors: r.errors, ppm: Number(r.ppm), accuracy: Number(r.accuracy),
+    keyErrors: r.key_errors ?? {}, createdAt: r.created_at,
+  };
+}
+
+function toRow(p: NewPractice) {
+  return {
+    source: p.source, lesson_number: p.lessonNumber ?? null, exercise_number: p.exerciseNumber ?? null,
+    custom_text_id: p.customTextId ?? null, title: p.title, started_at: p.startedAt, duration_ms: Math.round(p.durationMs),
+    keystrokes: p.keystrokes, errors: p.errors, key_errors: p.keyErrors,
+  };
+}
+
+const isNetworkError = (e: { message?: string }) => /fetch|network|load failed/i.test(e.message ?? '');
+
+function readPending(): NewPractice[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(PENDING) ?? '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePending(list: NewPractice[]) {
+  if (list.length) localStorage.setItem(PENDING, JSON.stringify(list));
+  else localStorage.removeItem(PENDING);
+}
+
+/** Guarda una práctica terminada. Sin conexión, la deja pendiente en el navegador. */
+export async function savePractice(p: NewPractice, db: SupabaseClient = supabase): Promise<'saved' | 'pending'> {
+  const { error } = await db.from('practice_results').insert(toRow(p));
+  if (!error) return 'saved';
+  if (isNetworkError(error)) {
+    writePending([...readPending(), p]);
+    return 'pending';
+  }
+  throw error;
+}
+
+/** Envía las prácticas pendientes. Devuelve cuántas se han guardado. */
+export async function flushPending(db: SupabaseClient = supabase): Promise<number> {
+  const queue = readPending();
+  const keep: NewPractice[] = [];
+  let saved = 0;
+  for (const p of queue) {
+    const { error } = await db.from('practice_results').insert(toRow(p));
+    if (!error) saved++;
+    else if (isNetworkError(error)) keep.push(p);
+    else console.warn('Práctica pendiente descartada', error.message);
+  }
+  writePending(keep);
+  return saved;
+}
+
+export async function listMyResults(limit: number, db: SupabaseClient = supabase): Promise<PracticeResult[]> {
+  const { data: u } = await db.auth.getUser();
+  const { data, error } = await db.from('practice_results').select(SELECT)
+    .eq('student_id', u.user?.id ?? '').order('created_at', { ascending: false }).limit(limit);
+  if (error) throw error;
+  return (data as Row[]).map(toResult);
+}
+
+export async function listResultsOfStudents(studentIds: string[], db: SupabaseClient = supabase): Promise<PracticeResult[]> {
+  if (studentIds.length === 0) return [];
+  const { data, error } = await db.from('practice_results').select(SELECT)
+    .in('student_id', studentIds).order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data as Row[]).map(toResult);
+}
+
+export async function getUnlock(studentId: string, db: SupabaseClient = supabase): Promise<number> {
+  const { data, error } = await db.from('lesson_unlocks').select('up_to').eq('student_id', studentId).maybeSingle();
+  if (error) throw error;
+  return data?.up_to ?? 1;
+}
+
+export async function listUnlocks(studentIds: string[], db: SupabaseClient = supabase): Promise<Record<string, number>> {
+  if (studentIds.length === 0) return {};
+  const { data, error } = await db.from('lesson_unlocks').select('student_id, up_to').in('student_id', studentIds);
+  if (error) throw error;
+  return Object.fromEntries((data ?? []).map((r) => [r.student_id, r.up_to]));
+}
+
+export async function setUnlock(studentId: string, upTo: number, db: SupabaseClient = supabase): Promise<void> {
+  const { error } = await db.from('lesson_unlocks').upsert({ student_id: studentId, up_to: upTo }, { onConflict: 'student_id' });
+  if (error) throw error;
+}
