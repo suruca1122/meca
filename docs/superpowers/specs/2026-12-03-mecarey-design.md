@@ -124,6 +124,7 @@ Ver el boceto 2.
 - **Error:** cada carácter escrito que no coincide con el esperado.
 - **Precisión:** caracteres correctos ÷ caracteres escritos.
 - En práctica, el alumno puede corregir con la tecla de borrar. Los errores corregidos cuentan igual como errores. **[propuesta]**
+- Las PPM se calculan sobre el tiempo realmente empleado: si el alumno termina el texto antes de que acabe el tiempo, el ejercicio acaba ahí. **[propuesta]**
 - Por cada tecla se guarda cuántas veces se ha fallado. Con eso se dibuja el mapa de calor del profesor y se generan ejercicios de refuerzo con las teclas más falladas.
 
 ---
@@ -161,6 +162,7 @@ nota      = max(1, nota_ppm − exceso × resta)
 
 ### 5.4 Exámenes
 - El profesor crea un examen eligiendo **el texto** (de serie o propio), **el tiempo máximo**, **cuándo está disponible** (fecha y franja horaria) y, si la nota es ponderada, **su peso**.
+- El profesor decide en cada examen si se permite corregir con la tecla de borrar. Por defecto, **no** se permite. **[propuesta]**
 - **Un solo intento por alumno.** Si algo falla (se va la luz, se cierra el navegador), el profesor puede reabrírselo a ese alumno.
 - Al acabarse el tiempo, el examen se entrega solo con lo escrito hasta ese momento.
 - En los exámenes se bloquea copiar y pegar y no hay teclado de ayuda. Si el alumno sale de la ventana, queda registrado y el profesor lo ve.
