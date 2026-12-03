@@ -92,6 +92,23 @@ La orden muestra el usuario y la clave del administrador. **Apúntala: no se vue
 
 Cada vez que se suban cambios al repositorio, Cloudflare vuelve a publicar la web sola.
 
+### 5 bis. Alternativa: publicar como Worker con un script
+
+Es la forma en que está publicada ahora mismo, en https://meca-rey.meca-rey.workers.dev. Funciona igual
+para el usuario y también es gratis (hasta 100.000 visitas al día). La diferencia es que no se publica sola
+al subir cambios: hay que ejecutar el script.
+
+1. Crea un token en Cloudflare (**Mi perfil → Tokens de API → Crear token → plantilla «Editar Cloudflare
+   Workers»**) y en **Recursos de la cuenta** elige `Incluir` · tu cuenta.
+2. Crea el archivo `.env.local` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example`).
+3. Ejecuta:
+
+   ```bash
+   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... ./scripts/deploy-cloudflare.sh
+   ```
+
+4. En Supabase, **Authentication → URL Configuration**, pon la dirección de la web en **Site URL**.
+
 ## 6. Si Supabase pausa el proyecto
 
 En el plan gratuito, si nadie entra en Meca-Rey durante 7 días (por ejemplo en verano), Supabase pausa el proyecto. **No se pierde nada.** Para reactivarlo:

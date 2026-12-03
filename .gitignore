@@ -32,3 +32,9 @@ playwright-report/
 test-results/
 
 supabase/functions/.env*
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+worker-dist/
