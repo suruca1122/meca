@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { listGroups, type Group } from '../data/groups';
 import { listStudents, type Person } from '../data/people';
+import { listResultsOfStudents, listUnlocks } from '../data/practice';
+import { currentLesson, lessonProgress } from '../practice/progress';
 import { getActiveYear } from '../data/years';
 import { groupCode } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
@@ -25,6 +27,7 @@ export default function TeacherPage() {
 
   const [groups, setGroups] = useState<Group[] | null>(null);
   const [students, setStudents] = useState<Person[]>([]);
+  const [lessons, setLessons] = useState<Record<string, number>>({});
   const [viewedName, setViewedName] = useState('');
   const [creating, setCreating] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -52,7 +55,12 @@ export default function TeacherPage() {
   const loadStudents = useCallback(async () => {
     if (!active) return setStudents([]);
     try {
-      setStudents(await listStudents(active.id));
+      const list = await listStudents(active.id);
+      setStudents(list);
+      const ids = list.map((s) => s.id);
+      if (ids.length === 0) return setLessons({});
+      const [results, unlocks] = await Promise.all([listResultsOfStudents(ids), listUnlocks(ids)]);
+      setLessons(Object.fromEntries(ids.map((id) => [id, currentLesson(lessonProgress(results.filter((r) => r.studentId === id), unlocks[id] ?? 1))])));
     } catch (e) {
       setError(toSpanishError(e));
     }
@@ -73,6 +81,7 @@ export default function TeacherPage() {
         <div className="row">
           <aside className="card" style={{ flex: '0 1 260px' }}>
             <MyGroupsNav groups={groups} activeId={active?.id} linkSuffix={suffix} onCreate={() => setCreating(true)} />
+            {!como && <p style={{ marginTop: 16 }}><Link to="/profesor/textos">Mis textos</Link></p>}
           </aside>
           <section className="grow stack" style={{ gap: 20 }}>
             {notice && <p className="ok" role="status">{notice}</p>}
@@ -86,7 +95,7 @@ export default function TeacherPage() {
                   <GroupHeader group={active} />
                   <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ Añadir alumno</button>
                 </div>
-                <div className="card"><StudentsTable students={students} onChanged={refresh} /></div>
+                <div className="card"><StudentsTable students={students} lessons={lessons} onChanged={refresh} /></div>
               </>
             )}
           </section>

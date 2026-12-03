@@ -2,6 +2,7 @@ import AdminPage from './admin/AdminPage';
 import TeacherPage from './teacher/TeacherPage';
 import StudentHome from './student/StudentHome';
 import PracticePage from './student/PracticePage';
+import TextsPage from './teacher/TextsPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
 import Home from './auth/Home';
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/entrar" element={<LoginPage />} />
             <Route path="/admin" element={<RequireRole roles={['admin']}><AdminPage /></RequireRole>} />
+            <Route path="/profesor/textos" element={<RequireRole roles={['teacher', 'admin']}><TextsPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><TeacherPage /></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><StudentHome /></RequireRole>} />
             <Route path="/alumno/leccion/:lesson/:exercise" element={<RequireRole roles={['student']}><PracticePage mode="lesson" /></RequireRole>} />

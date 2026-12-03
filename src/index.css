@@ -123,3 +123,4 @@ a.lesson-inner:hover { border-color: var(--accent); }
 .lesson-card.locked .lesson-inner { opacity: .6; }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .plain-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.text-preview { white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--surface2); padding: 10px; border-radius: 10px; max-height: 200px; overflow: auto; }
