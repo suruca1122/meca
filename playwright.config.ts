@@ -8,6 +8,7 @@ export default defineConfig({
   testDir: 'tests/e2e',
   globalSetup: './tests/integration/global-setup.ts',
   timeout: 60_000,
+  workers: 1, // comparten la base de datos local
   use: { baseURL: 'http://127.0.0.1:5199', locale: 'es-ES', timezoneId: 'Europe/Madrid' },
   webServer: {
     command: 'npx vite --port 5199 --strictPort --host 127.0.0.1',

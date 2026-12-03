@@ -24,7 +24,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
   const params = useParams();
   const [ctx, setCtx] = useState<StudentContext | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ r: FinishedPractice; status: 'saved' | 'pending'; passedNow: boolean } | null>(null);
+  const [done, setDone] = useState<{ r: FinishedPractice; status: 'saved' | 'pending' | 'failed'; passedNow: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [seed] = useState(() => Date.now());
 
@@ -80,8 +80,9 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
       setDone({ r, status, passedNow });
       if (status === 'saved') setCtx({ ...ctx, results: [{ ...p, accuracy, id: '', studentId: '', ppm: 0, createdAt: new Date().toISOString() }, ...ctx.results] });
-    } catch (e) {
-      setError(toSpanishError(e));
+    } catch {
+      // El servidor lo ha rechazado (no es un corte de red): se enseña el resultado igualmente.
+      setDone({ r, status: 'failed', passedNow: false });
     }
   }
 
@@ -114,6 +115,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
             <>
               {done.passedNow && <p className="ok">{`¡Lección ${lessonNo} superada!`}</p>}
               {done.status === 'pending' && <p className="error">Sin conexión: tu resultado se enviará en cuanto vuelva.</p>}
+              {done.status === 'failed' && <p role="alert" className="error">No se ha podido guardar este resultado. Repite el ejercicio o avisa a tu profesor/a.</p>}
             </>
           }
         >

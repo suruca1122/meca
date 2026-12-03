@@ -109,6 +109,25 @@ al subir cambios: hay que ejecutar el script.
 
 4. En Supabase, **Authentication → URL Configuration**, pon la dirección de la web en **Site URL**.
 
+## 5 ter. Actualizar Meca-Rey a una versión nueva
+
+Cuando haya cambios nuevos en el repositorio:
+
+1. Descarga los cambios: `git pull`.
+2. **Aplica las migraciones nuevas de la base de datos.** Crea un token personal en Supabase
+   (**Account → Access Tokens → Generate new token**) y ejecuta, cambiando `<REFERENCE_ID>` por el del paso 2:
+
+   ```bash
+   SUPABASE_ACCESS_TOKEN=... node scripts/supabase-apply.mjs <REFERENCE_ID> --dry-run   # solo lista lo que falta
+   SUPABASE_ACCESS_TOKEN=... node scripts/supabase-apply.mjs <REFERENCE_ID>             # lo aplica
+   ```
+
+   El script mira qué migraciones tiene ya el proyecto y aplica, en orden, solo las que faltan. Cada una
+   se aplica entera o no se aplica. Si ya están todas, lo dice y no hace nada.
+3. Si alguna función del servidor ha cambiado, vuelve a subirla con `npx supabase functions deploy <nombre>`.
+4. Vuelve a publicar la web: con Cloudflare Pages se publica sola; con el Worker (5 bis), ejecuta otra vez
+   `./scripts/deploy-cloudflare.sh`.
+
 ## 6. Si Supabase pausa el proyecto
 
 En el plan gratuito, si nadie entra en Meca-Rey durante 7 días (por ejemplo en verano), Supabase pausa el proyecto. **No se pierde nada.** Para reactivarlo:

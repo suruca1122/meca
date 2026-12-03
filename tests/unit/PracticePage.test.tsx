@@ -48,3 +48,11 @@ test('una lección cerrada no deja practicar', async () => {
   expect(await screen.findByText('Esta lección aún está cerrada.')).toBeInTheDocument();
   expect(screen.queryByRole('application')).not.toBeInTheDocument();
 });
+
+test('si el servidor rechaza el resultado, el alumno lo ve igualmente con un aviso', async () => {
+  setup('/alumno/leccion/1/1', vi.fn().mockRejectedValue(new Error('boom')));
+  await typeAll(LESSONS[0].exercises[0].text);
+  expect(await screen.findByRole('heading', { name: 'Resultado' })).toBeInTheDocument();
+  expect(screen.getByRole('alert')).toHaveTextContent('No se ha podido guardar este resultado.');
+  expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
+});
