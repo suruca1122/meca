@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(21);
 
 -- Parte de una base vacía (todo se deshace con el rollback final).
 truncate public.audit_log, public.enrollments, public.evaluations, public.groups, public.group_counters, public.school_years, public.profiles cascade;
@@ -73,6 +73,13 @@ select isnt_empty($$ select 1 from public.profiles where id = '00000000-0000-000
 -- Admin de baja no es admin
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a0","role":"authenticated"}', true);
 select is(public.is_admin(), false, 'un admin de baja no tiene permisos');
+
+-- Una cuenta de Auth sin perfil no ve nada, ni siquiera los cursos
+reset role;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000ee', 'sinperfil@usuarios.mecarey.invalid');
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000ee","role":"authenticated"}', true);
+select is_empty($$ select 1 from public.school_years $$, 'una cuenta sin perfil no ve los cursos');
 
 reset role;
 select is((select theme from public.profiles where id = '00000000-0000-0000-0000-0000000000c1'), 'neon', 'el tema de X se ha guardado');

@@ -1,19 +1,19 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { suggestUsername, USERNAME_RULE_TEXT } from '@shared/accounts';
-import { createAccount, type NewAccount } from '../data/people';
+import { createAccount, freeUsername as freeUsernameRpc, type NewAccount } from '../data/people';
 import { toSpanishError } from '../lib/errors';
 import Dialog from '../ui/Dialog';
 import PasswordReveal from '../ui/PasswordReveal';
 
 type Props = {
   groupId: string;
-  taken: Set<string>;
+  freeUsername?: (base: string) => Promise<string>;
   create?: (input: NewAccount) => Promise<{ userId: string; username: string; password: string }>;
   onClose: () => void;
   onCreated: () => void;
 };
 
-export default function AddStudentDialog({ groupId, taken, create = createAccount, onClose, onCreated }: Props) {
+export default function AddStudentDialog({ groupId, freeUsername = freeUsernameRpc, create = createAccount, onClose, onCreated }: Props) {
   const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [touched, setTouched] = useState(false);
@@ -21,9 +21,24 @@ export default function AddStudentDialog({ groupId, taken, create = createAccoun
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ username: string; password: string } | null>(null);
 
+  // Sugerencia: inicial + primer apellido, y el servidor añade un número si ya existe en el centro.
+  useEffect(() => {
+    if (touched) return;
+    const base = suggestUsername(fullName, new Set());
+    setUsername(base);
+    if (!base) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      freeUsername(base).then((free) => alive && setUsername(free)).catch(() => {});
+    }, 250);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [fullName, touched, freeUsername]);
+
   function onName(v: string) {
     setFullName(v);
-    if (!touched) setUsername(suggestUsername(v, taken));
   }
 
   async function submit(e: FormEvent) {

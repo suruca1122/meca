@@ -63,8 +63,9 @@ export async function setActive(userId: string, active: boolean, db: SupabaseCli
   await invoke('set-active', { userId, active }, db);
 }
 
-/** Usuarios ya cogidos, para sugerir uno libre. Solo devuelve los que quien pregunta puede ver. */
-export async function takenUsernames(prefix: string, db: SupabaseClient = supabase): Promise<Set<string>> {
-  const { data } = await db.from('profiles').select('username').like('username', `${prefix}%`);
-  return new Set((data ?? []).map((r: { username: string }) => r.username));
+/** Primer usuario libre en todo el centro a partir de una base (lgarcia → lgarcia2…). */
+export async function freeUsername(base: string, db: SupabaseClient = supabase): Promise<string> {
+  const { data, error } = await db.rpc('free_username', { base });
+  if (error) throw error;
+  return data as string;
 }

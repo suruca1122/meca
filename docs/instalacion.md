@@ -38,6 +38,7 @@ npm install
    - la clave **anon / public**;
    - la clave **service_role**. Es la clave maestra: **no la compartas con nadie ni la pegues en ningún sitio público.**
 5. Apunta también el **Reference ID** del proyecto, que está en **Project Settings → General**.
+6. **Desactiva el registro público:** en **Authentication → Sign In / Providers**, apaga **Allow new users to sign up** y guarda. En Meca-Rey nadie se registra por su cuenta: las cuentas las crean el administrador y los profesores.
 
 ## 3. Preparar la base de datos y las funciones
 

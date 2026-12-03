@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { listGroups, type Group } from '../data/groups';
-import { listStudents, takenUsernames, type Person } from '../data/people';
+import { listStudents, type Person } from '../data/people';
 import { getActiveYear } from '../data/years';
 import { groupCode } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
@@ -27,7 +27,7 @@ export default function TeacherPage() {
   const [students, setStudents] = useState<Person[]>([]);
   const [viewedName, setViewedName] = useState('');
   const [creating, setCreating] = useState(false);
-  const [adding, setAdding] = useState<Set<string> | null>(null);
+  const [adding, setAdding] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -60,9 +60,6 @@ export default function TeacherPage() {
 
   useEffect(() => { void loadStudents(); }, [loadStudents]);
 
-  async function openAdd() {
-    setAdding(await takenUsernames('').catch(() => new Set<string>()));
-  }
 
   const refresh = () => { void loadGroups(); void loadStudents(); };
 
@@ -87,7 +84,7 @@ export default function TeacherPage() {
               <>
                 <div className="section-head">
                   <GroupHeader group={active} />
-                  <button type="button" className="btn btn-primary" onClick={openAdd}>+ Añadir alumno</button>
+                  <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ Añadir alumno</button>
                 </div>
                 <div className="card"><StudentsTable students={students} onChanged={refresh} /></div>
               </>
@@ -107,7 +104,7 @@ export default function TeacherPage() {
           }}
         />
       )}
-      {adding && active && <AddStudentDialog groupId={active.id} taken={adding} onClose={() => setAdding(null)} onCreated={refresh} />}
+      {adding && active && <AddStudentDialog groupId={active.id} onClose={() => setAdding(false)} onCreated={refresh} />}
     </AppShell>
   );
 }
