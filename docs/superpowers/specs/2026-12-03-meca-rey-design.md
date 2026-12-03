@@ -136,7 +136,7 @@ Ver el boceto 2.
 ### 5.1 Configuración (por grupo y por evaluación)
 El profesor fija, para cada evaluación de cada grupo:
 - **Tabla de PPM mínimas para cada nota del 1 al 10.** Ejemplo (Grado Medio, 2ª evaluación): 1 → 60, 2 → 75, 3 → 90, 4 → 105, 5 → 120, 6 → 135, 7 → 150, 8 → 165, 9 → 180, 10 → 200 PPM.
-- **Errores permitidos sin restar.** Ejemplo: 3.
+- **Errores sin restar para cada nota del 1 al 10.** Cuanto más alta es la nota, menos errores se perdonan. Ejemplo: 1 → 12, 2 → 11, 3 → 10, 4 → 9, 5 → 8, 6 → 7, 7 → 6, 8 → 5, 9 → 4, 10 → 3.
 - **Resta por cada error de más,** en puntos de nota. Ejemplo: 0,5.
 - **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
 
@@ -149,15 +149,18 @@ si PPM < PPM_mín(1):   nota_ppm = 1
 si PPM ≥ PPM_mín(10):  nota_ppm = 10
 si no:                 n = la nota más alta con PPM_mín(n) ≤ PPM
                        nota_ppm = n + (PPM − PPM_mín(n)) / (PPM_mín(n+1) − PPM_mín(n))
-exceso    = max(0, errores − errores_permitidos)
+permitidos = errores sin restar de la nota n alcanzada por pulsaciones
+             (por debajo del escalón del 1: los del 1; desde el escalón del 10: los del 10)
+exceso    = max(0, errores − permitidos)
 nota      = max(1, nota_ppm − exceso × resta)
 ```
 
 - **La nota nunca baja de 1 ni sube de 10.**
 - Se guarda con dos decimales y se muestra con coma decimal (6,5).
 - **Entre dos notas, la nota es proporcional a las PPM.** Ejemplo de la responsable: si 100 PPM es un 6 y 110 PPM es un 7, con 104 PPM la nota es 6,4.
-- Ejemplo completo con la tabla anterior, 3 errores permitidos y 0,5 de resta: 145 PPM y 6 errores → nota_ppm = 6 + 10/15 = 6,67; exceso = 3; nota = 6,67 − 1,5 = **5,17**.
-- **Pendiente:** la responsable quiere poder fijar un número máximo de errores distinto para cada nota a partir del 5. Falta decidir cómo se aplica (apartado 13). Hasta entonces, la fórmula usa un único número de errores permitidos.
+- **Los errores que no restan dependen de la nota alcanzada por pulsaciones.** Cuando la nota cae entre dos escalones, se usan los errores de la nota inferior: con 6,4 se aplican los del 6. **[propuesta]**
+- Ejemplo completo con las tablas anteriores y 0,5 de resta: 145 PPM y 9 errores → nota_ppm = 6 + 10/15 = 6,67; el 6 admite 7 errores, así que exceso = 2; nota = 6,67 − 1 = **5,67**.
+- Ejemplo de la responsable: 104 PPM (6,4 por pulsaciones) y 9 errores, con un 6 que admite 7 → exceso = 2 → nota = 6,4 − 1 = **5,4**.
 - La pantalla de configuración incluye un **simulador**: el profesor escribe unas PPM y unos errores y ve la nota resultante (boceto 4).
 
 ### 5.3 Qué cuenta para la nota del instituto
@@ -298,9 +301,5 @@ La responsable eligió **A**.
 
 ## 13. Preguntas pendientes para la responsable
 1. ~~¿PPM son pulsaciones o palabras?~~ **Resuelto: pulsaciones por minuto.**
-2. **Errores máximos para cada nota a partir del 5.** Hay que decidir entre:
-   - **A)** el máximo de cada nota funciona como tolerancia y los errores de más restan (recomendado);
-   - **B)** el máximo es un requisito, y quien lo supera no puede obtener esa nota.
-
-   También falta saber si para las notas del 1 al 4 se mantiene un único número de errores permitidos.
+2. ~~Errores máximos por nota~~ **Resuelto:** cada nota del 1 al 10 tiene sus propios errores sin restar, que disminuyen al subir de nota; los errores de más restan (opción A).
 3. **Valores por defecto de la tabla de nota para cada nivel** (FP Básica, Grado Medio, Grado Superior). Si no se indican, se usarán unos razonables (por ejemplo, el de Grado Medio del apartado 5.1) y cada profesor podrá ajustarlos.
