@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
-import { usernameToEmail, normalizeUsername } from '@shared/accounts';
+import { usernameToEmail, normalizeUsername } from '../../supabase/functions/_shared/accounts';
 import { createAdmin } from '../../scripts/create-admin';
 import { localEnv } from './env';
 

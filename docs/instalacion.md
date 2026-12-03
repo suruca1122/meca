@@ -1,0 +1,121 @@
+# Instalar Meca-Rey (gratis)
+
+Esta guía es para la persona que instala el programa en el centro. No hace falta saber programar, pero sí seguir los pasos en orden. Se tarda alrededor de una hora la primera vez.
+
+Meca-Rey usa dos servicios gratuitos:
+
+- **Supabase**: guarda los datos y las cuentas. El servidor está en Frankfurt (Unión Europea).
+- **Cloudflare Pages**: publica la página web a la que entran profesores y alumnos.
+
+Necesitas:
+
+- un ordenador con **Node.js 22** instalado (https://nodejs.org);
+- una cuenta de **GitHub** con acceso al repositorio `suruca1122/meca`;
+- una cuenta del centro para Supabase y otra para Cloudflare. Pueden ser la misma dirección de correo.
+
+---
+
+## 1. Descargar el programa
+
+En una terminal:
+
+```bash
+git clone https://github.com/suruca1122/meca.git
+cd meca
+npm install
+```
+
+## 2. Crear el proyecto en Supabase
+
+1. Entra en https://supabase.com y crea una cuenta (plan **Free**).
+2. Pulsa **New project**:
+   - **Name:** `meca-rey`.
+   - **Database password:** inventa una clave larga y guárdala en un sitio seguro.
+   - **Region:** **Central EU (Frankfurt)**.
+3. Espera a que el proyecto esté listo (un par de minutos).
+4. Apunta estos tres datos de **Project Settings → API**:
+   - **Project URL** (algo como `https://abcd1234.supabase.co`);
+   - la clave **anon / public**;
+   - la clave **service_role**. Es la clave maestra: **no la compartas con nadie ni la pegues en ningún sitio público.**
+5. Apunta también el **Reference ID** del proyecto, que está en **Project Settings → General**.
+
+## 3. Preparar la base de datos y las funciones
+
+En la terminal, dentro de la carpeta `meca`:
+
+```bash
+npx supabase login
+npx supabase link --project-ref <REFERENCE_ID>
+npx supabase db push
+npx supabase functions deploy create-user
+npx supabase functions deploy reset-password
+npx supabase functions deploy set-active
+```
+
+- `login` abre el navegador para que entres en tu cuenta de Supabase.
+- `link` te pedirá la clave de la base de datos del paso 2.
+- `db push` crea las tablas y los permisos.
+- Las tres órdenes `functions deploy` suben las funciones que crean cuentas y cambian claves.
+
+## 4. Crear el primer administrador
+
+Cambia `admin` y el nombre por los que quieras usar:
+
+```bash
+SUPABASE_URL=<PROJECT_URL> SUPABASE_SERVICE_ROLE_KEY=<SERVICE_ROLE> npx tsx scripts/create-admin.ts admin "Nombre Apellidos"
+```
+
+En Windows (PowerShell):
+
+```powershell
+$env:SUPABASE_URL="<PROJECT_URL>"; $env:SUPABASE_SERVICE_ROLE_KEY="<SERVICE_ROLE>"; npx tsx scripts/create-admin.ts admin "Nombre Apellidos"
+```
+
+La orden muestra el usuario y la clave del administrador. **Apúntala: no se vuelve a mostrar.** Puedes repetir esta orden para crear más administradores.
+
+## 5. Publicar la web en Cloudflare Pages
+
+1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).
+2. Ve a **Workers & Pages → Create → Pages → Connect to Git** y elige el repositorio `suruca1122/meca`.
+3. Configuración de la compilación:
+   - **Framework preset:** `None`.
+   - **Build command:** `npm run build`.
+   - **Build output directory:** `dist`.
+4. En **Environment variables** añade dos variables:
+   - `VITE_SUPABASE_URL` = la Project URL del paso 2;
+   - `VITE_SUPABASE_ANON_KEY` = la clave anon / public del paso 2.
+
+   **Nunca** pongas aquí la clave service_role.
+5. Pulsa **Save and Deploy**. Al terminar, Cloudflare te da la dirección de la web (algo como `https://meca-rey.pages.dev`).
+6. Entra con el usuario del administrador, crea el curso escolar y da de alta a los profesores.
+
+Cada vez que se suban cambios al repositorio, Cloudflare vuelve a publicar la web sola.
+
+## 6. Si Supabase pausa el proyecto
+
+En el plan gratuito, si nadie entra en Meca-Rey durante 7 días (por ejemplo en verano), Supabase pausa el proyecto. **No se pierde nada.** Para reactivarlo:
+
+1. Entra en https://supabase.com con la cuenta del centro.
+2. Abre el proyecto `meca-rey`.
+3. Pulsa **Restore project** y espera unos minutos.
+
+## 7. Copias de seguridad
+
+El plan gratuito no guarda copias que se puedan descargar. Más adelante el administrador tendrá un botón «Exportar todo». Úsalo al final de cada evaluación.
+
+---
+
+## Para quien programa: pruebas en local
+
+Necesitas Docker en marcha.
+
+```bash
+npx supabase start            # base de datos, cuentas y API en local
+npx supabase functions serve  # en otra terminal: funciones del servidor
+npm test                      # pruebas unitarias
+npm run test:db               # permisos y reglas de la base de datos (pgTAP)
+npm run test:integration      # funciones y datos contra la pila local
+npm run e2e                   # recorrido completo en el navegador
+```
+
+Las pruebas de integración y la prueba completa **vacían la base de datos local** antes de empezar. Se niegan a ejecutarse contra una base de datos que no sea local.

@@ -1,7 +1,7 @@
 # Meca-Rey: diseño del programa de mecanografía
 
 **IES Rey Don García · Departamento de Administración**
-Fecha: 3 de diciembre de 2026 · Estado: borrador para aprobación
+Fecha: 3 de diciembre de 2026 · Estado: aprobado el 3/12/2026
 Bocetos: `bocetos/Meca-Rey-bocetos.pdf` y https://claude.ai/artifact/LiNaYQsxxK8cMqjGFGm5f3
 
 Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta y la persona responsable del proyecto puede cambiarlas. El resto lo ha decidido ella en la conversación.

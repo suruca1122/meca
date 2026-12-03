@@ -2,6 +2,10 @@ begin;
 create extension if not exists pgtap with schema extensions;
 select plan(12);
 
+-- Parte de una base vacía (todo se deshace con el rollback final).
+truncate public.audit_log, public.enrollments, public.evaluations, public.groups, public.group_counters, public.school_years, public.profiles cascade;
+delete from auth.users;
+
 -- Usuarios de prueba
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'prof@usuarios.mecarey.invalid'),
