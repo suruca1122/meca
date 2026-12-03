@@ -1,0 +1,70 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Role } from '@shared/accounts';
+import { supabase } from '../lib/supabase';
+import { listGroups, type Group } from './groups';
+
+export type Person = { id: string; username: string; fullName: string; active: boolean };
+
+type Row = { id: string; username: string; full_name: string; active: boolean };
+const toPerson = (r: Row): Person => ({ id: r.id, username: r.username, fullName: r.full_name, active: r.active });
+
+export async function listTeachers(db: SupabaseClient = supabase): Promise<(Person & { groups: Group[] })[]> {
+  const { data, error } = await db.from('profiles').select('id, username, full_name, active').eq('role', 'teacher').order('full_name');
+  if (error) throw error;
+  const year = await db.from('school_years').select('id').eq('status', 'active').maybeSingle();
+  const groups = year.data ? await listGroups({ schoolYearId: year.data.id }, db) : [];
+  return (data as Row[]).map((r) => ({ ...toPerson(r), groups: groups.filter((g) => g.teacherId === r.id) }));
+}
+
+/** Personas que pueden llevar un grupo: profesores activos y administradores activos. */
+export async function listAssignable(db: SupabaseClient = supabase): Promise<(Person & { role: Role })[]> {
+  const { data, error } = await db
+    .from('profiles')
+    .select('id, username, full_name, active, role')
+    .in('role', ['teacher', 'admin'])
+    .eq('active', true)
+    .order('full_name');
+  if (error) throw error;
+  return (data as (Row & { role: Role })[]).map((r) => ({ ...toPerson(r), role: r.role }));
+}
+
+export async function listStudents(groupId: string, db: SupabaseClient = supabase): Promise<Person[]> {
+  const { data, error } = await db
+    .from('enrollments')
+    .select('student:profiles!enrollments_student_id_fkey(id, username, full_name, active)')
+    .eq('group_id', groupId);
+  if (error) throw error;
+  return (data as unknown as { student: Row }[])
+    .map((r) => toPerson(r.student))
+    .sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'));
+}
+
+async function invoke<T>(name: string, body: Record<string, unknown>, db: SupabaseClient): Promise<T> {
+  const { data, error } = await db.functions.invoke(name, { body });
+  if (error) {
+    const ctx = (error as { context?: Response }).context;
+    const payload = ctx && typeof ctx.json === 'function' ? await ctx.json().catch(() => null) : null;
+    throw new Error(payload?.error ?? error.message);
+  }
+  return data as T;
+}
+
+export type NewAccount = { role: 'teacher' | 'student'; fullName: string; username: string; password?: string; groupId?: string };
+
+export function createAccount(input: NewAccount, db: SupabaseClient = supabase) {
+  return invoke<{ userId: string; username: string; password: string }>('create-user', { ...input }, db);
+}
+
+export async function resetPassword(userId: string, db: SupabaseClient = supabase): Promise<string> {
+  return (await invoke<{ password: string }>('reset-password', { userId }, db)).password;
+}
+
+export async function setActive(userId: string, active: boolean, db: SupabaseClient = supabase): Promise<void> {
+  await invoke('set-active', { userId, active }, db);
+}
+
+/** Usuarios ya cogidos, para sugerir uno libre. Solo devuelve los que quien pregunta puede ver. */
+export async function takenUsernames(prefix: string, db: SupabaseClient = supabase): Promise<Set<string>> {
+  const { data } = await db.from('profiles').select('username').like('username', `${prefix}%`);
+  return new Set((data ?? []).map((r: { username: string }) => r.username));
+}

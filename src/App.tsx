@@ -1,3 +1,4 @@
+import AdminPage from './admin/AdminPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, homeFor, useAuth } from './auth/AuthProvider';
 import LoginPage from './auth/LoginPage';
@@ -30,7 +31,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/entrar" element={<LoginPage />} />
-            <Route path="/admin" element={<RequireRole roles={['admin']}><AppShell><h1>Administración</h1></AppShell></RequireRole>} />
+            <Route path="/admin" element={<RequireRole roles={['admin']}><AdminPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><AppShell><h1>Mis grupos</h1></AppShell></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><AppShell><h1>Inicio</h1></AppShell></RequireRole>} />
             <Route path="*" element={<Navigate to="/" replace />} />
