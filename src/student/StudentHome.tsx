@@ -1,38 +1,101 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
-import { listGroups, type Group } from '../data/groups';
-import { getActiveYear } from '../data/years';
+import { flushPending } from '../data/practice';
 import { groupCode } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
+import { currentLesson, lessonProgress } from '../practice/progress';
+import { weakKeys } from '../practice/reinforcement';
+import { LESSONS } from '../practice/lessons';
 import AppShell from '../ui/AppShell';
+import { loadStudentContext, type StudentContext } from './context';
+import LessonMap from './LessonMap';
+import RecentResults from './RecentResults';
 
 export default function StudentHome() {
   const { profile } = useAuth();
-  const [group, setGroup] = useState<Group | null | undefined>(undefined);
+  const [ctx, setCtx] = useState<StudentContext | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    (async () => {
-      const year = await getActiveYear();
-      const groups = year ? await listGroups({ schoolYearId: year.id }) : [];
-      setGroup(groups[0] ?? null);
-    })().catch((e) => setError(toSpanishError(e)));
+    flushPending()
+      .catch(() => 0)
+      .then(() => loadStudentContext())
+      .then(setCtx)
+      .catch((e) => setError(toSpanishError(e)));
   }, []);
+
+  if (!ctx) {
+    return (
+      <AppShell>
+        <section className="card stack">
+          <h1>Hola, {profile?.fullName}</h1>
+          {error ? <p role="alert" className="error">{error}</p> : <p className="muted">Cargando…</p>}
+        </section>
+      </AppShell>
+    );
+  }
+
+  const statuses = lessonProgress(ctx.results, ctx.unlockedUpTo);
+  const current = currentLesson(statuses);
+  const firstOpen = LESSONS[current - 1].exercises.findIndex((_, i) => !statuses[current - 1].passedExercises.includes(i + 1)) + 1 || 1;
+  const weak = weakKeys(ctx.results.slice(0, 30));
+  const g = ctx.group;
 
   return (
     <AppShell>
-      <section className="card stack" style={{ gap: 12 }}>
+      <section className="card stack">
         <h1>Hola, {profile?.fullName}</h1>
-        {error && <p role="alert" className="error">{error}</p>}
-        {group === undefined ? (
-          <p className="muted">Cargando…</p>
-        ) : group ? (
-          <p className="muted">{`Grupo ${groupCode(group.level, group.number)} · ${group.name} · Profesor/a: ${group.teacherName}`}</p>
+        {g ? (
+          <p className="muted">{`Grupo ${groupCode(g.level, g.number)} · ${g.name} · Profesor/a: ${g.teacherName}`}</p>
         ) : (
           <p className="muted">Todavía no estás en ningún grupo este curso. Habla con tu profesor.</p>
         )}
-        <p>Las lecciones llegan muy pronto.</p>
+        {g && (
+          <div>
+            <Link className="btn btn-primary" to={`/alumno/leccion/${current}/${firstOpen}`}>{`Seguir practicando · Lección ${current}`}</Link>
+          </div>
+        )}
       </section>
+
+      {g && (
+        <>
+          <section className="card stack" aria-labelledby="h-lecciones">
+            <h2 id="h-lecciones">Lecciones</h2>
+            <LessonMap statuses={statuses} />
+          </section>
+
+          <div className="home-grid">
+            <section className="card stack" aria-labelledby="h-textos">
+              <h2 id="h-textos">Textos de tu profesor/a</h2>
+              {ctx.texts.length === 0 ? (
+                <p className="muted">Tu profesor/a aún no ha subido textos.</p>
+              ) : (
+                <ul className="plain-list">
+                  {ctx.texts.map((t) => <li key={t.id}><Link to={`/alumno/texto/${t.id}`}>{t.title}</Link></li>)}
+                </ul>
+              )}
+            </section>
+
+            <section className="card stack" aria-labelledby="h-refuerzo">
+              <h2 id="h-refuerzo">Refuerzo</h2>
+              {weak.length < 2 ? (
+                <p className="muted">Aún no hay datos suficientes: practica unas lecciones.</p>
+              ) : (
+                <>
+                  <p>{`Teclas que más fallas: ${weak.map((k) => `«${k}»`).join(' ')}`}</p>
+                  <div><Link className="btn" to="/alumno/refuerzo">Practicar refuerzo</Link></div>
+                </>
+              )}
+            </section>
+          </div>
+
+          <section className="card stack" aria-labelledby="h-ultimas">
+            <h2 id="h-ultimas">Tus últimas prácticas</h2>
+            <RecentResults results={ctx.results.slice(0, 5)} />
+          </section>
+        </>
+      )}
     </AppShell>
   );
 }

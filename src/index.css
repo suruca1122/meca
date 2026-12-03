@@ -114,3 +114,12 @@ dialog::backdrop { background: rgba(0, 0, 0, .45); }
 .finger-índice-der { background: color-mix(in srgb, #8E4EC6 22%, var(--surface)); }
 .finger-pulgar { background: var(--surface2); }
 .kb-hint { margin: 0; font-weight: 600; }
+.lesson-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+.lesson-inner { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); text-decoration: none; height: 100%; }
+a.lesson-inner:hover { border-color: var(--accent); }
+.lesson-num { grid-row: span 2; font: 700 22px 'Space Grotesk', sans-serif; color: var(--accent); }
+.lesson-title { font-weight: 600; }
+.lesson-card.passed .lesson-state { color: var(--ok); font-weight: 600; }
+.lesson-card.locked .lesson-inner { opacity: .6; }
+.home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.plain-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }

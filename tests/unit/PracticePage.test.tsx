@@ -1,0 +1,50 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { vi } from 'vitest';
+import { defaultConfig } from '@shared/grade';
+import { LESSONS } from '../../src/practice/lessons';
+import PracticePage from '../../src/student/PracticePage';
+import type { StudentContext } from '../../src/student/context';
+import { WithAuth, profile } from './auth-test-utils';
+
+const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [] };
+
+function setup(path: string, save = vi.fn().mockResolvedValue('saved')) {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <WithAuth value={{ session: {} as never, profile: profile('student') }}>
+        <Routes>
+          <Route path="/alumno/leccion/:lesson/:exercise" element={<PracticePage mode="lesson" loadContext={async () => ctx} save={save} />} />
+        </Routes>
+      </WithAuth>
+    </MemoryRouter>,
+  );
+  return save;
+}
+
+async function typeAll(text: string) {
+  const area = await screen.findByRole('application', { name: 'Zona de escritura' });
+  for (const c of text) fireEvent.keyDown(area, { key: c === '\n' ? 'Enter' : c });
+}
+
+test('terminar un ejercicio guarda la práctica con su lección y ejercicio', async () => {
+  const save = setup('/alumno/leccion/1/1');
+  const text = LESSONS[0].exercises[0].text;
+  await typeAll(text);
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1));
+  expect(save.mock.calls[0][0]).toMatchObject({ source: 'lesson', lessonNumber: 1, exerciseNumber: 1, keystrokes: text.length, errors: 0, title: 'Lección 1 · Dedos en su sitio' });
+  expect(await screen.findByRole('heading', { name: 'Resultado' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Siguiente ejercicio' })).toHaveAttribute('href', '/alumno/leccion/1/2');
+});
+
+test('sin conexión avisa de que se enviará después', async () => {
+  setup('/alumno/leccion/1/1', vi.fn().mockResolvedValue('pending'));
+  await typeAll(LESSONS[0].exercises[0].text);
+  expect(await screen.findByText('Sin conexión: tu resultado se enviará en cuanto vuelva.')).toBeInTheDocument();
+});
+
+test('una lección cerrada no deja practicar', async () => {
+  setup('/alumno/leccion/3/1');
+  expect(await screen.findByText('Esta lección aún está cerrada.')).toBeInTheDocument();
+  expect(screen.queryByRole('application')).not.toBeInTheDocument();
+});

@@ -1,0 +1,127 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useParams } from 'react-router';
+import { savePractice, type NewPractice } from '../data/practice';
+import { toSpanishError } from '../lib/errors';
+import { LESSONS } from '../practice/lessons';
+import { lessonProgress } from '../practice/progress';
+import { buildReinforcement, weakKeys } from '../practice/reinforcement';
+import ResultPanel from '../practice/ResultPanel';
+import TypingScreen from '../practice/TypingScreen';
+import type { FinishedPractice } from '../practice/useTyping';
+import { WORDS } from '../practice/words';
+import AppShell from '../ui/AppShell';
+import { loadStudentContext, type StudentContext } from './context';
+
+type Props = {
+  mode: 'lesson' | 'text' | 'reinforcement';
+  loadContext?: () => Promise<StudentContext>;
+  save?: (p: NewPractice) => Promise<'saved' | 'pending'>;
+};
+
+type Exercise = { title: string; subtitle: string; text: string; base: Omit<NewPractice, keyof FinishedPractice | 'title'>; titleForSave: string };
+
+export default function PracticePage({ mode, loadContext = loadStudentContext, save = savePractice }: Props) {
+  const params = useParams();
+  const [ctx, setCtx] = useState<StudentContext | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ r: FinishedPractice; status: 'saved' | 'pending'; passedNow: boolean } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [seed] = useState(() => Date.now());
+
+  useEffect(() => {
+    loadContext().then(setCtx).catch((e) => setError(toSpanishError(e)));
+  }, [loadContext]);
+
+  const lessonNo = Number(params.lesson);
+  const exerciseNo = Number(params.exercise);
+  const progress = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo) : []), [ctx]);
+
+  const problem = useMemo((): string | null => {
+    if (!ctx) return null;
+    if (mode === 'lesson') {
+      const lesson = LESSONS[lessonNo - 1];
+      if (!lesson || !lesson.exercises[exerciseNo - 1]) return 'Este ejercicio no existe.';
+      if (progress[lessonNo - 1].state === 'locked') return 'Esta lección aún está cerrada.';
+    }
+    if (mode === 'text' && !ctx.texts.some((t) => t.id === params.textId)) return 'Este texto no está disponible.';
+    if (mode === 'reinforcement' && weakKeys(ctx.results.slice(0, 30)).length < 2) return 'Aún no hay datos suficientes: practica unas lecciones.';
+    return null;
+  }, [ctx, mode, lessonNo, exerciseNo, progress, params.textId]);
+
+  const exercise = useMemo((): Exercise | null => {
+    if (!ctx || problem) return null;
+    if (mode === 'lesson') {
+      const lesson = LESSONS[lessonNo - 1];
+      const ex = lesson.exercises[exerciseNo - 1];
+      return {
+        title: ex.title, subtitle: `Lección ${lesson.number} · ${lesson.title} · Ejercicio ${exerciseNo} de ${lesson.exercises.length}`,
+        text: ex.text, base: { source: 'lesson', lessonNumber: lesson.number, exerciseNumber: exerciseNo },
+        titleForSave: `Lección ${lesson.number} · ${ex.title}`,
+      };
+    }
+    if (mode === 'text') {
+      const t = ctx.texts.find((x) => x.id === params.textId)!;
+      return { title: t.title, subtitle: `Texto de ${t.ownerName || 'tu profesor/a'}`, text: t.body, base: { source: 'custom', customTextId: t.id }, titleForSave: t.title };
+    }
+    const keys = weakKeys(ctx.results.slice(0, 30));
+    return {
+      title: `Refuerzo: ${keys.join(' ')}`, subtitle: 'Palabras con las teclas que más fallas',
+      text: buildReinforcement(keys, WORDS, seed), base: { source: 'reinforcement' }, titleForSave: `Refuerzo: teclas ${keys.join(', ')}`,
+    };
+  }, [ctx, problem, mode, lessonNo, exerciseNo, params.textId, seed]);
+
+  async function finish(r: FinishedPractice) {
+    if (!exercise || !ctx) return;
+    const p: NewPractice = { ...exercise.base, ...r, title: exercise.titleForSave };
+    try {
+      const status = await save(p);
+      const accuracy = (r.keystrokes - r.errors) / r.keystrokes;
+      const after = lessonProgress([...ctx.results, { ...p, accuracy } as never], ctx.unlockedUpTo);
+      const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
+      setDone({ r, status, passedNow });
+      if (status === 'saved') setCtx({ ...ctx, results: [{ ...p, accuracy, id: '', studentId: '', ppm: 0, createdAt: new Date().toISOString() }, ...ctx.results] });
+    } catch (e) {
+      setError(toSpanishError(e));
+    }
+  }
+
+  function next(): { to: string; label: string } | null {
+    if (mode !== 'lesson') return null;
+    const lesson = LESSONS[lessonNo - 1];
+    if (exerciseNo < lesson.exercises.length) return { to: `/alumno/leccion/${lessonNo}/${exerciseNo + 1}`, label: 'Siguiente ejercicio' };
+    if (lessonNo < 20 && progress[lessonNo]?.state !== 'locked') return { to: `/alumno/leccion/${lessonNo + 1}/1`, label: 'Siguiente lección' };
+    return null;
+  }
+
+  const nextLink = next();
+  return (
+    <AppShell>
+      {error && <p role="alert" className="error">{error}</p>}
+      {!ctx && !error && <p className="loading">Cargando…</p>}
+      {problem && (
+        <section className="card stack">
+          <p>{problem}</p>
+          <Link to="/alumno">Volver al inicio</Link>
+        </section>
+      )}
+      {exercise && !done && (
+        <TypingScreen key={`${attempt}-${lessonNo}-${exerciseNo}-${params.textId}`} title={exercise.title} subtitle={exercise.subtitle} text={exercise.text} gradeConfig={ctx!.gradeConfig} onFinish={finish} />
+      )}
+      {exercise && done && (
+        <ResultPanel
+          keystrokes={done.r.keystrokes} errors={done.r.errors} durationMs={done.r.durationMs} gradeConfig={ctx!.gradeConfig}
+          message={
+            <>
+              {done.passedNow && <p className="ok">{`¡Lección ${lessonNo} superada!`}</p>}
+              {done.status === 'pending' && <p className="error">Sin conexión: tu resultado se enviará en cuanto vuelva.</p>}
+            </>
+          }
+        >
+          <button type="button" className="btn" onClick={() => { setDone(null); setAttempt((a) => a + 1); }}>Repetir</button>
+          {nextLink && <Link className="btn btn-primary" to={nextLink.to} onClick={() => setDone(null)}>{nextLink.label}</Link>}
+          <Link className="btn" to="/alumno">Volver al inicio</Link>
+        </ResultPanel>
+      )}
+    </AppShell>
+  );
+}
