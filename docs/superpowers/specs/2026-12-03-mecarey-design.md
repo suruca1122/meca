@@ -1,0 +1,293 @@
+# Mecarey: diseño del programa de mecanografía
+
+**IES Rey Don García · Departamento de Administración**
+Fecha: 3 de diciembre de 2026 · Estado: borrador para aprobación
+Bocetos: `bocetos/Mecarey-bocetos.pdf` y https://claude.ai/artifact/LiNaYQsxxK8cMqjGFGm5f3
+
+Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta y la persona responsable del proyecto puede cambiarlas. El resto lo ha decidido ella en la conversación.
+
+---
+
+## 1. Para qué sirve
+
+Mecarey es una aplicación web para enseñar mecanografía a alumnos de FP Básica, Grado Medio y Grado Superior del departamento. Tiene dos objetivos:
+
+1. **Motivar a los alumnos para que practiquen**, en el aula y en casa. Para eso hay un avatar, minijuegos, una "carrera" hacia el objetivo de la evaluación, trofeos y celebraciones cuando consiguen algo.
+2. **Dar al profesor una evaluación fiable y un seguimiento completo** de cada alumno. La nota oficial del instituto sale solo de exámenes que el profesor marca como tales y se calcula con reglas que configura él.
+
+### Qué se considera un éxito
+- Los alumnos practican por su cuenta, no solo cuando se les obliga.
+- El profesor saca la nota de mecanografía de cada evaluación directamente del programa y la exporta a Excel.
+- El profesor detecta pronto a quien no practica o se ha estancado.
+- Varios profesores lo usan a la vez sin ver los grupos de los demás. El administrador lo ve y lo gestiona todo.
+
+### Qué no es (objetivos descartados)
+- No es un curso con vídeos ni teoría: es práctica guiada.
+- No sustituye a la plataforma de notas del centro: Mecarey exporta las notas y alguien las pasa.
+- No es para teclados de móvil o tablet. Se practica con un teclado físico de distribución española (España). El panel del profesor sí debe poder consultarse desde el móvil.
+
+### Lo que lo convertiría en un fracaso aunque funcione
+- Que los alumnos más lentos se sientan humillados. Por eso el ranking de velocidad es opcional y, por defecto, solo se muestra el ranking de mejora.
+- Que la nota del examen se pueda manipular desde el navegador del alumno.
+- Que se pierdan datos de alumnos, o que salgan del centro más datos personales de los necesarios.
+- Que su mantenimiento cueste dinero o exija a alguien con conocimientos de informática.
+
+---
+
+## 2. Usuarios y permisos
+
+Hay tres papeles. Nadie se registra por su cuenta: todas las cuentas las crea alguien con un papel superior.
+
+| | Administrador | Profesor | Alumno |
+|---|---|---|---|
+| Quién crea la cuenta | Se crea al instalar el programa | El administrador | El profesor de su grupo (o el administrador) |
+| Cómo entra | Usuario y clave | Usuario y clave que le da el administrador | Usuario y clave que le da el profesor |
+| Ve | Todo el centro | Solo sus grupos y sus alumnos | Solo lo suyo y lo que permita su profesor (ranking, compañeros en la carrera) |
+| Puede cambiar | Todo lo que puede cambiar un profesor, en cualquier grupo, y además lo indicado en el apartado 2.1 | Todo lo de sus grupos (apartado 2.2) | Su avatar, su tema visual y su clave **[propuesta]** |
+
+### 2.1 Administrador
+- Da de alta, edita y da de baja a profesores. Les asigna la clave y puede restablecerla.
+- Puede entrar en el panel de cualquier profesor y ver exactamente lo mismo que él.
+- Puede hacer en cualquier grupo todo lo que hace un profesor: dar de alta alumnos, cambiar claves, crear y reabrir exámenes, cambiar la configuración de la nota, poner objetivos…
+- **Puede asumir un grupo** (gestionarlo él mismo) o **cambiar el profesor de un grupo**, por ejemplo cuando llega un sustituto. El grupo pasa entero, con alumnos, notas, exámenes e historial. El profesor anterior deja de verlo hasta que el administrador se lo devuelva.
+- Crea el curso escolar nuevo y archiva el anterior (apartado 9).
+- **Es el único que puede borrar datos**, y siempre por orden suya y con confirmación. Nunca se borra nada automáticamente.
+- Puede haber más de un administrador **[propuesta]**.
+
+### 2.2 Profesor
+- Puede tener varios grupos, y de niveles distintos (por ejemplo, uno de FP Básica y otro de Grado Medio).
+- Crea sus grupos eligiendo el nivel entre los tres fijos: **FP Básica, Grado Medio, Grado Superior**.
+- Da de alta a sus alumnos en el grupo y genera la clave de cada uno, que luego les entrega. Puede restablecerla.
+- Configura la nota, los exámenes, los objetivos y premios, y el tipo de comparación entre alumnos de su grupo.
+- Sube textos propios.
+- Ve el seguimiento completo de sus alumnos y lo exporta.
+
+### 2.3 Alumno
+- Pertenece a **un solo grupo** en cada curso escolar.
+- Practica, juega a los minijuegos, personaliza el avatar, consulta sus trofeos y hace los exámenes cuando están abiertos.
+
+### 2.4 Registro de cambios
+Queda registrado quién y cuándo **cambia una nota, reabre un examen, cambia la configuración de la nota, cambia el profesor de un grupo o borra datos**. El administrador puede consultar ese registro. Sirve para atender reclamaciones. **[propuesta]**
+
+---
+
+## 3. Estructura
+
+```
+Curso escolar (2026-27)
+└── Grupo (p. ej. "1º GM Gestión Administrativa") — nivel: Grado Medio — profesor: Carmen Navarro
+    ├── Alumnos
+    ├── Evaluaciones (1ª, 2ª, 3ª), cada una con:
+    │   ├── fechas de inicio y fin
+    │   ├── configuración de la nota (apartado 5)
+    │   └── exámenes
+    ├── Objetivos y premios
+    └── Ajustes del grupo (comparación entre alumnos, etc.)
+```
+
+- **Las tres evaluaciones vienen creadas por defecto en cada grupo**, y el profesor solo pone las fechas. Se puede cambiar el número de evaluaciones **[propuesta]**.
+- **Los niveles son fijos** y sirven para tres cosas: etiquetar el grupo, dar unos objetivos y una tabla de nota por defecto distintos para cada nivel, y filtrar en el panel del administrador.
+- **Todos los niveles comparten la misma progresión de lecciones**, porque un alumno de Grado Superior puede no haber mecanografiado nunca. Lo que cambia entre niveles son los objetivos y la tabla de nota.
+
+---
+
+## 4. Práctica, lecciones y textos
+
+### 4.1 Lecciones de serie
+El programa trae una progresión de unas **20 lecciones** **[propuesta]**, que van añadiendo teclas poco a poco:
+
+1. Fila guía (`a s d f` / `j k l ñ`)
+2. Fila guía completa (con `g` y `h`)
+3. Fila superior
+4. Fila inferior
+5. Mayúsculas (con las dos teclas de mayúsculas)
+6. Tildes y diéresis
+7. Signos de puntuación y `¿ ¡`
+8. Números
+9. Símbolos habituales en oficina (`@ € % / -`)
+10. a 20. Textos reales de dificultad creciente: palabras, frases, correos, cartas comerciales, noticias y textos técnicos de administración.
+
+Cada lección tiene varios ejercicios. Los textos están en español y tienen un tono profesional, adecuado a FP. Para pasar a la siguiente lección hay que superar un mínimo de precisión, por ejemplo el 90 % **[propuesta]**. El profesor puede desbloquear lecciones a un alumno.
+
+### 4.2 Textos propios del profesor
+El profesor puede pegar un texto, darle un título y usarlo como ejercicio de práctica, como texto de examen o para las dos cosas. Los textos propios solo los ven sus grupos. **[propuesta]**: puede compartirlos con los demás profesores del departamento.
+
+### 4.3 La pantalla de escritura
+Ver el boceto 2.
+- El texto se colorea a medida que se escribe: verde si está bien, rojo si está mal, y la siguiente letra resaltada.
+- Debajo hay un teclado español en pantalla, con un color para cada dedo, la siguiente tecla iluminada y una indicación del dedo que debe usarse.
+- Arriba se ven en directo las PPM, la precisión, los errores (con los que aún no penalizan), el tiempo y la nota estimada.
+- El teclado y la ayuda de dedos se pueden ocultar, y en los exámenes se ocultan siempre **[propuesta]**.
+
+### 4.4 Medidas
+- **PPM:** ver la pregunta pendiente en el apartado 13.
+- **Error:** cada carácter escrito que no coincide con el esperado.
+- **Precisión:** caracteres correctos ÷ caracteres escritos.
+- En práctica, el alumno puede corregir con la tecla de borrar. Los errores corregidos cuentan igual como errores. **[propuesta]**
+- Por cada tecla se guarda cuántas veces se ha fallado. Con eso se dibuja el mapa de calor del profesor y se generan ejercicios de refuerzo con las teclas más falladas.
+
+---
+
+## 5. La nota
+
+### 5.1 Configuración (por grupo y por evaluación)
+El profesor fija, para cada evaluación de cada grupo:
+- **Tabla de PPM mínimas para cada nota del 1 al 10.** Ejemplo: 1 → 8 PPM, 2 → 11 PPM … 10 → 35 PPM.
+- **Errores permitidos sin restar.** Ejemplo: 3.
+- **Resta por cada error de más,** en puntos de nota. Ejemplo: 0,5.
+- **Cómo se calcula la nota de la evaluación** cuando hay varios exámenes. Puede elegir entre: media, mejor nota, última nota o media ponderada (con el peso de cada examen).
+
+Cada nivel trae una configuración por defecto que el profesor puede cambiar. También puede copiar la configuración de otra evaluación u otro grupo **[propuesta]**.
+
+### 5.2 Cálculo de la nota de un ejercicio
+
+```
+nota_ppm  = la nota más alta cuya PPM mínima sea ≤ PPM conseguidas
+            (si no llega a la PPM mínima del 1, nota_ppm = 1)
+exceso    = max(0, errores − errores_permitidos)
+nota      = max(1, nota_ppm − exceso × resta)
+```
+
+- **La nota nunca baja de 1 ni sube de 10.**
+- Se guarda con dos decimales y se muestra con coma decimal (6,5).
+- Ejemplo: 24 PPM y 6 errores, con la tabla del ejemplo, 3 permitidos y 0,5 de resta → nota_ppm = 6; exceso = 3; nota = 6 − 1,5 = **4,5**.
+- La pantalla de configuración incluye un **simulador**: el profesor escribe unas PPM y unos errores y ve la nota resultante (boceto 4).
+
+### 5.3 Qué cuenta para la nota del instituto
+- **Solo los exámenes.** La práctica libre nunca cuenta.
+- La nota de la evaluación se calcula a partir de los exámenes con el método elegido.
+- Un alumno que no hace un examen aparece como **"No presentado"**. No cuenta en la media hasta que el profesor decida: reabrirle el examen o ponerle a mano un 1 **[propuesta]**.
+- El profesor puede corregir una nota a mano, indicando el motivo. Queda en el registro de cambios.
+
+### 5.4 Exámenes
+- El profesor crea un examen eligiendo **el texto** (de serie o propio), **el tiempo máximo**, **cuándo está disponible** (fecha y franja horaria) y, si la nota es ponderada, **su peso**.
+- **Un solo intento por alumno.** Si algo falla (se va la luz, se cierra el navegador), el profesor puede reabrírselo a ese alumno.
+- Al acabarse el tiempo, el examen se entrega solo con lo escrito hasta ese momento.
+- En los exámenes se bloquea copiar y pegar y no hay teclado de ayuda. Si el alumno sale de la ventana, queda registrado y el profesor lo ve.
+- **El reloj y la nota los controla el servidor, no el navegador del alumno**, para que no se puedan manipular (apartado 10).
+- El profesor puede ver cada examen corregido: el texto escrito con los errores marcados.
+
+---
+
+## 6. Motivación
+
+Todo esto funciona con la práctica libre y no influye en la nota oficial.
+
+- **Avatar:** un piloto de carreras con casco y coche personalizables (colores, accesorios, pegatinas, estelas). Las piezas se desbloquean subiendo de nivel o ganando premios. Estilo juvenil, nada infantil.
+- **Experiencia (XP) y nivel de piloto:** cada práctica da XP según el tiempo, la precisión y si mejora su marca personal. Así se premia también al que practica mucho aunque aún no llegue al objetivo.
+- **La carrera:** una pista del 0 al 10 con banderas en el 5 (aprobado) y en el 10 (meta). El coche del alumno avanza según la **nota estimada de su mejor práctica** en la evaluación actual, calculada con la configuración de nota del profesor. Si el profesor lo permite, se ven los coches de los compañeros.
+- **Trofeos automáticos:** por ejemplo, completar la fila guía, cinco días seguidos practicando, primera vez a X PPM, una lección sin errores o aprobar un examen. Unos 30 trofeos **[propuesta]**.
+- **Objetivos del profesor:** el profesor crea objetivos para su grupo, con fecha límite y premio (una pieza de avatar, un trofeo o XP). Por ejemplo, "practicar 2 horas esta semana" o "llegar a 30 PPM antes del 1 de marzo".
+- **Racha de días practicando.**
+- **Celebraciones:** animación, confeti y un sonido de aplausos que se puede desactivar, al conseguir un trofeo, cumplir un objetivo o batir una marca.
+- **Minijuegos**, que usan solo las teclas ya aprendidas:
+  1. *Lluvia de palabras*: hay que escribir las palabras antes de que toquen el suelo.
+  2. *Contrarreloj*: una frase, un minuto.
+  3. *Defiende la base*: cada palabra acertada derriba a un invasor.
+- **Comparación entre alumnos:** la decide el profesor para cada grupo, con estas opciones:
+  - sin comparación;
+  - ranking de PPM;
+  - ranking de mejora semanal (opción por defecto).
+
+  Además decide si los coches de los compañeros aparecen en la carrera.
+
+---
+
+## 7. Seguimiento del profesor
+
+Ver el boceto 3.
+
+**Vista del grupo:**
+- Tarjetas de resumen: media del último examen, número de aprobados, PPM media y alumnos sin practicar en 7 días.
+- Tabla de alumnos con: nota de examen, mejor PPM, porcentaje de errores, tiempo practicado, lección por la que va, última conexión y estado ("Al día", "Estancado", "No practica", "Falta examen").
+  - "Estancado": sin mejorar su mejor PPM en 2 semanas **[propuesta]**.
+  - "No practica": 7 días sin practicar **[propuesta]**.
+- **Exportar a Excel** las notas de la evaluación, una fila por alumno y una columna por examen, más la nota final. **[propuesta]**: exportar también el resumen de práctica.
+
+**Ficha de cada alumno:**
+- Gráfica de evolución de PPM y errores.
+- Mapa de calor de las teclas que más falla.
+- Historial de prácticas y exámenes, con fecha, duración, PPM, errores, precisión y lección.
+- Exámenes corregidos.
+- Trofeos, objetivos cumplidos y avatar.
+- Cambiar la clave del alumno.
+
+---
+
+## 8. Aspecto visual
+
+- **Temas:** claro, oscuro, neón y alto contraste, y además un modo automático que sigue la configuración del ordenador. Cada usuario elige el suyo y se recuerda. Disponibles para alumnos, profesores y administrador.
+- **Marca:** el nombre "Mecarey" y el texto "IES Rey Don García · Departamento de Administración" aparecen en la cabecera o el pie de todas las pantallas. Logotipo provisional: una "M" en un cuadrado de color. Se cambiará si el centro aporta un logotipo propio.
+- **Tipografía:** Inter para la interfaz, Space Grotesk para los títulos y una monoespaciada para el texto que se escribe.
+- **Accesibilidad:** contraste suficiente, todo manejable con teclado, estados indicados también con texto (no solo con color), y opción de letra grande. Hay opción de fuente para dislexia **[propuesta]**.
+- La referencia de aspecto son los bocetos aprobados.
+
+---
+
+## 9. Cursos escolares y datos
+
+- **Cada curso escolar es independiente.** Al crear el curso nuevo, el administrador archiva el anterior. Lo archivado se puede consultar y exportar, pero no modificar.
+- **Pasar alumnos de curso:** el profesor (o el administrador) puede pasar a un alumno del curso anterior a un grupo del curso nuevo. Conserva su cuenta, avatar, trofeos, nivel de piloto e historial. Las notas antiguas se quedan en el curso archivado.
+- **Borrado:** nunca es automático. El administrador puede borrar alumnos, grupos o cursos archivados, de forma individual o en bloque, tras una confirmación explícita. Queda en el registro de cambios.
+- **Datos personales mínimos:** nombre y apellidos, usuario y clave. No se guarda correo, teléfono ni otros datos.
+- **Copias de seguridad:** exportación completa a demanda por el administrador **[propuesta]**. Ver la limitación del plan gratuito en el apartado 10.
+
+---
+
+## 10. Cómo se construye
+
+### 10.1 Enfoques considerados
+
+| Enfoque | Ventajas | Inconvenientes |
+|---|---|---|
+| **A. Supabase (base de datos PostgreSQL y cuentas, servidor en Frankfurt) + web estática en Cloudflare Pages** ✅ elegido | Gratis; datos en la UE (RGPD); base de datos relacional, ideal para medias, notas y exportaciones; las reglas de seguridad se aplican en la base de datos | En el plan gratuito, el proyecto se pausa tras 7 días sin uso (por ejemplo en verano) y se reactiva con un clic sin perder datos; 500 MB de datos |
+| B. Firebase | Gratis y sin pausas | Base de datos no relacional: el panel del profesor es más laborioso y consume las lecturas gratuitas |
+| C. Servidor propio en una máquina gratuita | Control total | Alguien tiene que mantenerlo (seguridad, copias, caídas); no hay informático disponible |
+
+La responsable eligió **A**.
+
+### 10.2 Decisiones técnicas [propuesta]
+- **Web:** aplicación de una sola página con React, TypeScript y Vite. Se publica como archivos estáticos en Cloudflare Pages, gratis.
+- **Datos y cuentas:** Supabase con PostgreSQL y Auth.
+  - Los usuarios entran con **usuario y clave, sin correo**. Internamente se crea en Supabase Auth una dirección ficticia derivada del usuario (por ejemplo `lgarcia@alumnos.mecarey.invalid`) que el usuario nunca ve.
+  - Las cuentas las crean **funciones del servidor** (Supabase Edge Functions), que comprueban que quien las pide sea administrador, o profesor del grupo. La clave maestra de Supabase nunca llega al navegador.
+- **Seguridad en la base de datos (Row Level Security):** cada consulta solo devuelve lo que el papel permite.
+  - El alumno ve solo lo suyo.
+  - El profesor ve solo sus grupos.
+  - El administrador lo ve todo.
+- **Exámenes a prueba de manipulación:**
+  - Al empezar, el servidor registra la hora de inicio.
+  - Al entregar, el navegador envía lo escrito y el registro de pulsaciones, y una función del servidor calcula las PPM, los errores y la nota con la configuración guardada.
+  - Si se entrega fuera de tiempo, solo cuenta lo escrito hasta la hora límite según el servidor.
+- **Práctica:** se calcula en el navegador y se guarda al terminar cada ejercicio, porque no cuenta para la nota.
+- **Exportar a Excel:** se genera el archivo .xlsx en el navegador.
+- **Teclado:** se compara el carácter escrito (`event.key`), no la tecla física. Así las tildes con tecla muerta funcionan bien.
+- **Repositorio:** `suruca1122/meca`. Pruebas automáticas al menos para el cálculo de la nota, los permisos (RLS) y la corrección de exámenes.
+
+### 10.3 Límites del plan gratuito
+- Calculado para unos **150 alumnos y 5 profesores por curso**; cabe con mucho margen.
+- **Pausa por inactividad:** si nadie entra en 7 días, Supabase pausa el proyecto. El administrador lo reactiva desde el panel de Supabase. Se dejarán instrucciones paso a paso.
+- **El plan gratuito no incluye copias de seguridad automáticas descargables.** Por eso el administrador tendrá un botón de **"Exportar todo"** y se recomendará usarlo al final de cada evaluación **[propuesta]**.
+
+---
+
+## 11. Qué queda en manos de quien lo programa
+- La organización interna del código, las tablas exactas y los nombres.
+- El diseño fino de los minijuegos, del avatar y de las animaciones, siguiendo los bocetos.
+- La redacción de los textos de las lecciones, siempre en español, con tono profesional y sin errores.
+- La lista concreta de trofeos y piezas de avatar.
+- Las instrucciones de instalación y mantenimiento para el administrador.
+
+## 12. Orden de construcción sugerido
+1. Cuentas, papeles y permisos (administrador, profesor, alumno), grupos y cursos.
+2. Lecciones, pantalla de escritura y guardado de prácticas.
+3. Configuración de la nota, exámenes y cálculo de notas en el servidor.
+4. Panel del profesor y exportación a Excel.
+5. Motivación: XP, avatar, carrera, trofeos, objetivos, celebraciones y ranking.
+6. Minijuegos.
+7. Panel del administrador: sustituciones, archivado, borrado y registro de cambios.
+8. Temas visuales y accesibilidad completos (aunque desde el principio se construye con temas).
+
+## 13. Preguntas pendientes para la responsable
+1. **¿"PPM" significa pulsaciones por minuto o palabras por minuto?** De esto dependen la fórmula, los valores por defecto de las tablas de nota y lo que ve el alumno. En los bocetos se usaron valores bajos (17 PPM para aprobar), que encajan con palabras por minuto. En la enseñanza de mecanografía en España suele hablarse de pulsaciones (con valores de 100 a 300).
+2. **Valores por defecto de la tabla de nota para cada nivel**, en la unidad elegida en la pregunta 1. Si no se indican, se propondrán unos razonables y el profesor podrá ajustarlos.
