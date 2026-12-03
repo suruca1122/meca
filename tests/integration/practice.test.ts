@@ -3,7 +3,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { createGroup } from '../../src/data/groups';
 import { getUnlock, listMyResults, listResultsOfStudents, savePractice, setUnlock } from '../../src/data/practice';
 import { listTexts, saveText } from '../../src/data/texts';
-import { callFn, ensureYear, seedAdmin, signIn } from './helpers';
+import { adminClient, callFn, ensureYear, seedAdmin, signIn } from './helpers';
 
 let teacher: SupabaseClient;
 let student: SupabaseClient;
@@ -55,4 +55,17 @@ test('saveText normaliza el cuerpo pegado', async () => {
   const t = await saveText({ title: '  Pegado  ', body: 'Hola\t“mundo”  ', forPractice: true, forExam: false, shared: false }, teacher);
   expect(t.body).toBe('Hola "mundo"');
   expect(t.title).toBe('Pegado');
+});
+
+test('más de 1000 prácticas: el alumno y el profesor las reciben todas', async () => {
+  const rows = Array.from({ length: 1100 }, (_, i) => ({
+    student_id: studentId, source: 'lesson', lesson_number: 1, exercise_number: 1, title: `Masiva ${i}`,
+    started_at: new Date().toISOString(), duration_ms: 60000, keystrokes: 100, errors: 0, key_errors: {},
+  }));
+  const { error } = await adminClient().from('practice_results').insert(rows);
+  expect(error).toBeNull();
+  const theirs = await listResultsOfStudents([studentId], teacher);
+  expect(theirs.length).toBeGreaterThan(1100);
+  const mine = await listMyResults(Infinity, student);
+  expect(mine.length).toBe(theirs.length);
 });

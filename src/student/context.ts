@@ -33,6 +33,6 @@ export async function loadStudentContext(db: SupabaseClient = supabase): Promise
     const evaluations = (data ?? []).map((e) => ({ ordinal: e.ordinal, startsOn: e.starts_on, endsOn: e.ends_on }));
     gradeConfig = currentConfig(group.level, evaluations, todayInMadrid());
   }
-  const [results, unlockedUpTo, texts] = await Promise.all([listMyResults(1000, db), getUnlock(me, db), listTexts(db)]);
+  const [results, unlockedUpTo, texts] = await Promise.all([listMyResults(Infinity, db), getUnlock(me, db), listTexts(db)]);
   return { group, gradeConfig, results, unlockedUpTo, texts: texts.filter((t) => t.forPractice) };
 }

@@ -85,20 +85,35 @@ export async function flushPending(db: SupabaseClient = supabase): Promise<numbe
   return saved;
 }
 
+const PAGE = 1000; // máximo de filas que devuelve Supabase por petición
+
+/** Pide los resultados por páginas hasta reunir `limit` o acabarse: Supabase corta cada respuesta en 1000 filas. */
+async function fetchPaged(
+  build: (from: number, to: number) => PromiseLike<{ data: unknown; error: unknown }>, limit: number,
+): Promise<PracticeResult[]> {
+  const out: PracticeResult[] = [];
+  while (out.length < limit) {
+    const size = Math.min(PAGE, limit - out.length);
+    const { data, error } = await build(out.length, out.length + size - 1);
+    if (error) throw error;
+    const rows = data as Row[];
+    out.push(...rows.map(toResult));
+    if (rows.length < size) break;
+  }
+  return out;
+}
+
+/** Resultados del alumno con sesión, del más reciente al más antiguo. */
 export async function listMyResults(limit: number, db: SupabaseClient = supabase): Promise<PracticeResult[]> {
   const { data: u } = await db.auth.getUser();
-  const { data, error } = await db.from('practice_results').select(SELECT)
-    .eq('student_id', u.user?.id ?? '').order('created_at', { ascending: false }).limit(limit);
-  if (error) throw error;
-  return (data as Row[]).map(toResult);
+  return fetchPaged((from, to) => db.from('practice_results').select(SELECT)
+    .eq('student_id', u.user?.id ?? '').order('created_at', { ascending: false }).order('id').range(from, to), limit);
 }
 
 export async function listResultsOfStudents(studentIds: string[], db: SupabaseClient = supabase): Promise<PracticeResult[]> {
   if (studentIds.length === 0) return [];
-  const { data, error } = await db.from('practice_results').select(SELECT)
-    .in('student_id', studentIds).order('created_at', { ascending: false });
-  if (error) throw error;
-  return (data as Row[]).map(toResult);
+  return fetchPaged((from, to) => db.from('practice_results').select(SELECT)
+    .in('student_id', studentIds).order('created_at', { ascending: false }).order('id').range(from, to), Infinity);
 }
 
 export async function getUnlock(studentId: string, db: SupabaseClient = supabase): Promise<number> {
