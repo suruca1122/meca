@@ -4,6 +4,7 @@ export type LiveActivity =
   | { kind: 'lesson'; lesson: number; exercise: number; total: number }
   | { kind: 'text'; title: string }
   | { kind: 'reinforcement' }
+  | { kind: 'game'; title: string }
   | { kind: 'exam'; title: string; remainingS: number; leftWindow: number };
 
 export type LiveExercise = {

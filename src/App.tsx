@@ -5,6 +5,8 @@ import LivePage from './teacher/LivePage';
 import StudentPage from './teacher/StudentPage';
 import TeacherPage from './teacher/TeacherPage';
 import AvatarPage from './student/AvatarPage';
+import GamesPage from './student/GamesPage';
+import GamePage from './student/GamePage';
 import TrophiesPage from './student/TrophiesPage';
 import StudentHome from './student/StudentHome';
 import PracticePage from './student/PracticePage';
@@ -53,6 +55,8 @@ export default function App() {
             <Route path="/profesor/examen/:examId" element={<RequireRole roles={['teacher', 'admin']}><ExamResultsPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><TeacherPage /></RequireRole>} />
             <Route path="/alumno/examen/:examId" element={<RequireRole roles={['student']}><ExamPage /></RequireRole>} />
+            <Route path="/alumno/juegos" element={<RequireRole roles={['student']}><GamesPage /></RequireRole>} />
+            <Route path="/alumno/juegos/:game" element={<RequireRole roles={['student']}><GamePage /></RequireRole>} />
             <Route path="/alumno/trofeos" element={<RequireRole roles={['student']}><TrophiesPage /></RequireRole>} />
             <Route path="/alumno/avatar" element={<RequireRole roles={['student']}><AvatarPage /></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><StudentHome /></RequireRole>} />

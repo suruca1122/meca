@@ -256,3 +256,23 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .celebration-list li { font-size: 18px; font-weight: 700; }
 .radio-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
 .radio-row input { margin-top: 4px; }
+
+/* Minijuegos (plan 6) */
+.games-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.game-card h2 { margin: 0; font-size: 18px; }
+.game-card .btn { align-self: flex-start; }
+.game-card .locked { color: var(--muted); }
+.game-top { margin: 0; padding-left: 20px; }
+.game-top li { display: flex; justify-content: space-between; gap: 8px; }
+.game-top li.me { color: var(--accent); font-weight: 700; }
+.game-area { position: relative; min-height: 360px; border-radius: 14px; background: var(--surface2); overflow: hidden; outline: none; border: 2px solid transparent; }
+.game-area:focus { border-color: var(--accent); }
+.game-overlay { position: absolute; inset: 0; margin: 0; display: grid; place-items: center; font: 700 22px Inter, sans-serif;
+  background: color-mix(in srgb, var(--surface) 75%, transparent); z-index: 2; }
+.game-hud { justify-content: space-between; padding: 10px 14px; font-size: 15px; }
+.game-timer { height: 8px; margin: 0 14px 14px; border-radius: 999px; background: var(--border); overflow: hidden; }
+.game-timer span { display: block; height: 100%; background: var(--accent2); transition: width .1s linear; }
+.game-end { align-items: flex-start; }
+.game-score { font-size: 18px; margin: 0; } .game-score strong { font-size: 40px; margin-left: 8px; }
+.letters-game { display: flex; flex-direction: column; min-height: 360px; }
+.letters-big { flex: 1; display: grid; place-items: center; font: 800 120px 'JetBrains Mono', monospace; color: var(--accent); }

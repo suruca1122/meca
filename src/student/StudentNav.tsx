@@ -5,6 +5,7 @@ export default function StudentNav() {
   return (
     <nav aria-label="Alumno" className="student-nav">
       <NavLink to="/alumno" end>Inicio</NavLink>
+      <NavLink to="/alumno/juegos">Juegos</NavLink>
       <NavLink to="/alumno/trofeos">Trofeos</NavLink>
       <NavLink to="/alumno/avatar">Avatar</NavLink>
       <Link to="/alumno#examenes">Exámenes</Link>
