@@ -62,6 +62,7 @@ test('panel del grupo, en clase ahora y exportar a Excel', async ({ browser }) =
   await login(alum, sUser, s.body.password);
   await alum.getByRole('link', { name: 'Seguir practicando · Lección 1' }).click();
   await typeText(alum, LESSONS[0].exercises[0].text);
+  await alum.getByRole('dialog', { name: '¡Enhorabuena!' }).getByRole('button', { name: 'Seguir' }).click();
   await expect(alum.getByRole('heading', { name: 'Resultado' })).toBeVisible();
 
   await prof.getByRole('link', { name: '← Panel e2e' }).click();

@@ -59,6 +59,9 @@ test('el profesor crea un texto, el alumno practica y el profesor abre lecciones
 
   // 3. Escribe el primer ejercicio sin fallos
   await typeText(page, LESSONS[0].exercises[0].text);
+  // Primera práctica: celebración con trofeos
+  await expect(page.getByRole('dialog', { name: '¡Enhorabuena!' })).toContainText('¡Trofeo nuevo: Primera práctica!');
+  await page.getByRole('button', { name: 'Seguir' }).click();
   await expect(page.getByText('PPM', { exact: true })).toBeVisible();
   await expect(page.getByText('100 %').first()).toBeVisible();
 

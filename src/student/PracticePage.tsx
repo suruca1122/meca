@@ -1,10 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { savePractice, type NewPractice } from '../data/practice';
+import { savePractice, type NewPractice, type PracticeResult } from '../data/practice';
 import { toSpanishError } from '../lib/errors';
 import { LESSONS, PASS_ACCURACY } from '../practice/lessons';
 import { lessonProgress } from '../practice/progress';
 import { buildReinforcement, weakKeys } from '../practice/reinforcement';
+import { achievementsOf, snapshotOf, type Achievement } from '../motivation/celebrate';
+import { motivationOf } from '../motivation/summary';
+import { todayInMadrid } from '../lib/madrid';
+import Celebration from '../ui/Celebration';
 import ResultPanel from '../practice/ResultPanel';
 import TypingScreen from '../practice/TypingScreen';
 import { useLive, useLiveActivity } from '../live/LiveProvider';
@@ -78,6 +82,8 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
     : mode === 'text' ? { kind: 'text', title: exercise?.title ?? '' } : { kind: 'reinforcement' };
   useLiveActivity(activity);
 
+  const [celebrate, setCelebrate] = useState<Achievement[]>([]);
+
   async function finish(r: FinishedPractice) {
     if (!exercise || !ctx) return;
     const p: NewPractice = { ...exercise.base, ...r, title: exercise.titleForSave };
@@ -89,11 +95,17 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
     try {
       const status = await save(p);
       const accuracy = (r.keystrokes - r.errors) / r.keystrokes;
-      const after = lessonProgress([...ctx.results, { ...p, accuracy } as never], ctx.unlockedUpTo);
+      const saved: PracticeResult = {
+        ...p, accuracy, id: `local-${Date.now()}`, studentId: '', createdAt: new Date().toISOString(),
+        ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 600_000) / r.durationMs) / 10 : 0,
+      };
+      const after = lessonProgress([...ctx.results, saved], ctx.unlockedUpTo);
       const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
       tell(passedNow);
       setDone({ r, status, passedNow });
-      if (status === 'saved') setCtx({ ...ctx, results: [{ ...p, accuracy, id: '', studentId: '', ppm: 0, createdAt: new Date().toISOString() }, ...ctx.results] });
+      const day = todayInMadrid();
+      setCelebrate(achievementsOf(snapshotOf(motivationOf(ctx, day)), snapshotOf(motivationOf({ ...ctx, results: [saved, ...ctx.results] }, day))));
+      setCtx({ ...ctx, results: [saved, ...ctx.results] });
     } catch {
       // El servidor lo ha rechazado (no es un corte de red): se enseña el resultado igualmente.
       tell(false);
@@ -135,11 +147,12 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
             </>
           }
         >
-          <button type="button" className="btn" onClick={() => { setDone(null); setAttempt((a) => a + 1); }}>Repetir</button>
+          <button type="button" className="btn" onClick={() => { setDone(null); setCelebrate([]); setAttempt((a) => a + 1); }}>Repetir</button>
           {nextLink && <Link className="btn btn-primary" to={nextLink.to} onClick={() => setDone(null)}>{nextLink.label}</Link>}
           <Link className="btn" to="/alumno">Volver al inicio</Link>
         </ResultPanel>
       )}
+      {celebrate.length > 0 && <Celebration achievements={celebrate} onClose={() => setCelebrate([])} />}
     </AppShell>
   );
 }

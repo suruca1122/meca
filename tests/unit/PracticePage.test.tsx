@@ -77,3 +77,14 @@ test('informa en vivo de la lección, las teclas y el ejercicio terminado', asyn
   await waitFor(() => expect(live.snapshot('a').exercisesToday).toHaveLength(1));
   expect(live.snapshot('a').exercisesToday[0]).toMatchObject({ title: 'Lección 1 · Dedos en su sitio', errors: 0, passed: true, lesson: 1, exercise: 1 });
 });
+
+test('celebra lo conseguido al terminar: la primera práctica da trofeos', async () => {
+  setup('/alumno/leccion/1/1');
+  await typeAll(LESSONS[0].exercises[0].text);
+  const dialog = await screen.findByRole('dialog', { name: '¡Enhorabuena!' });
+  expect(dialog).toHaveTextContent('¡Trofeo nuevo: Sin fallos!');
+  expect(dialog).toHaveTextContent('¡Trofeo nuevo: Primera práctica!');
+  fireEvent.click(screen.getByRole('button', { name: 'Seguir' }));
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Resultado' })).toBeInTheDocument();
+});
