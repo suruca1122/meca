@@ -31,6 +31,7 @@ test('al volver a la ventana se vuelve a leer el perfil, para notar una baja sin
   render(<AuthProvider><Estado /></AuthProvider>);
   expect(await screen.findByText('activa')).toBeInTheDocument();
   row.active = false;
+  await act(async () => {}); // termina los efectos (el escuchador de la ventana) antes de lanzar el evento
   await act(async () => { window.dispatchEvent(new Event('focus')); });
   expect(await screen.findByText('de baja')).toBeInTheDocument();
 });
@@ -40,6 +41,7 @@ test('un fallo de red al volver a leer el perfil no hace creer que la cuenta no 
   render(<AuthProvider><Estado /></AuthProvider>);
   expect(await screen.findByText('activa')).toBeInTheDocument();
   fail = true;
+  await act(async () => {}); // termina los efectos (el escuchador de la ventana) antes de lanzar el evento
   await act(async () => { window.dispatchEvent(new Event('focus')); });
   expect(screen.getByText('activa')).toBeInTheDocument();
   fail = false;
