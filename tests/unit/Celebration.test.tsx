@@ -27,3 +27,9 @@ test('con el sonido quitado no aplaude', () => {
   expect(screen.getByLabelText('Sonido de aplausos')).not.toBeChecked();
   expect(applause).not.toHaveBeenCalled();
 });
+
+test('al cambiar de fase enseña el vehículo nuevo en grande', () => {
+  render(<Celebration achievements={[{ kind: 'phase', text: '¡Ya tienes coche!', level: 5 }]} avatar={null} onClose={() => {}} applause={() => {}} />);
+  expect(screen.getByRole('dialog', { name: '¡Ya tienes coche!' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /^Avatar: utilitario/ })).toBeInTheDocument();
+});

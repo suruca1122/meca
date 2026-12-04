@@ -22,3 +22,11 @@ test('un objetivo ya cumplido antes no se vuelve a celebrar', () => {
   const done = new Map([['g', 'Objetivo']]);
   expect(achievementsOf(snap({ goalsDone: done }), snap({ goalsDone: done }))).toEqual([]);
 });
+
+test('cambio de fase: presentación especial, la primera de la lista', () => {
+  const a = achievementsOf(snap({ level: 4 }), snap({ level: 5 }));
+  expect(a[0]).toEqual({ kind: 'phase', text: '¡Ya tienes coche!', level: 5 });
+  expect(a.map((x) => x.kind)).toEqual(['phase', 'level']);
+  expect(achievementsOf(snap({ level: 4 }), snap({ level: 12 })).filter((x) => x.kind === 'phase').map((x) => x.text)).toEqual(['¡Ya tienes un fórmula uno!']);
+  expect(achievementsOf(snap({ level: 5 }), snap({ level: 6 })).some((x) => x.kind === 'phase')).toBe(false);
+});

@@ -110,7 +110,12 @@ Nada de esto cuenta para la nota: solo anima a practicar.
 - **Piloto y experiencia (XP).** Cada práctica da XP según los minutos (hasta 30 por práctica) y la precisión, y 50 XP más si el alumno bate su marca. Con los XP sube de nivel. La **racha** cuenta los días seguidos practicando.
 - **La carrera.** El coche del alumno avanza del 0 al 10 según la nota estimada de su mejor práctica en la evaluación actual, con la configuración de la nota del grupo. La pantalla recuerda que la nota la ponen los exámenes.
 - **Trofeos.** 37 automáticos (3 de minijuegos y 4 de PPM netas: 75, 100, 125 y 150); los demás son de lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible… Además, los que el profesor pone como premio.
-- **Avatar.** Casco y coche personalizables. Las piezas se abren con el nivel, con trofeos o como premio de un objetivo.
+- **Avatar por fases.** Según el nivel de piloto: peatón (niveles 1–4), coche utilitario (5–11) y fórmula uno (12 en
+  adelante); al cambiar de fase sale una presentación especial. Cada nivel del 1 al 20 abre un color (el dorado, en el
+  20) y se puede elegir cualquiera ya abierto. Además: casco o gorra, mejoras del vehículo (llantas, faros, escape,
+  dorsal; alerón, halo, neumáticos de lluvia), pegatinas («Crack», «Pro», «Líder», «Imparable», «Campeón», «Leyenda»…),
+  accesorios, visera y estela. Las piezas se abren con el nivel, con trofeos o como premio de un objetivo. En el inicio,
+  la tarjeta del piloto dice cuál es la siguiente mejora y cuánta XP falta.
 - **Objetivos y premios** (menú del grupo): el profesor crea objetivos con fecha (practicar N minutos, llegar a N PPM o terminar hasta la lección N) y elige el premio: XP, un trofeo con nombre o una pieza de avatar. Ve quién los ha conseguido.
 - **Ajustes del grupo** (menú del grupo): comparación entre alumnos (sin comparación, ranking de PPM o ranking de mejora semanal, que es el recomendado) y si se ven los coches de los compañeros. Los compañeros aparecen con nombre e inicial del apellido.
 - **Celebraciones.** Al conseguir algo sale confeti y suenan aplausos. Cada alumno puede quitar el sonido; si el ordenador tiene activado «reducir movimiento», no hay confeti.

@@ -1,8 +1,10 @@
 // Qué celebrar al terminar una práctica (plan 5): trofeos, nivel, récord y objetivos, en una sola lista.
 import type { Motivation } from './summary';
 import { TROPHIES } from './trophies';
+import { phaseOf } from './avatar';
 
-export type Achievement = { kind: 'trophy' | 'level' | 'record' | 'goal'; text: string };
+/** `level`: solo en `phase`, el nivel nuevo (para dibujar el vehículo). */
+export type Achievement = { kind: 'phase' | 'trophy' | 'level' | 'record' | 'goal'; text: string; level?: number };
 /** `goalsDone`: objetivos cumplidos, id → título. */
 export type MotivationSnapshot = { trophies: Set<string>; level: number; bestPpm: number | null; goalsDone: Map<string, string> };
 
@@ -15,6 +17,10 @@ export function snapshotOf(m: Motivation): MotivationSnapshot {
 
 export function achievementsOf(before: MotivationSnapshot, after: MotivationSnapshot): Achievement[] {
   const out: Achievement[] = [];
+  const phase = phaseOf(after.level);
+  if (phase !== phaseOf(before.level) && phase !== 'walker') {
+    out.push({ kind: 'phase', text: phase === 'car' ? '¡Ya tienes coche!' : '¡Ya tienes un fórmula uno!', level: after.level });
+  }
   for (const t of TROPHIES) {
     if (after.trophies.has(t.id) && !before.trophies.has(t.id)) out.push({ kind: 'trophy', text: `¡Trofeo nuevo: ${t.name}!` });
   }

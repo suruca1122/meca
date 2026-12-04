@@ -160,7 +160,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
           <Link className="btn" to="/alumno">Volver al inicio</Link>
         </ResultPanel>
       )}
-      {celebrate.length > 0 && <Celebration achievements={celebrate} onClose={() => setCelebrate([])} />}
+      {celebrate.length > 0 && <Celebration achievements={celebrate} avatar={ctx?.avatar ?? null} onClose={() => setCelebrate([])} />}
     </AppShell>
   );
 }

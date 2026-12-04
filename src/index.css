@@ -325,3 +325,4 @@ tr.row-bad td { background: color-mix(in srgb, var(--err) 10%, transparent); }
 .phase-list .phase.current { border-color: var(--accent); color: var(--accent); }
 .phase-list .phase.locked { opacity: .55; }
 .next-unlock { margin: 0; font-weight: 600; color: var(--accent); }
+.phase-reveal { display: flex; justify-content: center; padding: 8px 0; }

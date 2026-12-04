@@ -145,7 +145,7 @@ export default function GameShell<S>({ game, ctx, model, seed, render, save = sa
           </div>
         </div>
       )}
-      {celebrate.length > 0 && <Celebration achievements={celebrate} onClose={() => setCelebrate([])} />}
+      {celebrate.length > 0 && <Celebration achievements={celebrate} avatar={ctx.avatar} onClose={() => setCelebrate([])} />}
     </section>
   );
 }
