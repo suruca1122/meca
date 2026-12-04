@@ -17,7 +17,8 @@ export function cardState(status: LiveStatus | null, now: number): CardState {
   if (!status || now - status.at > OFFLINE_MS) return 'offline';
   if (status.activity.kind === 'exam') return 'exam';
   const last = status.lastKeyAt ?? status.sessionStartedAt;
-  return now - last > PAUSE_MS ? 'paused' : 'typing';
+  if (now - last > PAUSE_MS) return 'paused';
+  return status.activity.kind === 'game' ? 'game' : 'typing';
 }
 
 export type LiveAlert = { text: string; tone: 'warn' | 'good' };

@@ -94,3 +94,11 @@ test('corrige el reloj del alumno con la hora de llegada', () => {
   expect(n.exercisesToday[0].at).toBe(NOW - 10_000);
   expect(n.ppmSamples[0].at).toBe(NOW - 60_000);
 });
+
+test('en un minijuego: estado «Minijuego» salvo que esté en pausa', async () => {
+  const { activityText } = await import('../../src/teacher/liveView');
+  const game = { kind: 'game' as const, title: 'Lluvia de palabras' };
+  expect(cardState(st({ activity: game }), NOW)).toBe('game');
+  expect(cardState(st({ activity: game, lastKeyAt: NOW - 2 * MIN }), NOW)).toBe('paused');
+  expect(activityText(game)).toBe('Minijuego: Lluvia de palabras');
+});

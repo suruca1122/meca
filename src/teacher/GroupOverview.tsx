@@ -4,6 +4,7 @@ import { examResults, listExams, type Exam, type StudentExamRow } from '../data/
 import { listEvaluations, type EvaluationConfig } from '../data/grading';
 import type { Group } from '../data/groups';
 import { listStudents, type Person } from '../data/people';
+import { listGames, type GameResult } from '../data/games';
 import { getGroupUnlock, listResultsOfStudents, listUnlocks, type PracticeResult } from '../data/practice';
 import { formatDayMonth } from '../lib/format';
 import { downloadXlsx, type Sheet } from '../lib/xlsx';
@@ -23,6 +24,8 @@ import StudentsTable, { type OverviewRow } from './StudentsTable';
 export type OverviewData = {
   group: Group; evaluations: EvaluationConfig[]; evaluation: EvaluationConfig;
   students: Person[]; results: PracticeResult[]; unlocks: Record<string, number>; groupUnlock: number; goals: Goal[];
+  /** Partidas de minijuegos (para el nivel de piloto). */
+  games?: GameResult[];
   /** Exámenes de la evaluación actual y sus filas por examen. */
   exams: Exam[]; examRows: Record<string, StudentExamRow[]>;
 };
@@ -38,14 +41,15 @@ export async function loadOverview(group: Group): Promise<OverviewData> {
   const [evaluations, students] = await Promise.all([listEvaluations(group.id), listStudents(group.id)]);
   const evaluation = currentEvaluation(evaluations, todayInMadrid())!;
   const ids = students.map((s) => s.id);
-  const [results, unlocks, groupUnlock, goals, ex] = await Promise.all([
+  const [results, unlocks, groupUnlock, goals, ex, games] = await Promise.all([
     ids.length ? listResultsOfStudents(ids) : Promise.resolve([]),
     ids.length ? listUnlocks(ids) : Promise.resolve({}),
     getGroupUnlock(group.id),
     listGoals(group.id),
     loadEvaluationExams(evaluation, students),
+    listGames(ids),
   ]);
-  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, goals, ...ex };
+  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, goals, games, ...ex };
 }
 
 type Props = {
@@ -170,7 +174,8 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         <div className="card grow"><StudentsTable rows={rows} selectedId={selected ?? undefined} onSelect={setSelected} onChanged={reload} /></div>
         {student && (
           <StudentAside student={student} config={ev.config}
-            level={pilotLevel(data.results.filter((r) => r.studentId === student.id), data.goals, effectiveUnlock(data.unlocks[student.id] ?? 1, data.groupUnlock), todayInMadrid()).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
+            level={pilotLevel(data.results.filter((r) => r.studentId === student.id), data.goals, effectiveUnlock(data.unlocks[student.id] ?? 1, data.groupUnlock), todayInMadrid(),
+              (data.games ?? []).filter((g) => g.studentId === student.id)).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}
       </div>

@@ -130,3 +130,14 @@ test('la ficha lateral dice el nivel de piloto', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Lucía García' }));
   expect(screen.getByRole('complementary', { name: 'Ficha de Lucía García' })).toHaveTextContent('Usuario: lucia · Piloto nivel 3');
 });
+
+test('el nivel de piloto de la ficha cuenta la XP de los juegos', async () => {
+  // 20 días con 100 XP de juegos: 2.000 XP más.
+  const games = Array.from({ length: 20 }, (_, i) => ({
+    id: `g${i}`, studentId: 'lucia', game: 'rain' as const, score: 10, level: 0, durationS: 1800, accuracy: 0.9,
+    createdAt: `2027-01-${String(i + 10).padStart(2, '0')}T10:00:00Z`,
+  })).flatMap((g) => [g, { ...g, id: `${g.id}b` }, { ...g, id: `${g.id}c` }, { ...g, id: `${g.id}d` }]);
+  setup({ games });
+  await userEvent.click(await screen.findByRole('button', { name: 'Lucía García' }));
+  expect(screen.getByRole('complementary', { name: 'Ficha de Lucía García' })).toHaveTextContent('Usuario: lucia · Piloto nivel 4');
+});

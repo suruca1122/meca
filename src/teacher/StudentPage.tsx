@@ -6,6 +6,7 @@ import { examResults, getExamText, listExams, type Exam, type StudentExamRow } f
 import { listEvaluations, type EvaluationConfig } from '../data/grading';
 import { getGroup, type Group } from '../data/groups';
 import { getEnrolledStudent, type Person } from '../data/people';
+import { listGames, type GameResult } from '../data/games';
 import { getAvatar, listGoals, type AvatarConfig, type Goal } from '../data/motivation';
 import { getGroupUnlock, getUnlock, listResultsOfStudents, type PracticeResult } from '../data/practice';
 import { motivationOf } from '../motivation/summary';
@@ -31,22 +32,22 @@ export type StudentData = {
   /** Todos los exámenes del grupo, con su fila. */
   exams: { exam: Exam; row: StudentExamRow }[];
   /** Motivación (plan 5): objetivos del grupo, avatar y lecciones abiertas. */
-  motivation?: { goals: Goal[]; avatar: AvatarConfig | null; unlockedUpTo: number };
+  motivation?: { goals: Goal[]; avatar: AvatarConfig | null; unlockedUpTo: number; games?: GameResult[] };
 };
 
 export async function loadStudent(studentId: string): Promise<StudentData | null> {
   const enrolled = await getEnrolledStudent(studentId);
   if (!enrolled) return null;
-  const [group, evaluations, results, exams, goals, avatar, own, groupUnlock] = await Promise.all([
+  const [group, evaluations, results, exams, goals, avatar, own, groupUnlock, games] = await Promise.all([
     getGroup(enrolled.groupId), listEvaluations(enrolled.groupId), listResultsOfStudents([studentId]), listExams({ groupId: enrolled.groupId }),
-    listGoals(enrolled.groupId), getAvatar(studentId), getUnlock(studentId), getGroupUnlock(enrolled.groupId),
+    listGoals(enrolled.groupId), getAvatar(studentId), getUnlock(studentId), getGroupUnlock(enrolled.groupId), listGames([studentId]),
   ]);
   if (!group) return null;
   const rows = await Promise.all(exams.map((e) => examResults(e, [enrolled.student], evaluations.find((ev) => ev.id === e.evaluationId)!.config)));
   return {
     student: enrolled.student, group, evaluation: currentEvaluation(evaluations, todayInMadrid())!, results,
     exams: exams.map((exam, i) => ({ exam, row: rows[i][0] })),
-    motivation: { goals, avatar, unlockedUpTo: effectiveUnlock(own, groupUnlock) },
+    motivation: { goals, avatar, unlockedUpTo: effectiveUnlock(own, groupUnlock), games },
   };
 }
 
@@ -184,8 +185,11 @@ export default function StudentPage({ load = loadStudent, loadText = getExamText
 
 /** Trofeos, objetivos cumplidos y avatar del alumno (apartado 7: ficha). Lo mismo que ve él. */
 function MotivationSection({ data, motivation }: { data: StudentData; motivation: NonNullable<StudentData['motivation']> }) {
+  const games = motivation.games ?? [];
+  const period = evaluationPeriod(data.evaluation, isoToMadrid(data.group.createdAt).date);
+  const played = games.filter((g) => inPeriod(g.createdAt, period));
   const m = motivationOf({
-    results: data.results, unlockedUpTo: motivation.unlockedUpTo, goals: motivation.goals, gradeConfig: data.evaluation.config,
+    results: data.results, games, unlockedUpTo: motivation.unlockedUpTo, goals: motivation.goals, gradeConfig: data.evaluation.config,
     period: evaluationPeriod(data.evaluation, isoToMadrid(data.group.createdAt).date),
     // El alumno solo cuenta los exámenes cuya nota le ha mostrado el profesor.
     exams: data.exams.map(({ exam, row }) => ({ exam, status: 'submitted' as const, grade: exam.showGrade ? row.grade : null })),
@@ -204,6 +208,7 @@ function MotivationSection({ data, motivation }: { data: StudentData; motivation
         </div>
       </div>
       <p>{`Trofeos: ${earned.length} de ${TROPHIES.length}`}</p>
+      <p>{`Partidas: ${played.length} · Tiempo jugando: ${Math.round(played.reduce((a, g) => a + g.durationS, 0) / 60)} min`}</p>
       {earned.length > 0 && <p className="muted small">{earned.map((t) => t.name).join(' · ')}</p>}
       <p>{goalsDone.length ? `Objetivos cumplidos: ${goalsDone.join(' · ')}` : 'Objetivos cumplidos: ninguno todavía'}</p>
     </section>

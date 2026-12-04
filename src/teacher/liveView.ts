@@ -42,6 +42,7 @@ export function activityText(a: LiveActivity): string {
     case 'lesson': return `Lección ${a.lesson} · Ejercicio ${a.exercise} de ${a.total}`;
     case 'text': return `Texto: ${a.title}`;
     case 'reinforcement': return 'Refuerzo de teclas';
+    case 'game': return `Minijuego: ${a.title}`;
     case 'exam': {
       const m = Math.floor(Math.max(0, a.remainingS) / 60);
       const s = String(Math.max(0, a.remainingS) % 60).padStart(2, '0');

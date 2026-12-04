@@ -84,6 +84,18 @@ test('ver examen corregido', async () => {
   expect(within(dialog).getByText('hola mundo')).toBeInTheDocument();
 });
 
+test('motivación: partidas y tiempo jugando en la evaluación', async () => {
+  const game = (createdAt: string, durationS: number) => ({ id: createdAt, studentId: 'lucia', game: 'rain' as const, score: 50, level: 0, durationS, accuracy: 0.9, createdAt });
+  renderPage(async () => data({
+    motivation: {
+      avatar: null, unlockedUpTo: 1, goals: [],
+      games: [game('2027-02-10T10:00:00Z', 60), game('2027-02-11T10:00:00Z', 120), game('2026-11-11T10:00:00Z', 600)],
+    },
+  }));
+  const sec = await screen.findByRole('region', { name: 'Motivación' });
+  expect(within(sec).getByText('Partidas: 2 · Tiempo jugando: 3 min')).toBeInTheDocument();
+});
+
 test('alumno ajeno muestra aviso', async () => {
   renderPage(async () => null);
   expect(await screen.findByText('Ese alumno no existe o no es de tus grupos')).toBeInTheDocument();
