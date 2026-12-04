@@ -41,3 +41,10 @@ export function levelOf(xp: number): { level: number; into: number; need: number
   }
   return { level, into: rest, need: levelNeed(level) };
 }
+
+/** XP total que hace falta para llegar a un nivel. */
+export function xpForLevel(level: number): number {
+  let xp = 0;
+  for (let l = 1; l < level; l++) xp += levelNeed(l);
+  return xp;
+}

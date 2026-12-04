@@ -21,6 +21,7 @@ test('alumno sin prácticas: ficha, carrera y tarjetas vacías sin fallar', asyn
   expect(await screen.findByText('PILOTO · NIVEL 1')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: '¡Hola, Lucía!' })).toBeInTheDocument();
   expect(screen.getByText('0 / 500 XP')).toBeInTheDocument();
+  expect(screen.getByText('Siguiente: color verde en el nivel 2 · te faltan 500 XP')).toBeInTheDocument();
   expect(screen.getByText('0 días')).toBeInTheDocument();
   expect(screen.getByText('Haz tu primera práctica para salir a la pista.')).toBeInTheDocument();
   expect(screen.getByText('Tu profesor/a todavía no ha puesto objetivos.')).toBeInTheDocument();

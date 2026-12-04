@@ -1,4 +1,4 @@
-import { levelOf, practiceXp, totalXp } from '../../../src/motivation/xp';
+import { levelOf, practiceXp, totalXp, xpForLevel } from '../../../src/motivation/xp';
 import { pr } from './fixtures';
 
 const T = '2026-12-01T10:00:00Z';
@@ -30,4 +30,10 @@ test('niveles: el nivel n pide 500 + 250·(n−1) XP', () => {
   expect(levelOf(0)).toEqual({ level: 1, into: 0, need: 500 });
   expect(levelOf(500)).toEqual({ level: 2, into: 0, need: 750 });
   expect(levelOf(8090)).toEqual({ level: 7, into: 1340, need: 2000 });
+});
+
+test('XP total para llegar a un nivel', () => {
+  expect(xpForLevel(1)).toBe(0);
+  expect(xpForLevel(2)).toBe(500);
+  expect(xpForLevel(5)).toBe(500 + 750 + 1000 + 1250);
 });

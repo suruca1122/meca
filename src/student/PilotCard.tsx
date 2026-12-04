@@ -4,6 +4,8 @@ import type { Group } from '../data/groups';
 import { groupCode } from '../lib/format';
 import type { Motivation } from '../motivation/summary';
 import AvatarView from './AvatarView';
+import { nextUnlock } from '../motivation/avatar';
+import { xpForLevel } from '../motivation/xp';
 
 const n = (x: number) => x.toLocaleString('es-ES');
 
@@ -11,6 +13,8 @@ const n = (x: number) => x.toLocaleString('es-ES');
 export default function PilotCard({ name, group, avatar, m }: { name: string; group: Group | null; avatar: AvatarConfig | null; m: Motivation }) {
   const first = name.trim().split(/\s+/)[0] ?? '';
   const pct = Math.round((m.level.into / m.level.need) * 100);
+  const next = nextUnlock(m.level.level);
+  const left = next ? Math.max(0, xpForLevel(next.level) - m.xp) : 0;
   return (
     <section className="card stack pilot-card" aria-labelledby="h-piloto">
       <div className="row" style={{ gap: 16, alignItems: 'center' }}>
@@ -27,6 +31,7 @@ export default function PilotCard({ name, group, avatar, m }: { name: string; gr
           <span style={{ width: `${pct}%` }} />
         </div>
       </div>
+      {next && <p className="small next-unlock">{`${next.text} · te faltan ${n(left)} XP`}</p>}
       <div className="pilot-stats">
         <div><strong className="streak">{`${m.streak} ${m.streak === 1 ? 'día' : 'días'}`}</strong><span className="muted small">Racha</span></div>
         <div><strong>{m.bestPpm === null ? '—' : Math.round(m.bestPpm)}</strong><span className="muted small">Mejor PPM</span></div>

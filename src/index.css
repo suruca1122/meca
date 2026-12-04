@@ -320,3 +320,8 @@ tr.row-bad td { background: color-mix(in srgb, var(--err) 10%, transparent); }
 .table-compact th, .table-compact td { padding: 6px 4px; }
 .table-compact .tag { padding: 2px 6px; font-size: 11px; }
 .tag.tag-wrap { white-space: normal; }
+.phase-list { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.phase-list .phase { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface2); }
+.phase-list .phase.current { border-color: var(--accent); color: var(--accent); }
+.phase-list .phase.locked { opacity: .55; }
+.next-unlock { margin: 0; font-weight: 600; color: var(--accent); }

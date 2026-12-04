@@ -21,7 +21,7 @@ const T = (trophy: string): Unlock => ({ trophy });
 const G: Unlock = { goal: true };
 
 export const PART_LABELS: Record<Part, string> = {
-  helmet: 'Casco / gorra', car: 'Color', visor: 'Visera', sticker: 'Pegatina', accessory: 'Accesorio', trail: 'Estela', upgrade: 'Mejoras',
+  car: 'Color', helmet: 'Casco / gorra', upgrade: 'Mejoras', sticker: 'Pegatina', accessory: 'Accesorio', visor: 'Visera', trail: 'Estela',
 };
 
 export const PIECES: Piece[] = [
