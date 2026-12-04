@@ -1,0 +1,37 @@
+// Resumen de la motivación de un alumno a partir de su contexto. Lo usan el inicio, el avatar y las celebraciones.
+import type { StudentContext } from '../student/context';
+import { lessonProgress, type LessonStatus } from '../practice/progress';
+import { unlockedPieces } from './avatar';
+import { goalProgress, goalRewards, type GoalProgress } from './goals';
+import { raceStanding } from './race';
+import { streakDays } from './streak';
+import { earnedTrophies } from './trophies';
+import { levelOf, totalXp } from './xp';
+
+export type MotivationCtx = Pick<StudentContext, 'results' | 'unlockedUpTo' | 'exams' | 'goals' | 'gradeConfig' | 'period'>;
+
+export type Motivation = {
+  xp: number; level: { level: number; into: number; need: number }; streak: number;
+  bestPpm: number | null; precision: number | null; lessons: LessonStatus[];
+  trophies: Set<string>; goalTrophies: string[]; goals: GoalProgress[];
+  pieces: Set<string>; race: ReturnType<typeof raceStanding>;
+};
+
+export function motivationOf(ctx: MotivationCtx, today: string): Motivation {
+  const { results } = ctx;
+  const lessons = lessonProgress(results, ctx.unlockedUpTo);
+  const goals = ctx.goals.map((g) => goalProgress(g, results, ctx.unlockedUpTo, today));
+  const rewards = goalRewards(goals);
+  const xp = totalXp(results, rewards.xp);
+  const level = levelOf(xp);
+  const trophies = earnedTrophies({ results, lessons, exams: ctx.exams, today });
+  const last10 = [...results].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 10);
+  return {
+    xp, level, streak: streakDays(results, today),
+    bestPpm: results.length ? Math.max(...results.map((r) => r.ppm)) : null,
+    precision: last10.length ? last10.reduce((a, r) => a + r.accuracy, 0) / last10.length : null,
+    lessons, trophies, goalTrophies: rewards.trophies, goals,
+    pieces: unlockedPieces(level.level, trophies, rewards.pieces),
+    race: raceStanding(results, ctx.gradeConfig, ctx.period),
+  };
+}

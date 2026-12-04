@@ -4,6 +4,7 @@ import GradeDefaultsPage from './admin/GradeDefaultsPage';
 import LivePage from './teacher/LivePage';
 import StudentPage from './teacher/StudentPage';
 import TeacherPage from './teacher/TeacherPage';
+import AvatarPage from './student/AvatarPage';
 import StudentHome from './student/StudentHome';
 import PracticePage from './student/PracticePage';
 import TextsPage from './teacher/TextsPage';
@@ -47,6 +48,7 @@ export default function App() {
             <Route path="/profesor/examen/:examId" element={<RequireRole roles={['teacher', 'admin']}><ExamResultsPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><TeacherPage /></RequireRole>} />
             <Route path="/alumno/examen/:examId" element={<RequireRole roles={['student']}><ExamPage /></RequireRole>} />
+            <Route path="/alumno/avatar" element={<RequireRole roles={['student']}><AvatarPage /></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><StudentHome /></RequireRole>} />
             <Route path="/alumno/leccion/:lesson/:exercise" element={<RequireRole roles={['student']}><PracticePage mode="lesson" /></RequireRole>} />
             <Route path="/alumno/texto/:textId" element={<RequireRole roles={['student']}><PracticePage mode="text" /></RequireRole>} />

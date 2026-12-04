@@ -202,3 +202,18 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .live-alerts-strip { padding: 12px 16px; }
 .live-sheet { min-width: min(560px, 100%); }
 .dialog:has(.live-sheet) { width: min(680px, calc(100% - 32px)); max-height: calc(100vh - 32px); overflow: auto; }
+
+/* Motivación (plan 5) */
+.student-nav { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 16px; }
+.student-nav a { padding: 8px 14px; border-radius: 10px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.student-nav a.active { background: var(--surface); color: var(--text, inherit); border: 1px solid var(--border); }
+.avatar-editor { display: grid; grid-template-columns: minmax(180px, 220px) 1fr; gap: 24px; align-items: start; }
+@media (max-width: 720px) { .avatar-editor { grid-template-columns: 1fr; } }
+.avatar-preview { align-items: center; position: sticky; top: 16px; }
+.avatar-part { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+.avatar-part legend { font-weight: 700; padding: 0 6px; }
+.btn.piece { min-height: 38px; padding: 6px 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; }
+.btn.piece[aria-pressed='true'] { outline: 3px solid var(--accent); outline-offset: 1px; }
+.btn.piece:disabled { opacity: .55; cursor: not-allowed; }
+.swatch { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgba(0,0,0,.3); display: inline-block; }
+.ok { color: var(--ok, #2F9E44); font-weight: 600; }
