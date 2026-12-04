@@ -33,6 +33,7 @@
   "include": [
     "src",
     "supabase/functions/_shared/accounts.ts", "supabase/functions/_shared/grade.ts",
+    "supabase/functions/_shared/engine.ts", "supabase/functions/_shared/exam.ts",
     "tests/unit",
     "tests/setup.ts"
   ]

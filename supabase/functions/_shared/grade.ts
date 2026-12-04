@@ -62,3 +62,54 @@ export function gradeExercise(ppm: number, errors: number, cfg: GradeConfig): Gr
 export function formatGrade(n: number): string {
   return String(round2(n)).replace('.', ',');
 }
+
+// ── Nota de la evaluación (apartado 5.3) ──────────────────────────────────────────────
+
+export type EvalMethod = 'mean' | 'best' | 'last' | 'weighted';
+
+/** Nota de un examen para la evaluación. `grade: null` = no presentado (no cuenta). */
+export type ExamGrade = { grade: number | null; weight: number; opensAt: string };
+
+export function evaluationGrade(exams: ExamGrade[], method: EvalMethod): number | null {
+  const done = exams.filter((e): e is ExamGrade & { grade: number } => e.grade !== null);
+  if (done.length === 0) return null;
+  const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
+  switch (method) {
+    case 'best':
+      return round2(Math.max(...done.map((e) => e.grade)));
+    case 'last':
+      return round2([...done].sort((a, b) => Date.parse(b.opensAt) - Date.parse(a.opensAt))[0].grade);
+    case 'weighted': {
+      // Si los pesos no suman 100, se reparten en proporción; si todos son 0, es la media.
+      const total = done.reduce((a, e) => a + Math.max(0, e.weight), 0);
+      if (total === 0) return round2(mean(done.map((e) => e.grade)));
+      return round2(done.reduce((a, e) => a + e.grade * Math.max(0, e.weight), 0) / total);
+    }
+    default:
+      return round2(mean(done.map((e) => e.grade)));
+  }
+}
+
+// ── Comprobación de progresividad (avisa, no impide guardar) ─────────────────────────
+
+export function progressionWarnings(cfg: GradeConfig): string[] {
+  const out: string[] = [];
+  for (let n = 2; n <= 10; n++) {
+    if (cfg.minPpm[n - 1] <= cfg.minPpm[n - 2]) out.push(`La nota ${n} pide las mismas PPM o menos que la nota ${n - 1}`);
+    if (cfg.allowedErrors[n - 1] > cfg.allowedErrors[n - 2]) out.push(`La nota ${n} perdona más errores que la nota ${n - 1}`);
+  }
+  return out;
+}
+
+/** Cada fila debe pedir más PPM que la anterior en cada nota (evaluaciones sucesivas, o niveles). */
+export function crossWarnings(rows: { label: string; cfg: GradeConfig }[]): string[] {
+  const out: string[] = [];
+  for (let i = 1; i < rows.length; i++) {
+    for (let n = 1; n <= 10; n++) {
+      if (rows[i].cfg.minPpm[n - 1] <= rows[i - 1].cfg.minPpm[n - 1]) {
+        out.push(`${rows[i].label} pide menos o igual que ${rows[i - 1].label} en la nota ${n}`);
+      }
+    }
+  }
+  return out;
+}
