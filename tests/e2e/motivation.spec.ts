@@ -90,7 +90,7 @@ test('objetivos, celebración, inicio del piloto, avatar y ficha del profesor', 
   await row.getByRole('button', { name: 'Lucía García López' }).click();
   const aside = page.getByRole('complementary', { name: 'Ficha de Lucía García López' });
   await expect(aside).toContainText('Piloto nivel 1');
-  await aside.getByRole('link', { name: /Ver examen corregido e historial completo/ }).click();
+  await aside.getByRole('link', { name: /Ver todas las prácticas y exámenes/ }).click();
   const mot = page.getByRole('region', { name: 'Motivación' });
   await expect(mot).toContainText('Objetivos cumplidos: Tu primer ejercicio');
   await expect(mot.getByRole('img', { name: /estela de fuego/ })).toBeVisible();

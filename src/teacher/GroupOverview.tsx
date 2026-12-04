@@ -185,6 +185,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
           <StudentAside student={student} config={ev.config}
             level={pilotLevel(data.results.filter((r) => r.studentId === student.id), data.goals, effectiveUnlock(data.unlocks[student.id] ?? 1, data.groupUnlock), todayInMadrid(),
               (data.games ?? []).filter((g) => g.studentId === student.id), data.settings?.minAccuracy).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
+            minAccuracy={data.settings?.minAccuracy}
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}
       </div>

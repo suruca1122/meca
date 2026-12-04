@@ -153,21 +153,6 @@ export default function StudentPage({ load = loadStudent, loadText = getExamText
             <Keyboard next={undefined} heat={sumKeyErrors(inEval)} />
           </section>
         </div>
-        {data.motivation && <MotivationSection data={data} motivation={data.motivation} />}
-        <section className="card stack" aria-labelledby="corregidos">
-          <h2 id="corregidos">Exámenes corregidos</h2>
-          {exams.length === 0 ? <p className="muted">Todavía no hay exámenes.</p> : (
-            <ul className="plain-list">
-              {exams.map(({ exam, row }) => (
-                <li key={exam.id} className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span>{exam.title} <span className="muted small">{formatDate(exam.opensAt)}</span></span>
-                  <strong>{row.grade != null ? formatGrade(row.grade) : row.status === 'absent' ? 'No presentado' : 'Pendiente'}</strong>
-                  {row.attempt && <button type="button" className="btn" onClick={() => void open(exam, row)}>Ver examen</button>}
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
         <section className="card stack">
           <div className="table-wrap">
             <table>
@@ -188,6 +173,21 @@ export default function StudentPage({ load = loadStudent, loadText = getExamText
           </div>
           {history.length === 0 && <p className="muted">Todavía no ha practicado.</p>}
           {history.length > shown && <button type="button" className="btn" onClick={() => setShown((n) => n + PAGE)}>Ver más</button>}
+        </section>
+        {data.motivation && <MotivationSection data={data} motivation={data.motivation} />}
+        <section className="card stack" aria-labelledby="corregidos">
+          <h2 id="corregidos">Exámenes corregidos</h2>
+          {exams.length === 0 ? <p className="muted">Todavía no hay exámenes.</p> : (
+            <ul className="plain-list">
+              {exams.map(({ exam, row }) => (
+                <li key={exam.id} className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span>{exam.title} <span className="muted small">{formatDate(exam.opensAt)}</span></span>
+                  <strong>{row.grade != null ? formatGrade(row.grade) : row.status === 'absent' ? 'No presentado' : 'Pendiente'}</strong>
+                  {row.attempt && <button type="button" className="btn" onClick={() => void open(exam, row)}>Ver examen</button>}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
     );

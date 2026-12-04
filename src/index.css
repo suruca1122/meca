@@ -316,3 +316,7 @@ tr.row-bad td { background: color-mix(in srgb, var(--err) 10%, transparent); }
 .bad-text { color: var(--err); }
 .alert-bad { font-weight: 700; }
 .tag { white-space: nowrap; }
+.table-compact { font-size: 13px; width: 100%; }
+.table-compact th, .table-compact td { padding: 6px 4px; }
+.table-compact .tag { padding: 2px 6px; font-size: 11px; }
+.tag.tag-wrap { white-space: normal; }

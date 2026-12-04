@@ -82,7 +82,7 @@ test('al pulsar un alumno se abre su ficha lateral', async () => {
   expect(within(aside).getByText('Aprobado (120 PPM)')).toBeInTheDocument();
   expect(within(aside).getByRole('img', { name: /Teclas que más falla: Ñ \(14\), P \(6\)/ })).toBeInTheDocument();
   expect(within(aside).getByText('Examen 1')).toBeInTheDocument();
-  expect(within(aside).getByRole('link', { name: 'Ver examen corregido e historial completo →' })).toHaveAttribute('href', '/profesor/alumno/lucia');
+  expect(within(aside).getByRole('link', { name: 'Ver todas las prácticas y exámenes →' })).toHaveAttribute('href', '/profesor/alumno/lucia');
   expect(within(aside).getByRole('button', { name: 'Restablecer clave' })).toBeInTheDocument();
 });
 
@@ -157,4 +157,20 @@ test('con un mínimo del 80 % cuenta una práctica al 85 %', async () => {
   const row = await screen.findByRole('row', { name: /Marcos Ruiz/ });
   expect(row.getElementsByTagName('td')[2]).toHaveTextContent('150');
   expect(within(row).queryByText('Revisar prácticas')).not.toBeInTheDocument();
+});
+
+test('la ficha lateral enseña las últimas prácticas, también las que no cuentan', async () => {
+  const mashed = res('lucia', day(0.5), 743, { accuracy: 0.1, errors: 900, title: 'Aporreo' });
+  setup({ results: [...results, mashed] });
+  await userEvent.click(await screen.findByRole('button', { name: 'Lucía García' }));
+  const aside = screen.getByRole('complementary', { name: 'Ficha de Lucía García' });
+  const table = within(aside).getByRole('table', { name: 'Últimas prácticas' });
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows).toHaveLength(3); // solo las de la evaluación
+  expect(rows[0]).toHaveTextContent('Aporreo');
+  expect(rows[0]).toHaveClass('row-bad');
+  expect(within(rows[0]).getByText('Revisar')).toHaveClass('tag', 'bad');
+  expect(within(rows[0]).getByText('No cuenta')).toBeInTheDocument();
+  // La gráfica solo usa las que cuentan.
+  expect(within(aside).getByRole('img', { name: /Evolución de 2 prácticas/ })).toBeInTheDocument();
 });

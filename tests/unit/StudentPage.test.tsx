@@ -146,3 +146,10 @@ test('con un mínimo del 80 % la práctica al 85 % sí cuenta', async () => {
   expect(within(table).queryByText('No cuenta')).not.toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
+
+test('el historial va justo después de la evolución, antes de motivación y exámenes', async () => {
+  renderPage(async () => data());
+  const table = await screen.findByRole('table', { name: 'Historial' });
+  const exams = screen.getByRole('heading', { name: 'Exámenes corregidos' });
+  expect(table.compareDocumentPosition(exams) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});

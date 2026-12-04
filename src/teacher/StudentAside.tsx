@@ -6,6 +6,8 @@ import type { Person } from '../data/people';
 import type { PracticeResult } from '../data/practice';
 import { formatDate } from '../lib/format';
 import Keyboard from '../practice/Keyboard';
+import { countable, DEFAULT_MIN_ACCURACY } from '../practice/quality';
+import RecentResults from '../student/RecentResults';
 import PpmChart from './PpmChart';
 
 /** Fallos por carácter de un conjunto de prácticas. */
@@ -26,11 +28,15 @@ type Props = {
   exams: Exam[]; examRows: Record<string, StudentExamRow[]>; onChanged: () => void;
   /** Nivel de piloto (plan 5). */
   level?: number;
+  /** Precisión mínima del grupo: la gráfica y las teclas solo usan las prácticas que cuentan. */
+  minAccuracy?: number;
 };
 
 /** Ficha lateral del alumno en el panel del grupo (boceto 3). `results`: sus prácticas de la evaluación. */
-export default function StudentAside({ student, results, config, exams, examRows, onChanged, level }: Props) {
-  const last10 = [...results].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 10);
+export default function StudentAside({ student, results, config, exams, examRows, onChanged, level, minAccuracy = DEFAULT_MIN_ACCURACY }: Props) {
+  const recent = [...results].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const counted = countable(results, minAccuracy);
+  const last10 = countable(recent, minAccuracy).slice(0, 10);
   return (
     <aside className="card stack student-aside" aria-label={`Ficha de ${student.fullName}`}>
       <div>
@@ -44,7 +50,11 @@ export default function StudentAside({ student, results, config, exams, examRows
       </section>
       <section className="stack" style={{ gap: 6 }}>
         <h3>Teclas que más falla</h3>
-        <Keyboard next={undefined} heat={sumKeyErrors(results)} />
+        <Keyboard next={undefined} heat={sumKeyErrors(counted)} />
+      </section>
+      <section className="stack" style={{ gap: 6 }}>
+        <h3>Últimas prácticas</h3>
+        <RecentResults results={recent.slice(0, 10)} minAccuracy={minAccuracy} caption="Últimas prácticas" empty="Todavía no ha practicado en esta evaluación." review compact />
       </section>
       <section className="stack" style={{ gap: 6 }}>
         <h3>Exámenes de la evaluación</h3>
@@ -63,7 +73,7 @@ export default function StudentAside({ student, results, config, exams, examRows
           </ul>
         )}
       </section>
-      <Link to={`/profesor/alumno/${student.id}`}>Ver examen corregido e historial completo →</Link>
+      <Link to={`/profesor/alumno/${student.id}`}>Ver todas las prácticas y exámenes →</Link>
     </aside>
   );
 }

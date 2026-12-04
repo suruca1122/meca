@@ -46,7 +46,7 @@ export default function StudentsTable({ rows, selectedId, onSelect, onChanged }:
               <td>
                 <span className={`tag ${TONE[r.state]}`}>{STATE_LABELS[r.state]}</span>
                 {!!r.review && (
-                  <> <span className="tag bad" title={`${r.review} ${r.review === 1 ? 'práctica anómala' : 'prácticas anómalas'}: muy rápida y con muchos errores`}>Revisar prácticas</span></>
+                  <> <span className="tag bad tag-wrap" title={`${r.review} ${r.review === 1 ? 'práctica anómala' : 'prácticas anómalas'}: muy rápida y con muchos errores`}>Revisar prácticas</span></>
                 )}
               </td>
               <td>
