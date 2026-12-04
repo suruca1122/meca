@@ -109,11 +109,25 @@ Nada de esto cuenta para la nota: solo anima a practicar.
 
 - **Piloto y experiencia (XP).** Cada práctica da XP según los minutos (hasta 30 por práctica) y la precisión, y 50 XP más si el alumno bate su marca. Con los XP sube de nivel. La **racha** cuenta los días seguidos practicando.
 - **La carrera.** El coche del alumno avanza del 0 al 10 según la nota estimada de su mejor práctica en la evaluación actual, con la configuración de la nota del grupo. La pantalla recuerda que la nota la ponen los exámenes.
-- **Trofeos.** 30 automáticos (lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible…) y los que el profesor pone como premio.
+- **Trofeos.** 33 automáticos (3 de ellos de minijuegos); los demás son de lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible… Además, los que el profesor pone como premio.
 - **Avatar.** Casco y coche personalizables. Las piezas se abren con el nivel, con trofeos o como premio de un objetivo.
 - **Objetivos y premios** (menú del grupo): el profesor crea objetivos con fecha (practicar N minutos, llegar a N PPM o terminar hasta la lección N) y elige el premio: XP, un trofeo con nombre o una pieza de avatar. Ve quién los ha conseguido.
 - **Ajustes del grupo** (menú del grupo): comparación entre alumnos (sin comparación, ranking de PPM o ranking de mejora semanal, que es el recomendado) y si se ven los coches de los compañeros. Los compañeros aparecen con nombre e inicial del apellido.
 - **Celebraciones.** Al conseguir algo sale confeti y suenan aplausos. Cada alumno puede quitar el sonido; si el ordenador tiene activado «reducir movimiento», no hay confeti.
+
+### 4 sexies. Minijuegos
+
+Menú del alumno → **Juegos**. Usan solo las teclas de las lecciones que el alumno tiene abiertas (también las abiertas al grupo). No cuentan para la nota, la carrera ni el tiempo practicado.
+
+- **Letra a letra:** sale una tecla en grande y hay que pulsarla; cada vez hay menos tiempo. Tres fallos y se acaba.
+- **Lluvia de palabras:** las palabras caen cada vez más deprisa; tres vidas.
+- **Defiende la base:** oleadas de invasores con palabras; la base tiene tres escudos.
+- **Duelo contra el fantasma:** una frase contra un coche que va a la velocidad del récord del alumno en este juego (la primera vez, a su mejor PPM de práctica).
+- **La oficina:** documentos de oficina («Factura 245 de mayo»…) que se amontonan; se abre con la lección 8 (números) y los símbolos @ € % / aparecen con la 9.
+
+Cada partida de 5 segundos o más se guarda y da 5 XP por minuto (hasta 25) y 20 más si bate el récord de ese juego, con un **máximo de 100 XP al día** en juegos. En la tarjeta de cada juego el alumno ve su récord y, si el grupo no tiene «Sin comparación», el top 5 del grupo en la evaluación. «Esc» pausa la partida.
+
+El profesor ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha del alumno, las partidas y el tiempo jugando en la evaluación.
 
 ## 5. Publicar la web en Cloudflare Pages
 
