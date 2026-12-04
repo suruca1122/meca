@@ -26,7 +26,7 @@ async function typeText(page: Page, text: string) {
   }
 }
 
-test('el profesor crea un texto, el alumno practica y el profesor abre lecciones', async ({ page }) => {
+test('el profesor crea un texto, el alumno practica y el profesor abre lecciones y bloques al grupo', async ({ page }) => {
   // Preparación: curso, profesora, grupo y alumno
   const a = await seedAdmin();
   const admin = await signIn(a.username, a.password);
@@ -87,4 +87,21 @@ test('el profesor crea un texto, el alumno practica y el profesor abre lecciones
   await login(page, sUser, sPw);
   const l4 = page.locator('.lesson-card').nth(3);
   await expect(l4).toContainText('Abierta');
+  await expect(page.locator('.lesson-card').nth(5)).not.toContainText('Abierta');
+  await page.getByRole('button', { name: 'Salir' }).click();
+
+  // 8. La profesora abre hasta el bloque 6 a todo el grupo
+  await login(page, tUser, 'clave-segura');
+  await page.getByRole('button', { name: 'Abrir bloques al grupo' }).click();
+  const blocks = page.getByRole('dialog');
+  await expect(blocks).toContainText('Ahora el grupo tiene abierto hasta: 1 · Fila guía');
+  await blocks.getByLabel('Abrir hasta el bloque').selectOption('6');
+  await blocks.getByRole('button', { name: 'Abrir' }).click();
+  await expect(blocks).toHaveCount(0);
+  await page.getByRole('button', { name: 'Salir' }).click();
+
+  // 9. El alumno tiene abierto el bloque 6 sin haber superado los anteriores; el 7 sigue cerrado
+  await login(page, sUser, sPw);
+  await expect(page.locator('.lesson-card').nth(5)).toContainText('Abierta');
+  await expect(page.locator('.lesson-card').nth(6)).not.toContainText('Abierta');
 });
