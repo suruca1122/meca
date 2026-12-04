@@ -296,3 +296,6 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .defense-base.shields-2 { box-shadow: 0 -4px 0 0 color-mix(in srgb, var(--accent2) 50%, transparent); }
 .defense-base.shields-1 { box-shadow: 0 -2px 0 0 color-mix(in srgb, var(--err) 60%, transparent); }
 .defense-base.shields-0 { box-shadow: none; opacity: .6; }
+.ghost-game { padding-bottom: 14px; }
+.ghost-track { width: calc(100% - 28px); margin: 0 14px; height: auto; background: var(--surface); border-radius: 12px; }
+.ghost-text { margin: 0 14px; }

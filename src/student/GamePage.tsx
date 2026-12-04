@@ -8,6 +8,8 @@ import { lettersGame } from '../games/letters';
 import LettersView from '../games/LettersGame';
 import { defenseGame } from '../games/defense';
 import DefenseView from '../games/DefenseGame';
+import { ghostGame, ghostPpmFor } from '../games/ghost';
+import GhostView from '../games/GhostGame';
 import { rainGame } from '../games/rain';
 import RainView from '../games/RainGame';
 import { gameLetters, gameWords, openChars } from '../games/words';
@@ -23,6 +25,10 @@ function buildGame(id: GameId, chars: Set<string>, p: Shell): ReactNode {
     case 'letters': return <GameShell key={id} game={id} {...p} model={lettersGame(gameLetters(chars))} render={(s) => <LettersView s={s} />} />;
     case 'rain': return <GameShell key={id} game={id} {...p} model={rainGame(gameWords(chars))} render={(s) => <RainView s={s} />} />;
     case 'defense': return <GameShell key={id} game={id} {...p} model={defenseGame(gameWords(chars))} render={(s) => <DefenseView s={s} />} />;
+    case 'ghost': return (
+      <GameShell key={id} game={id} {...p} model={ghostGame(gameWords(chars), ghostPpmFor(p.ctx.games, p.ctx.results))}
+        render={(s) => <GhostView s={s} avatar={p.ctx.avatar} />} />
+    );
     default: return null;
   }
 }
