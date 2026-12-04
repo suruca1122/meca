@@ -21,6 +21,7 @@ function setup(path: string, save = vi.fn().mockResolvedValue('saved')) {
       <WithAuth value={{ session: {} as never, profile: profile('student') }}>
         <LiveProvider session={live} open={() => ({ send: () => {}, onWatchers: () => {}, close: () => {} })}>
           <Routes>
+            <Route path="/alumno" element={<p>Inicio del alumno</p>} />
             <Route path="/alumno/leccion/:lesson/:exercise" element={<PracticePage mode="lesson" loadContext={async () => ctx} save={save} />} />
           </Routes>
         </LiveProvider>
@@ -87,4 +88,22 @@ test('celebra lo conseguido al terminar: la primera práctica da trofeos', async
   fireEvent.click(screen.getByRole('button', { name: 'Seguir' }));
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Resultado' })).toBeInTheDocument();
+});
+
+test('«Reiniciar» vuelve a empezar el ejercicio sin guardar nada', async () => {
+  const save = setup('/alumno/leccion/1/1');
+  await typeAll('asd');
+  expect(screen.getByText(/% del texto/)).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+  expect(await screen.findByText('Empieza a escribir cuando quieras: el tiempo cuenta desde la primera tecla.')).toBeInTheDocument();
+  expect(screen.getByRole('application', { name: 'Zona de escritura' })).toHaveFocus();
+  expect(save).not.toHaveBeenCalled();
+});
+
+test('«Salir» vuelve al inicio del alumno sin guardar nada', async () => {
+  const save = setup('/alumno/leccion/1/1');
+  await typeAll('asd');
+  fireEvent.click(screen.getByRole('link', { name: 'Salir de la práctica' }));
+  expect(await screen.findByText('Inicio del alumno')).toBeInTheDocument();
+  expect(save).not.toHaveBeenCalled();
 });

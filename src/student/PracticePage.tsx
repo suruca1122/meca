@@ -134,7 +134,13 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       )}
       {exercise && !done && (
         <TypingScreen key={`${attempt}-${lessonNo}-${exerciseNo}-${params.textId}`} title={exercise.title} subtitle={exercise.subtitle} text={exercise.text} gradeConfig={ctx!.gradeConfig} onFinish={finish}
-          onKey={() => live.key()} onProgress={(pr) => live.progress(pr)} />
+          onKey={() => live.key()} onProgress={(pr) => live.progress(pr)}
+          actions={(
+            <>
+              <button type="button" className="btn" onClick={() => setAttempt((a) => a + 1)}>Reiniciar</button>
+              <Link className="btn" to="/alumno">Salir de la práctica</Link>
+            </>
+          )} />
       )}
       {exercise && done && (
         <ResultPanel

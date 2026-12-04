@@ -35,6 +35,8 @@ button, input, select { font: inherit; color: inherit; }
 .segmented button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
 
 .btn { padding: 10px 16px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); font-weight: 600; cursor: pointer; }
+a.btn { display: inline-flex; align-items: center; text-decoration: none; }
+a.btn:not(.btn-primary) { color: var(--text); }
 .btn:disabled { opacity: .6; cursor: default; }
 .btn-primary { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 700; box-shadow: var(--glow); }
 .btn-danger { color: var(--err); border-color: var(--err-border); background: transparent; }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import type { GradeConfig } from '@shared/grade';
 import { isTypingKey, type KeyInput } from './engine';
 import Keyboard from './Keyboard';
@@ -25,12 +25,14 @@ type Props = {
   replay?: KeyInput[];
   /** Tras cada tecla: ritmo, precisión y avance (para «En clase ahora»). */
   onProgress?: (p: LiveProgress) => void;
+  /** Botones extra en la cabecera (en la práctica: «Reiniciar» y «Salir»). */
+  actions?: ReactNode;
 };
 
 const KB_KEY = 'meca.keyboard';
 
 export default function TypingScreen({
-  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay, onProgress,
+  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay, onProgress, actions,
 }: Props) {
   const { state, stats, press } = useTyping(text, allowBackspace, onFinish, { clock, replay });
   const [kbPref, setShowKb] = useState(() => localStorage.getItem(KB_KEY) !== 'hidden');
@@ -76,7 +78,10 @@ export default function TypingScreen({
           <p className="muted small">{subtitle}</p>
           <h1>{title}</h1>
         </div>
-        {showKeyboard && <button type="button" className="btn" onClick={toggleKb}>{showKb ? 'Ocultar teclado' : 'Mostrar teclado'}</button>}
+        <div className="row typing-actions">
+          {actions}
+          {showKeyboard && <button type="button" className="btn" onClick={toggleKb}>{showKb ? 'Ocultar teclado' : 'Mostrar teclado'}</button>}
+        </div>
       </header>
       <StatsBar {...stats} started={state.firstAt !== null} gradeConfig={hideLiveGrade ? undefined : gradeConfig} />
       <div
