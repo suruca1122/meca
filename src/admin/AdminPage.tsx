@@ -76,6 +76,9 @@ export default function AdminPage() {
         <CreateYearCard onCreated={load} />
       ) : (
         <>
+          <div className="row" style={{ justifyContent: 'flex-end' }}>
+            <Link to="/admin/nota" className="btn">Valores de la nota</Link>
+          </div>
           <div className="kpis">
             <div className="card"><div className="kpi-label">Profesores</div><div className="kpi-value">{teachers.length}</div><div className="muted small">{teachers.filter((t) => t.active).length} activos</div></div>
             <div className="card"><div className="kpi-label">Grupos</div><div className="kpi-value">{groups.length}</div><div className="muted small">{byLevel}</div></div>

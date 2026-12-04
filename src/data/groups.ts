@@ -12,21 +12,23 @@ export type Group = {
   teacherName: string;
   createdAt: string;
   studentCount: number;
+  /** Alguna evaluación del grupo tiene la nota cambiada por el profesor. */
+  customized?: boolean;
 };
 
 const SELECT =
-  'id, school_year_id, level, number, name, teacher_id, created_at, teacher:profiles!groups_teacher_id_fkey(full_name), enrollments(count)';
+  'id, school_year_id, level, number, name, teacher_id, created_at, teacher:profiles!groups_teacher_id_fkey(full_name), enrollments(count), evaluations(customized)';
 
 type Row = {
   id: string; school_year_id: string; level: Level; number: number; name: string; teacher_id: string; created_at: string;
-  teacher: { full_name: string } | null; enrollments: { count: number }[];
+  teacher: { full_name: string } | null; enrollments: { count: number }[]; evaluations?: { customized: boolean }[];
 };
 
 function toGroup(r: Row): Group {
   return {
     id: r.id, schoolYearId: r.school_year_id, level: r.level, number: r.number, name: r.name,
     teacherId: r.teacher_id, teacherName: r.teacher?.full_name ?? '', createdAt: r.created_at,
-    studentCount: r.enrollments?.[0]?.count ?? 0,
+    studentCount: r.enrollments?.[0]?.count ?? 0, customized: (r.evaluations ?? []).some((e) => e.customized),
   };
 }
 

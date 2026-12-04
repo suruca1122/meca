@@ -145,3 +145,7 @@ a.lesson-inner:hover { border-color: var(--accent); }
 .sim-result dt { font-size: 13px; color: var(--muted); }
 .sim-result dd { margin: 0; font-weight: 700; }
 .sim-final dd { font: 700 34px 'Space Grotesk', sans-serif; }
+.success { color: var(--ok, #1a7f37); font-weight: 600; margin: 0; }
+.defaults-table input.cell { width: 52px; padding: 4px 6px; text-align: center; }
+.defaults-table th[scope='row'] { white-space: nowrap; }
+.typing-text.original { color: var(--muted); }
