@@ -12,7 +12,8 @@ import { createLiveSession } from '../../src/live/session';
 let live = createLiveSession();
 beforeEach(() => { live = createLiveSession(); });
 
-const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [], exams: [] };
+const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [], exams: [],
+  settings: { comparison: 'improvement', showCars: false }, goals: [], avatar: null, evaluationName: null, period: { from: null, to: null }, board: [] };
 
 function setup(path: string, save = vi.fn().mockResolvedValue('saved')) {
   render(
