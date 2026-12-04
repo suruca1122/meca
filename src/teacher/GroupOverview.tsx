@@ -4,7 +4,7 @@ import { examResults, listExams, type Exam, type StudentExamRow } from '../data/
 import { listEvaluations, type EvaluationConfig } from '../data/grading';
 import type { Group } from '../data/groups';
 import { listStudents, type Person } from '../data/people';
-import { listResultsOfStudents, listUnlocks, type PracticeResult } from '../data/practice';
+import { getGroupUnlock, listResultsOfStudents, listUnlocks, type PracticeResult } from '../data/practice';
 import { formatDayMonth } from '../lib/format';
 import { downloadXlsx, type Sheet } from '../lib/xlsx';
 import Dialog from '../ui/Dialog';
@@ -12,14 +12,14 @@ import { exportFileName, groupWorkbook } from './exportGroup';
 import { toSpanishError } from '../lib/errors';
 import { isoToMadrid, todayInMadrid } from '../lib/madrid';
 import { currentEvaluation } from '../practice/estimate';
-import { currentLesson, lessonProgress } from '../practice/progress';
+import { currentLesson, effectiveUnlock, lessonProgress } from '../practice/progress';
 import { evaluationPeriod, groupSummary, inPeriod, lastExam, lastSeenLabel, studentState, studentStats } from './stats';
 import StudentAside from './StudentAside';
 import StudentsTable, { type OverviewRow } from './StudentsTable';
 
 export type OverviewData = {
   group: Group; evaluations: EvaluationConfig[]; evaluation: EvaluationConfig;
-  students: Person[]; results: PracticeResult[]; unlocks: Record<string, number>;
+  students: Person[]; results: PracticeResult[]; unlocks: Record<string, number>; groupUnlock: number;
   /** Exámenes de la evaluación actual y sus filas por examen. */
   exams: Exam[]; examRows: Record<string, StudentExamRow[]>;
 };
@@ -35,12 +35,13 @@ export async function loadOverview(group: Group): Promise<OverviewData> {
   const [evaluations, students] = await Promise.all([listEvaluations(group.id), listStudents(group.id)]);
   const evaluation = currentEvaluation(evaluations, todayInMadrid())!;
   const ids = students.map((s) => s.id);
-  const [results, unlocks, ex] = await Promise.all([
+  const [results, unlocks, groupUnlock, ex] = await Promise.all([
     ids.length ? listResultsOfStudents(ids) : Promise.resolve([]),
     ids.length ? listUnlocks(ids) : Promise.resolve({}),
+    getGroupUnlock(group.id),
     loadEvaluationExams(evaluation, students),
   ]);
-  return { group, evaluations, evaluation, students, results, unlocks, ...ex };
+  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, ...ex };
 }
 
 type Props = {
@@ -97,7 +98,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         student: s,
         exam: examRow?.grade != null ? formatGrade(examRow.grade) : examRow?.status === 'absent' ? 'No presentado' : '—',
         bestPpm: st.bestPpm, errorRate: st.errorRate, practiceMs: st.practiceMs,
-        lesson: currentLesson(lessonProgress(mine, data.unlocks[s.id] ?? 1)),
+        lesson: currentLesson(lessonProgress(mine, effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock))),
         state: studentState({
           results: mine.filter((r) => !courseStart || isoToMadrid(r.createdAt).date >= courseStart),
           examRows: closed.map((e) => data.examRows[e.id]?.find((r) => r.student.id === s.id)).filter((r): r is StudentExamRow => !!r),

@@ -33,3 +33,8 @@ export function lessonProgress(results: ResultLike[], unlockedUpTo: number): Les
 export function currentLesson(statuses: LessonStatus[]): number {
   return statuses.find((s) => s.state === 'open')?.number ?? 20;
 }
+
+/** Lo abierto de un alumno: lo que llegue más lejos, el bloque abierto a su grupo o su desbloqueo propio. */
+export function effectiveUnlock(own: number, group: number): number {
+  return Math.max(own, group);
+}

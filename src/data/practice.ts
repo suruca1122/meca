@@ -137,3 +137,15 @@ export async function setUnlock(studentId: string, upTo: number, db: SupabaseCli
   const { error } = await db.from('lesson_unlocks').upsert({ student_id: studentId, up_to: upTo }, { onConflict: 'student_id' });
   if (error) throw error;
 }
+
+/** Hasta qué lección tiene abierto todo el grupo (1 si el profesor no ha abierto nada). */
+export async function getGroupUnlock(groupId: string, db: SupabaseClient = supabase): Promise<number> {
+  const { data, error } = await db.from('group_unlocks').select('up_to').eq('group_id', groupId).maybeSingle();
+  if (error) throw error;
+  return data?.up_to ?? 1;
+}
+
+export async function setGroupUnlock(groupId: string, upTo: number, db: SupabaseClient = supabase): Promise<void> {
+  const { error } = await db.from('group_unlocks').upsert({ group_id: groupId, up_to: upTo }, { onConflict: 'group_id' });
+  if (error) throw error;
+}

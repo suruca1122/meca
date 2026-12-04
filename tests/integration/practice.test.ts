@@ -1,24 +1,28 @@
 import { beforeAll, expect, test } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createGroup } from '../../src/data/groups';
-import { getUnlock, listMyResults, listResultsOfStudents, savePractice, setUnlock } from '../../src/data/practice';
+import { getGroupUnlock, getUnlock, listMyResults, listResultsOfStudents, savePractice, setGroupUnlock, setUnlock } from '../../src/data/practice';
+import { loadStudentContext } from '../../src/student/context';
 import { listTexts, saveText } from '../../src/data/texts';
 import { adminClient, callFn, ensureYear, seedAdmin, signIn } from './helpers';
 
 let teacher: SupabaseClient;
 let student: SupabaseClient;
 let studentId: string;
+let groupId: string;
+let suffix: number;
 
 beforeAll(async () => {
   const a = await seedAdmin();
   const admin = await signIn(a.username, a.password);
   await ensureYear();
-  const suffix = Date.now() % 100000;
+  suffix = Date.now() % 100000;
   const t = await callFn(admin, 'create-user', { role: 'teacher', fullName: 'Rosa Prado', username: `rprado${suffix}`, password: 'clave-segura' });
   teacher = await signIn(`rprado${suffix}`, 'clave-segura');
   const g = await createGroup({ level: 'medio', name: 'Práctica', teacherId: t.body.userId }, teacher);
   const s = await callFn(teacher, 'create-user', { role: 'student', fullName: 'Iker Sanz', username: `isanz${suffix}`, groupId: g.id });
   studentId = s.body.userId;
+  groupId = g.id;
   student = await signIn(`isanz${suffix}`, s.body.password);
 });
 
@@ -68,4 +72,15 @@ test('más de 1000 prácticas: el alumno y el profesor las reciben todas', async
   expect(theirs.length).toBeGreaterThan(1100);
   const mine = await listMyResults(Infinity, student);
   expect(mine.length).toBe(theirs.length);
+});
+
+test('el profesor abre bloques al grupo y vale también para un alumno dado de alta después', async () => {
+  expect(await getGroupUnlock(groupId, student)).toBe(1);
+  await setGroupUnlock(groupId, 4, teacher);
+  await setGroupUnlock(groupId, 6, teacher);
+  expect(await getGroupUnlock(groupId, student)).toBe(6);
+  const s2 = await callFn(teacher, 'create-user', { role: 'student', fullName: 'Nora Vidal', username: `nvidal${suffix}`, groupId });
+  const late = await signIn(`nvidal${suffix}`, s2.body.password);
+  expect((await loadStudentContext(late)).unlockedUpTo).toBe(6);
+  await expect(setGroupUnlock(groupId, 9, late)).rejects.toBeTruthy();
 });

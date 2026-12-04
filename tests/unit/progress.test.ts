@@ -1,5 +1,5 @@
 import { LESSONS } from '../../src/practice/lessons';
-import { currentLesson, lessonProgress } from '../../src/practice/progress';
+import { currentLesson, effectiveUnlock, lessonProgress } from '../../src/practice/progress';
 
 const lesson1 = (accuracy: number) =>
   LESSONS[0].exercises.map((_, i) => ({ source: 'lesson' as const, lessonNumber: 1, exerciseNumber: i + 1, accuracy }));
@@ -38,4 +38,10 @@ test('el profesor abre hasta la 5: 1–5 abiertas, 6 cerrada, ninguna superada',
 test('currentLesson devuelve la primera abierta sin superar', () => {
   expect(currentLesson(lessonProgress([], 1))).toBe(1);
   expect(currentLesson(lessonProgress(lesson1(1), 1))).toBe(2);
+});
+
+test('lo abierto de un alumno es lo que llegue más lejos: el grupo o su desbloqueo propio', () => {
+  expect(effectiveUnlock(1, 4)).toBe(4);
+  expect(effectiveUnlock(7, 4)).toBe(7);
+  expect(lessonProgress([], effectiveUnlock(1, 3)).map((s) => s.state).slice(0, 4)).toEqual(['open', 'open', 'open', 'locked']);
 });

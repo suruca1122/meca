@@ -35,7 +35,7 @@ const row = (s: (typeof students)[number], grade: number | null, status: Student
 
 function setup(data: Partial<OverviewData> = {}, extra: Partial<React.ComponentProps<typeof GroupOverview>> = {}) {
   const load = vi.fn().mockResolvedValue({
-    group, evaluations, evaluation: evaluations[1], students, results, unlocks: { lucia: 8, marcos: 6, oscar: 1 },
+    group, evaluations, evaluation: evaluations[1], students, results, unlocks: { lucia: 8, marcos: 6, oscar: 1 }, groupUnlock: 1,
     exams: [exam], examRows: { x1: [row(students[0], 6.5, 'submitted'), row(students[1], 4.5, 'submitted'), row(students[2], null, 'absent')] },
     ...data,
   } satisfies OverviewData);
