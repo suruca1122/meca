@@ -7,7 +7,7 @@ import PracticePage from '../../src/student/PracticePage';
 import type { StudentContext } from '../../src/student/context';
 import { WithAuth, profile } from './auth-test-utils';
 
-const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [] };
+const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [], exams: [] };
 
 function setup(path: string, save = vi.fn().mockResolvedValue('saved')) {
   render(

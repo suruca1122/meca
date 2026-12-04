@@ -39,7 +39,8 @@ export async function listStudents(groupId: string, db: SupabaseClient = supabas
     .sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'));
 }
 
-async function invoke<T>(name: string, body: Record<string, unknown>, db: SupabaseClient): Promise<T> {
+/** Llama a una función del servidor y convierte su error en un mensaje en español. */
+export async function invoke<T>(name: string, body: Record<string, unknown>, db: SupabaseClient): Promise<T> {
   const { data, error } = await db.functions.invoke(name, { body });
   if (error) {
     const ctx = (error as { context?: Response }).context;
