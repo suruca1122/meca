@@ -1,0 +1,90 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { vi } from 'vitest';
+import { defaultConfig } from '@shared/grade';
+import type { Attempt, Exam, StudentExamRow } from '../../src/data/exams';
+import type { EvaluationConfig } from '../../src/data/grading';
+import type { Group } from '../../src/data/groups';
+import type { PracticeResult } from '../../src/data/practice';
+import StudentPage, { type StudentData } from '../../src/teacher/StudentPage';
+
+vi.mock('../../src/auth/AuthProvider', () => ({
+  useAuth: () => ({ profile: { id: 't1', role: 'teacher', fullName: 'Carmen', username: 'carmen', theme: 'auto', active: true }, signOut: async () => {} }),
+}));
+
+const group = { id: 'g1', level: 'medio', number: 1, name: '1º GM Gestión Administrativa', teacherName: 'Carmen', studentCount: 3, createdAt: '2026-09-15T08:00:00Z' } as Group;
+const evaluation = {
+  id: 'e2', groupId: 'g1', ordinal: 2, name: '2ª evaluación', startsOn: '2027-01-08', endsOn: '2027-03-20',
+  config: defaultConfig('medio', 2), method: 'mean', customized: false,
+} as EvaluationConfig;
+const student = { id: 'lucia', fullName: 'Lucía García', username: 'lucia', active: true, lastSeenAt: new Date().toISOString() };
+const res = (id: string, createdAt: string, extra: Partial<PracticeResult> = {}): PracticeResult => ({
+  id, studentId: 'lucia', source: 'lesson', lessonNumber: 3, exerciseNumber: 2, title: 'Lección 3', startedAt: createdAt, durationMs: 5 * 60_000,
+  keystrokes: 1000, errors: 20, keyErrors: { ñ: 4 }, ppm: 120, accuracy: 0.98, createdAt, ...extra,
+});
+const exam = { id: 'x1', title: 'Examen 1', evaluationId: 'e2', groupId: 'g1', opensAt: '2027-02-05T08:00:00Z', closesAt: '2027-02-05T09:00:00Z', timeLimitS: 180, weight: 0, source: 'lesson', allowBackspace: false, showGrade: false } as Exam;
+const attempt = { id: 'a1', examId: 'x1', studentId: 'lucia', startedAt: '2027-02-05T08:10:00Z', deadline: '2027-02-05T08:13:00Z', submittedAt: '2027-02-05T08:13:00Z',
+  keystrokes: 400, errors: 8, durationMs: 180_000, ppm: 133, typed: 'hola mubdo', leftWindow: [], voidedAt: null } as Attempt;
+const row: StudentExamRow = { student, attempt, override: null, status: 'submitted', grade: 6.5, reopened: false };
+
+const data = (over: Partial<StudentData> = {}): StudentData => ({
+  student, group, evaluation,
+  results: [res('r1', '2027-02-10T10:00:00Z'), res('r2', '2027-02-01T10:00:00Z', { source: 'custom', title: 'Carta comercial', lessonNumber: undefined })],
+  exams: [{ exam, row }],
+  ...over,
+});
+
+function renderPage(load: (id: string) => Promise<StudentData | null>, loadText = async () => 'hola mundo') {
+  return render(
+    <MemoryRouter initialEntries={['/profesor/alumno/lucia']}>
+      <Routes><Route path="/profesor/alumno/:studentId" element={<StudentPage load={load} loadText={loadText} />} /></Routes>
+    </MemoryRouter>,
+  );
+}
+
+test('historial mezcla prácticas y exámenes por fecha', async () => {
+  renderPage(async () => data());
+  expect(await screen.findByRole('heading', { name: 'Lucía García' })).toBeInTheDocument();
+  expect(screen.getByText(/1º GM Gestión Administrativa/)).toBeInTheDocument();
+  expect(screen.getByText(/Últ. conexión: hoy/)).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Restablecer clave' })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /Evolución de 2 prácticas/ })).toBeInTheDocument();
+  expect(screen.getByRole('img', { name: /Teclas que más falla: Ñ \(8\)/ })).toBeInTheDocument();
+  const table = screen.getByRole('table', { name: 'Historial' });
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows.map((r) => within(r).getAllByRole('cell')[1].textContent)).toEqual(['Práctica', 'Examen', 'Práctica']);
+  expect(within(rows[0]).getByText('Lección 3 · ejercicio 2')).toBeInTheDocument();
+  expect(within(rows[1]).getByText('Examen 1')).toBeInTheDocument();
+  expect(within(rows[1]).getByText('133')).toBeInTheDocument();
+  expect(within(rows[1]).getByText('98 %')).toBeInTheDocument();
+  expect(within(rows[2]).getByText('Carta comercial')).toBeInTheDocument();
+  expect(within(rows[2]).getByText('5 min')).toBeInTheDocument();
+});
+
+test('el historial enseña 50 filas y «Ver más» enseña el resto', async () => {
+  const many = Array.from({ length: 60 }, (_, i) => res(`m${i}`, new Date(Date.parse('2027-02-10T10:00:00Z') - i * 3_600_000).toISOString()));
+  renderPage(async () => data({ results: many, exams: [] }));
+  const table = await screen.findByRole('table', { name: 'Historial' });
+  expect(within(table).getAllByRole('row')).toHaveLength(51);
+  await userEvent.click(screen.getByRole('button', { name: 'Ver más' }));
+  expect(within(table).getAllByRole('row')).toHaveLength(61);
+  expect(screen.queryByRole('button', { name: 'Ver más' })).not.toBeInTheDocument();
+});
+
+test('ver examen corregido', async () => {
+  const loadText = vi.fn(async () => 'hola mundo');
+  renderPage(async () => data(), loadText);
+  const section = await screen.findByRole('region', { name: 'Exámenes corregidos' });
+  expect(within(section).getByText('6,5')).toBeInTheDocument();
+  await userEvent.click(within(section).getByRole('button', { name: 'Ver examen' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Examen 1 · Lucía García' });
+  expect(loadText).toHaveBeenCalledWith('x1');
+  expect(within(dialog).getByText('Lo que escribió')).toBeInTheDocument();
+  expect(within(dialog).getByText('hola mundo')).toBeInTheDocument();
+});
+
+test('alumno ajeno muestra aviso', async () => {
+  renderPage(async () => null);
+  expect(await screen.findByText('Ese alumno no existe o no es de tus grupos')).toBeInTheDocument();
+});

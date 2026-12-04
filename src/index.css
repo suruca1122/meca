@@ -176,3 +176,4 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .keyboard-wrap.heat .keyboard { gap: 3px; }
 .keyboard-wrap.heat .kb-key { height: 26px; font-size: 10px; border-radius: 5px; }
 @media (max-width: 900px) { .student-aside { position: static; flex-basis: 100%; } }
+.section-caption { caption-side: top; text-align: left; font: 700 18px "Space Grotesk", sans-serif; padding-bottom: 10px; }

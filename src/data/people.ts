@@ -42,6 +42,21 @@ export async function listStudents(groupId: string, db: SupabaseClient = supabas
     .sort((a, b) => a.fullName.localeCompare(b.fullName, 'es'));
 }
 
+/** Alumno y su grupo, o null si no está en un grupo visible para quien pregunta (RLS: los grupos del profesor). */
+export async function getEnrolledStudent(studentId: string, db: SupabaseClient = supabase): Promise<{ student: Person; groupId: string } | null> {
+  const { data, error } = await db
+    .from('enrollments')
+    .select('group_id, student:profiles!enrollments_student_id_fkey(id, username, full_name, active, last_seen_at)')
+    .eq('student_id', studentId)
+    .order('created_at', { ascending: false }) // el curso más reciente
+    .limit(1)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const r = data as unknown as { group_id: string; student: Row };
+  return { student: toPerson(r.student), groupId: r.group_id };
+}
+
 /** Llama a una función del servidor y convierte su error en un mensaje en español. */
 export async function invoke<T>(name: string, body: Record<string, unknown>, db: SupabaseClient): Promise<T> {
   const { data, error } = await db.functions.invoke(name, { body });

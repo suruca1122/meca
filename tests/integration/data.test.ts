@@ -1,7 +1,7 @@
 import { beforeAll, expect, test } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { createGroup, listGroups } from '../../src/data/groups';
-import { listTeachers } from '../../src/data/people';
+import { getEnrolledStudent, listTeachers } from '../../src/data/people';
 import { callFn, ensureYear, seedAdmin, signIn } from './helpers';
 
 let admin: SupabaseClient;
@@ -63,4 +63,15 @@ test('el alumno ve su grupo con el nombre del profesor, sin leer su perfil', asy
   expect(mine.map((x) => [x.name, x.teacherName])).toEqual([['De Pedro', 'Pedro Sanz']]);
   const { data } = await alumno.from('profiles').select('username').eq('id', pedroId);
   expect(data).toEqual([]);
+});
+
+test('getEnrolledStudent da el alumno y su grupo solo a su profesor', async () => {
+  const g = await createGroup({ level: 'medio', name: 'Ficha', teacherId: pedroId }, pedro);
+  const made = await callFn(pedro, 'create-user', { role: 'student', fullName: 'Alumna Ficha', username: 'alumna.ficha.data', groupId: g.id });
+  const id = made.body.userId as string;
+  const mine = await getEnrolledStudent(id, pedro);
+  expect(mine?.groupId).toBe(g.id);
+  expect(mine?.student.fullName).toBe('Alumna Ficha');
+  expect(await getEnrolledStudent(id, ana)).toBeNull();
+  expect((await getEnrolledStudent(id, admin))?.groupId).toBe(g.id);
 });
