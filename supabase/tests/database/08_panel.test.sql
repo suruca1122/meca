@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(6);
+select plan(10);
 
 truncate public.practice_results, public.lesson_unlocks, public.custom_texts, public.audit_log, public.enrollments,
   public.evaluations, public.groups, public.group_counters, public.school_years, public.profiles cascade;
@@ -42,6 +42,12 @@ select throws_ok($$ update public.evaluations set starts_on = '2027-03-01', ends
   where group_id = '00000000-0000-0000-0000-00000000d00a' and ordinal = 1 $$, '23514', null, 'termina antes de empezar: rechazado');
 select lives_ok($$ update public.evaluations set starts_on = '2026-09-15', ends_on = '2026-12-20'
   where group_id = '00000000-0000-0000-0000-00000000d00a' and ordinal = 1 $$, 'fechas en orden: aceptadas');
+
+-- Canal en vivo
+select is(public.live_group('live:00000000-0000-0000-0000-00000000d00a'), '00000000-0000-0000-0000-00000000d00a'::uuid, 'live_group extrae el grupo');
+select is(public.live_group('live:otra-cosa'), null, 'live_group: formato raro → null');
+select policies_are('realtime', 'messages', array['live_select', 'live_insert'], 'reglas del canal en vivo');
+select ok(not has_function_privilege('anon', 'public.live_group(text)', 'execute'), 'anon no ejecuta live_group');
 
 select * from finish();
 rollback;
