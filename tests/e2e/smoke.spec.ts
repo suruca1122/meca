@@ -50,7 +50,7 @@ test('admin → profesor → alumno', async ({ page }) => {
 
   // La alumna entra y ve su inicio
   await login(page, 'lgarcia', luciaPw);
-  await expect(page.getByText('Hola, Lucía García')).toBeVisible();
+  await expect(page.getByRole('heading', { name: '¡Hola, Lucía!' })).toBeVisible();
   await expect(page.getByText(/Grupo Medio 1 · 1º GM Gestión Administrativa · Profesor\/a: Carmen Navarro/)).toBeVisible();
 
   // No puede entrar en la zona del administrador

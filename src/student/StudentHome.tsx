@@ -1,20 +1,29 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { flushPending } from '../data/practice';
-import { groupCode } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
-import { currentLesson, lessonProgress } from '../practice/progress';
+import { currentLesson } from '../practice/progress';
 import { weakKeys } from '../practice/reinforcement';
 import { LESSONS } from '../practice/lessons';
 import AppShell from '../ui/AppShell';
 import { useLiveActivity } from '../live/LiveProvider';
+import { todayInMadrid } from '../lib/madrid';
+import { motivationOf } from '../motivation/summary';
 import { loadStudentContext, type StudentContext } from './context';
+import GoalsCard from './GoalsCard';
+import PilotCard from './PilotCard';
+import RaceCard from './RaceCard';
+import RankingCard from './RankingCard';
+import StudentNav from './StudentNav';
+import TrophiesCard from './TrophiesCard';
 import ExamsCard from './ExamsCard';
 import LessonMap from './LessonMap';
 import RecentResults from './RecentResults';
 
-export default function StudentHome() {
+type Props = { load?: () => Promise<StudentContext>; today?: string };
+
+export default function StudentHome({ load = loadStudentContext, today = todayInMadrid() }: Props) {
   useLiveActivity({ kind: 'home' });
   const { profile } = useAuth();
   const [ctx, setCtx] = useState<StudentContext | null>(null);
@@ -23,12 +32,13 @@ export default function StudentHome() {
   useEffect(() => {
     flushPending()
       .catch(() => 0)
-      .then(() => loadStudentContext())
+      .then(() => load())
       .then(setCtx)
       .catch((e) => setError(toSpanishError(e)));
-  }, []);
+  }, [load]);
+  const m = useMemo(() => (ctx ? motivationOf(ctx, today) : null), [ctx, today]);
 
-  if (!ctx) {
+  if (!ctx || !m) {
     return (
       <AppShell>
         <section className="card stack">
@@ -39,7 +49,7 @@ export default function StudentHome() {
     );
   }
 
-  const statuses = lessonProgress(ctx.results, ctx.unlockedUpTo);
+  const statuses = m.lessons;
   const current = currentLesson(statuses);
   const firstOpen = LESSONS[current - 1].exercises.findIndex((_, i) => !statuses[current - 1].passedExercises.includes(i + 1)) + 1 || 1;
   const weak = weakKeys(ctx.results.slice(0, 30));
@@ -47,23 +57,28 @@ export default function StudentHome() {
 
   return (
     <AppShell>
-      <section className="card stack">
-        <h1>Hola, {profile?.fullName}</h1>
+      <StudentNav />
+      <div className="home-hero">
+        <PilotCard name={profile?.fullName ?? ''} group={g} avatar={ctx.avatar} m={m} />
         {g ? (
-          <p className="muted">{`Grupo ${groupCode(g.level, g.number)} · ${g.name} · Profesor/a: ${g.teacherName}`}</p>
+          <RaceCard evaluationName={ctx.evaluationName} race={m.race} config={ctx.gradeConfig} avatar={ctx.avatar}
+            board={ctx.board} showCars={ctx.settings.showCars}
+            next={`/alumno/leccion/${current}/${firstOpen}`} nextLabel={`Seguir practicando · Lección ${current}`} />
         ) : (
-          <p className="muted">Todavía no estás en ningún grupo este curso. Habla con tu profesor.</p>
+          <section className="card stack">
+            <p className="muted">Todavía no estás en ningún grupo este curso. Habla con tu profesor.</p>
+          </section>
         )}
-        {g && (
-          <div>
-            <Link className="btn btn-primary" to={`/alumno/leccion/${current}/${firstOpen}`}>{`Seguir practicando · Lección ${current}`}</Link>
-          </div>
-        )}
-      </section>
+      </div>
 
       {g && (
         <>
-          {ctx.exams.length > 0 && <ExamsCard exams={ctx.exams} />}
+          <div className="home-grid">
+            <GoalsCard goals={m.goals} />
+            {ctx.settings.comparison !== 'none' && <RankingCard comparison={ctx.settings.comparison} board={ctx.board} />}
+          </div>
+          <TrophiesCard m={m} teacherTrophies={ctx.goals.filter((x) => x.rewardKind === 'trophy').length} />
+          {ctx.exams.length > 0 && <div id="examenes"><ExamsCard exams={ctx.exams} /></div>}
           <section className="card stack" aria-labelledby="h-lecciones">
             <h2 id="h-lecciones">Lecciones</h2>
             <LessonMap statuses={statuses} />
