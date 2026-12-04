@@ -4,6 +4,9 @@ import { PHASES, phaseOf, pieceById, resolveAvatar, type Phase } from '../motiva
 const val = (id: string) => pieceById(id)?.value ?? '';
 const SKIN = '#F1C27D';
 const DARK = '#212529';
+const SKIN_SHADE = '#E0AC69';
+const HAIR = '#5C3B1E';
+const PANTS = '#364FC7';
 
 export function avatarLabel(cfg: AvatarConfig, level = 1): string {
   const c = resolveAvatar(cfg);
@@ -43,15 +46,27 @@ function Wheel({ cx, cy, r, rim }: { cx: number; cy: number; r: number; rim?: st
 /** Peatón corriendo, de lado (64×32): camiseta del color elegido y gorra del color del casco. */
 function Walker({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
+  const cap = val(c.helmet);
   return (
     <g className="vehicle-walker">
-      <Trail id={c.trail} x={22} y={20} />
-      <circle cx={34} cy={6} r={4.5} fill={SKIN} />
-      <path d="M29.5 5 C30 1 38 1 38.5 5 L41 5.5 L29.5 5.5 Z" fill={val(c.helmet)} />
-      <path d="M30 11 L38 11 L39 21 L29 21 Z" fill={shirt} stroke="rgba(0,0,0,.3)" />
-      <path d="M30 13 L24 18 M38 13 L44 10" stroke={shirt} strokeWidth={3} strokeLinecap="round" />
-      <path d="M31 21 L26 30 M37 21 L42 30" stroke="#343A40" strokeWidth={3.2} strokeLinecap="round" />
-      <path d="M23 30 L28 30 M41 30 L46 30" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" />
+      <Trail id={c.trail} x={24} y={20} />
+      {/* brazo y pierna de atrás, más oscuros */}
+      <path d="M31 13 L27 18 L29 21" fill="none" stroke={shirt} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />
+      <path d="M33 21 L29 25 L25 27" fill="none" stroke={PANTS} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" opacity={0.75} />
+      <path d="M23 26.5 L26.5 28" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" opacity={0.75} />
+      {/* tronco */}
+      <path d="M30.5 11 Q34 9.5 37.5 11 L38 21.5 L31 21.5 Z" fill={shirt} stroke="rgba(0,0,0,.3)" strokeWidth={0.6} />
+      {/* pierna y brazo de delante */}
+      <path d="M35 21 L39 25 L37 30" fill="none" stroke={PANTS} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M36 30.2 L41 30.2" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
+      <path d="M37 13 L41 17 L44.5 14" fill="none" stroke={shirt} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={45} cy={13.5} r={1.4} fill={SKIN} />
+      {/* cabeza con gorra */}
+      <rect x={33} y={8.5} width={2.4} height={2.5} fill={SKIN} />
+      <circle cx={34} cy={5.5} r={4} fill={SKIN} />
+      <circle cx={36.3} cy={5.2} r={0.6} fill={DARK} />
+      <path d="M29.8 4.6 A4.3 4.3 0 0 1 38.4 4.6 Z" fill={cap} />
+      <path d="M37.5 4.2 L42 4.9 L37.5 5.4 Z" fill={cap} />
     </g>
   );
 }
@@ -61,11 +76,18 @@ function WalkerBody({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
   return (
     <g className="walker-body">
-      <Trail id={c.trail} x={22} y={66} />
-      <path d="M20 66 C20 56 46 56 46 66 L45 70 L21 70 Z" fill={shirt} stroke="rgba(0,0,0,.3)" />
-      <path d="M21 60 L13 68 M45 60 L53 68" stroke={shirt} strokeWidth={4.5} strokeLinecap="round" />
-      <path d="M27 70 L25 78 M39 70 L41 78" stroke="#343A40" strokeWidth={5} strokeLinecap="round" />
-      <path d="M21 79 L28 79 M38 79 L45 79" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
+      <Trail id={c.trail} x={22} y={72} />
+      <rect x={28} y={50} width={8} height={7} fill={SKIN_SHADE} />
+      {/* manos */}
+      <circle cx={12.5} cy={69} r={3} fill={SKIN} />
+      <circle cx={51.5} cy={69} r={3} fill={SKIN} />
+      {/* camiseta con mangas */}
+      <path d="M19 57 Q32 52 45 57 L53 66 L48 69 L45 65.5 L45 73 L19 73 L19 65.5 L16 69 L11 66 Z"
+        fill={shirt} stroke="rgba(0,0,0,.3)" strokeWidth={0.8} strokeLinejoin="round" />
+      <path d="M27 55.5 Q32 59 37 55.5" fill="none" stroke="rgba(0,0,0,.25)" strokeWidth={1} />
+      {/* pantalón y zapatillas */}
+      <path d="M19.5 73 L44.5 73 L44 77 L33.5 77 L32 75 L30.5 77 L20 77 Z" fill={PANTS} />
+      <path d="M19 78.6 Q24 76.4 30 78.6 Z M34 78.6 Q40 76.4 45 78.6 Z" fill="#fff" stroke="rgba(0,0,0,.35)" strokeWidth={0.6} />
     </g>
   );
 }
@@ -139,16 +161,33 @@ export function HeadShape({ config, phase }: { config: AvatarConfig; phase: Phas
   const sticker = val(c.sticker);
   const glasses = val(c.accessory) === 'gafas';
   if (phase === 'walker') {
+    const cap = val(c.helmet);
     return (
       <g>
-        <circle cx={33} cy={33} r={20} fill={SKIN} stroke="rgba(0,0,0,.25)" />
+        {/* orejas, pelo y cara */}
+        <circle cx={14.5} cy={36} r={3.2} fill={SKIN_SHADE} />
+        <circle cx={49.5} cy={36} r={3.2} fill={SKIN_SHADE} />
+        <circle cx={32} cy={34} r={18} fill={SKIN} stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
+        <path d="M14.5 30 Q15 37 18 40 L18.5 31 Z M49.5 30 Q49 37 46 40 L45.5 31 Z" fill={HAIR} />
+        {glasses ? <rect x={19} y={36.5} width={26} height={6.5} rx={3} fill="#343A40" /> : (
+          <g>
+            <ellipse cx={25} cy={39.5} rx={2.6} ry={3} fill="#fff" /><circle cx={25.6} cy={39.9} r={1.7} fill={DARK} /><circle cx={26.2} cy={39.2} r={0.5} fill="#fff" />
+            <ellipse cx={39} cy={39.5} rx={2.6} ry={3} fill="#fff" /><circle cx={39.6} cy={39.9} r={1.7} fill={DARK} /><circle cx={40.2} cy={39.2} r={0.5} fill="#fff" />
+          </g>
+        )}
+        <circle cx={20.5} cy={44.5} r={2.4} fill="#FF8787" opacity={0.45} />
+        <circle cx={43.5} cy={44.5} r={2.4} fill="#FF8787" opacity={0.45} />
+        <path d="M27 46.5 Q32 50 37 46.5" fill="none" stroke={DARK} strokeWidth={1.6} strokeLinecap="round" />
+        {/* gorra: tapa toda la parte de arriba de la cabeza */}
         <g className="head-cap">
-          <path d="M13 30 C13 12 53 12 53 30 Z" fill={val(c.helmet)} stroke="rgba(0,0,0,.35)" strokeWidth={1.2} />
-          <path d="M40 28 L62 30 L60 33 L40 31 Z" fill={val(c.helmet)} stroke="rgba(0,0,0,.35)" />
+          <path d="M12.6 31 A19.4 19.4 0 0 1 51.4 31 Z" fill={cap} stroke="rgba(0,0,0,.35)" strokeWidth={1} />
+          <path d="M32 12 L32 31 M22 15.5 Q20 23 20.5 31 M42 15.5 Q44 23 43.5 31" fill="none" stroke="rgba(0,0,0,.18)" strokeWidth={0.8} />
+          <circle cx={32} cy={11.8} r={1.6} fill={cap} stroke="rgba(0,0,0,.35)" strokeWidth={0.6} />
+          <path d="M13 31 L51 31" stroke="rgba(0,0,0,.3)" strokeWidth={1.4} />
+          <path d="M16 30.5 Q32 27.5 48 30.5 Q47 34.5 32 35 Q17 34.5 16 30.5 Z" fill={cap} stroke="rgba(0,0,0,.35)" strokeWidth={0.9} />
+          <path d="M18 31.5 Q32 34 46 31.5" fill="none" stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
         </g>
-        {glasses ? <rect x={20} y={33} width={26} height={7} rx={3} fill="#343A40" /> : <><circle cx={26} cy={37} r={2} fill={DARK} /><circle cx={40} cy={37} r={2} fill={DARK} /></>}
-        <path d="M27 45 C30 48 36 48 39 45" fill="none" stroke={DARK} strokeWidth={1.5} strokeLinecap="round" />
-        <Sticker value={sticker} x={33} y={22} width={30} />
+        <Sticker value={sticker} x={32} y={23} width={26} />
       </g>
     );
   }
