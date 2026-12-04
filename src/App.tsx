@@ -8,6 +8,7 @@ import AvatarPage from './student/AvatarPage';
 import GamesPage from './student/GamesPage';
 import GamePage from './student/GamePage';
 import TrophiesPage from './student/TrophiesPage';
+import ExamsPage from './student/ExamsPage';
 import StudentHome from './student/StudentHome';
 import PracticePage from './student/PracticePage';
 import TextsPage from './teacher/TextsPage';
@@ -57,6 +58,7 @@ export default function App() {
             <Route path="/alumno/examen/:examId" element={<RequireRole roles={['student']}><ExamPage /></RequireRole>} />
             <Route path="/alumno/juegos" element={<RequireRole roles={['student']}><GamesPage /></RequireRole>} />
             <Route path="/alumno/juegos/:game" element={<RequireRole roles={['student']}><GamePage /></RequireRole>} />
+            <Route path="/alumno/examenes" element={<RequireRole roles={['student']}><ExamsPage /></RequireRole>} />
             <Route path="/alumno/trofeos" element={<RequireRole roles={['student']}><TrophiesPage /></RequireRole>} />
             <Route path="/alumno/avatar" element={<RequireRole roles={['student']}><AvatarPage /></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><StudentHome /></RequireRole>} />

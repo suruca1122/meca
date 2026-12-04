@@ -4,13 +4,13 @@ import type { MyExam } from '../data/exams';
 import { windowLabel } from '../lib/madrid';
 
 /** Exámenes del alumno en su inicio: disponibles ahora, próximos y hechos. */
-export default function ExamsCard({ exams }: { exams: MyExam[] }) {
+export default function ExamsCard({ exams, heading: H = 'h2' }: { exams: MyExam[]; heading?: 'h1' | 'h2' }) {
   const now = exams.filter((e) => e.status === 'available' || e.status === 'in_progress');
   const next = exams.filter((e) => e.status === 'upcoming');
   const done = exams.filter((e) => e.status === 'submitted' || e.status === 'absent').reverse();
   return (
     <section className="card stack" aria-labelledby="h-examenes">
-      <h2 id="h-examenes">Exámenes</h2>
+      <H id="h-examenes">Exámenes</H>
       {exams.length === 0 && <p className="muted">No tienes exámenes por ahora.</p>}
       {now.length > 0 && (
         <>

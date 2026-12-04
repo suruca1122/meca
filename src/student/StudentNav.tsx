@@ -1,4 +1,4 @@
-import { Link, NavLink } from 'react-router';
+import { NavLink } from 'react-router';
 
 /** Secciones del alumno (boceto 1). */
 export default function StudentNav() {
@@ -8,7 +8,7 @@ export default function StudentNav() {
       <NavLink to="/alumno/juegos">Juegos</NavLink>
       <NavLink to="/alumno/trofeos">Trofeos</NavLink>
       <NavLink to="/alumno/avatar">Avatar</NavLink>
-      <Link to="/alumno#examenes">Exámenes</Link>
+      <NavLink to="/alumno/examenes">Exámenes</NavLink>
     </nav>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { flushPending } from '../data/practice';
 import { toSpanishError } from '../lib/errors';
@@ -38,12 +38,6 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
       .catch((e) => setError(toSpanishError(e)));
   }, [load]);
   const m = useMemo(() => (ctx ? motivationOf(ctx, today) : null), [ctx, today]);
-  // «Exámenes» del menú del alumno: al cargar, baja hasta la tarjeta.
-  const { hash } = useLocation();
-  const loaded = ctx !== null;
-  useEffect(() => {
-    if (loaded && hash === '#examenes') document.getElementById('examenes')?.scrollIntoView({ block: 'start' });
-  }, [loaded, hash]);
 
   if (!ctx || !m) {
     return (
@@ -85,7 +79,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
             {ctx.settings.comparison !== 'none' && <RankingCard comparison={ctx.settings.comparison} board={ctx.board} />}
           </div>
           <TrophiesCard m={m} teacherTrophies={ctx.goals.filter((x) => x.rewardKind === 'trophy').length} />
-          {ctx.exams.length > 0 && <div id="examenes"><ExamsCard exams={ctx.exams} /></div>}
+          {ctx.exams.length > 0 && <ExamsCard exams={ctx.exams} />}
           <section className="card stack" aria-labelledby="h-lecciones">
             <h2 id="h-lecciones">Lecciones</h2>
             <LessonMap statuses={statuses} />
