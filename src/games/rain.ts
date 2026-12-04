@@ -1,6 +1,6 @@
 // «Lluvia de palabras»: caen palabras cada vez más deprisa; tres vidas.
 import { seededRandom } from '../practice/reinforcement';
-import type { GameModel } from './types';
+import { nextLane, type GameModel } from './types';
 
 export type Drop = { id: number; word: string; y: number; x?: number };
 export type RainState = {
@@ -21,7 +21,7 @@ export function rainGame(words: string[]): GameModel<RainState> {
     const pool = free.length ? free : words;
     const word = pool[Math.floor(r() * pool.length)];
     return {
-      ...s, drops: [...s.drops, { id: s.spawned + 1, word, y: 0, x: 0.08 + r() * 0.72 }], spawned: s.spawned + 1,
+      ...s, drops: [...s.drops, { id: s.spawned + 1, word, y: 0, x: nextLane(s.drops.at(-1)?.x, r()) }], spawned: s.spawned + 1,
       spawnEvery: Math.max(MIN_EVERY, s.spawnEvery * 0.96), speed: s.speed * 1.03,
     };
   };

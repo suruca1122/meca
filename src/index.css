@@ -284,3 +284,15 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .rain-drop b { color: var(--accent); }
 .rain-ground { height: 10px; margin: 0 14px; background: repeating-linear-gradient(90deg, var(--text) 0 14px, var(--surface) 14px 28px); border-radius: 3px; }
 .game-typed { margin: 8px 14px 12px; }
+.defense-game { display: flex; flex-direction: column; min-height: 440px; background: linear-gradient(var(--surface2), color-mix(in srgb, var(--accent) 8%, var(--surface2))); }
+.defense-sky { position: relative; flex: 1; min-height: 330px; margin: 0 14px; }
+.invader { position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.invader span { padding: 2px 8px; border-radius: 8px; background: var(--surface); border: 2px solid var(--border); font: 600 16px 'JetBrains Mono', monospace; white-space: nowrap; }
+.invader.target span { border-color: var(--accent); }
+.invader b { color: var(--accent); }
+.invader-shape { fill: var(--err); } .invader-shape .eye { fill: var(--surface); }
+.defense-base { margin: 0 14px; height: 34px; border-radius: 18px 18px 4px 4px; display: grid; place-items: center; font: 800 13px Inter, sans-serif; letter-spacing: .2em;
+  color: var(--surface); background: var(--accent); box-shadow: 0 -6px 0 0 color-mix(in srgb, var(--accent2) 70%, transparent); }
+.defense-base.shields-2 { box-shadow: 0 -4px 0 0 color-mix(in srgb, var(--accent2) 50%, transparent); }
+.defense-base.shields-1 { box-shadow: 0 -2px 0 0 color-mix(in srgb, var(--err) 60%, transparent); }
+.defense-base.shields-0 { box-shadow: none; opacity: .6; }

@@ -12,7 +12,7 @@ export default function RainView({ s }: { s: RainState }) {
         {s.drops.map((d) => {
           const hit = d.id === s.target ? s.typed.length : 0;
           return (
-            <span key={d.id} className={`rain-drop${hit ? ' target' : ''}`} style={{ left: `${(d.x ?? 0.4) * 100}%`, top: `${d.y * 100}%` }}>
+            <span key={d.id} className={`rain-drop${hit ? ' target' : ''}`} style={{ left: `${(d.x ?? 0.4) * 100}%`, top: `calc(38px + ${d.y} * (100% - 38px))` }}>
               <b>{d.word.slice(0, hit)}</b>{d.word.slice(hit)}
             </span>
           );
