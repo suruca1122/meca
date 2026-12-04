@@ -253,3 +253,5 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 @keyframes confetti-fall { to { transform: translateY(105vh) rotate(540deg); opacity: .2; } }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 .celebration-list li { font-size: 18px; font-weight: 700; }
+.radio-row { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.radio-row input { margin-top: 4px; }

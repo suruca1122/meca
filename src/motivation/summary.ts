@@ -35,3 +35,10 @@ export function motivationOf(ctx: MotivationCtx, today: string): Motivation {
     race: raceStanding(results, ctx.gradeConfig, ctx.period),
   };
 }
+
+/** Nivel de piloto de un alumno visto por el profesor (sus prácticas + XP de objetivos cumplidos). */
+export function pilotLevel(results: StudentContext['results'], goals: StudentContext['goals'], unlockedUpTo: number, today: string): { level: number; into: number; need: number; xp: number } {
+  const bonus = goalRewards(goals.map((g) => goalProgress(g, results, unlockedUpTo, today))).xp;
+  const xp = totalXp(results, bonus);
+  return { ...levelOf(xp), xp };
+}

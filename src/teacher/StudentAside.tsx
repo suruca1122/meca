@@ -24,16 +24,18 @@ export function chartPoints(results: PracticeResult[]) {
 type Props = {
   student: Person; results: PracticeResult[]; config: GradeConfig;
   exams: Exam[]; examRows: Record<string, StudentExamRow[]>; onChanged: () => void;
+  /** Nivel de piloto (plan 5). */
+  level?: number;
 };
 
 /** Ficha lateral del alumno en el panel del grupo (boceto 3). `results`: sus prácticas de la evaluación. */
-export default function StudentAside({ student, results, config, exams, examRows, onChanged }: Props) {
+export default function StudentAside({ student, results, config, exams, examRows, onChanged, level }: Props) {
   const last10 = [...results].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 10);
   return (
     <aside className="card stack student-aside" aria-label={`Ficha de ${student.fullName}`}>
       <div>
         <h2>{student.fullName}</h2>
-        <div className="muted small">{`Usuario: ${student.username}`}</div>
+        <div className="muted small">{`Usuario: ${student.username}${level ? ` · Piloto nivel ${level}` : ''}`}</div>
       </div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}><AccountActions person={student} onChanged={onChanged} /></div>
       <section className="stack" style={{ gap: 6 }}>

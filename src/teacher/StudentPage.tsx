@@ -6,7 +6,12 @@ import { examResults, getExamText, listExams, type Exam, type StudentExamRow } f
 import { listEvaluations, type EvaluationConfig } from '../data/grading';
 import { getGroup, type Group } from '../data/groups';
 import { getEnrolledStudent, type Person } from '../data/people';
-import { listResultsOfStudents, type PracticeResult } from '../data/practice';
+import { getAvatar, listGoals, type AvatarConfig, type Goal } from '../data/motivation';
+import { getGroupUnlock, getUnlock, listResultsOfStudents, type PracticeResult } from '../data/practice';
+import { motivationOf } from '../motivation/summary';
+import { TROPHIES } from '../motivation/trophies';
+import { effectiveUnlock } from '../practice/progress';
+import AvatarView from '../student/AvatarView';
 import { formatDate, formatDuration, formatRate } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
 import { isoToMadrid, todayInMadrid } from '../lib/madrid';
@@ -25,19 +30,23 @@ export type StudentData = {
   results: PracticeResult[];
   /** Todos los exámenes del grupo, con su fila. */
   exams: { exam: Exam; row: StudentExamRow }[];
+  /** Motivación (plan 5): objetivos del grupo, avatar y lecciones abiertas. */
+  motivation?: { goals: Goal[]; avatar: AvatarConfig | null; unlockedUpTo: number };
 };
 
 export async function loadStudent(studentId: string): Promise<StudentData | null> {
   const enrolled = await getEnrolledStudent(studentId);
   if (!enrolled) return null;
-  const [group, evaluations, results, exams] = await Promise.all([
+  const [group, evaluations, results, exams, goals, avatar, own, groupUnlock] = await Promise.all([
     getGroup(enrolled.groupId), listEvaluations(enrolled.groupId), listResultsOfStudents([studentId]), listExams({ groupId: enrolled.groupId }),
+    listGoals(enrolled.groupId), getAvatar(studentId), getUnlock(studentId), getGroupUnlock(enrolled.groupId),
   ]);
   if (!group) return null;
   const rows = await Promise.all(exams.map((e) => examResults(e, [enrolled.student], evaluations.find((ev) => ev.id === e.evaluationId)!.config)));
   return {
     student: enrolled.student, group, evaluation: currentEvaluation(evaluations, todayInMadrid())!, results,
     exams: exams.map((exam, i) => ({ exam, row: rows[i][0] })),
+    motivation: { goals, avatar, unlockedUpTo: effectiveUnlock(own, groupUnlock) },
   };
 }
 
@@ -122,6 +131,7 @@ export default function StudentPage({ load = loadStudent, loadText = getExamText
             <Keyboard next={undefined} heat={sumKeyErrors(inEval)} />
           </section>
         </div>
+        {data.motivation && <MotivationSection data={data} motivation={data.motivation} />}
         <section className="card stack" aria-labelledby="corregidos">
           <h2 id="corregidos">Exámenes corregidos</h2>
           {exams.length === 0 ? <p className="muted">Todavía no hay exámenes.</p> : (
@@ -169,5 +179,33 @@ export default function StudentPage({ load = loadStudent, loadText = getExamText
         </Dialog>
       )}
     </AppShell>
+  );
+}
+
+/** Trofeos, objetivos cumplidos y avatar del alumno (apartado 7: ficha). Lo mismo que ve él. */
+function MotivationSection({ data, motivation }: { data: StudentData; motivation: NonNullable<StudentData['motivation']> }) {
+  const m = motivationOf({
+    results: data.results, unlockedUpTo: motivation.unlockedUpTo, goals: motivation.goals, gradeConfig: data.evaluation.config,
+    period: evaluationPeriod(data.evaluation, isoToMadrid(data.group.createdAt).date),
+    // El alumno solo cuenta los exámenes cuya nota le ha mostrado el profesor.
+    exams: data.exams.map(({ exam, row }) => ({ exam, status: 'submitted' as const, grade: exam.showGrade ? row.grade : null })),
+  }, todayInMadrid());
+  const earned = TROPHIES.filter((t) => m.trophies.has(t.id));
+  const goalsDone = m.goals.filter((g) => g.done).map((g) => g.goal.title);
+  return (
+    <section className="card stack" aria-labelledby="h-motivacion">
+      <h2 id="h-motivacion">Motivación</h2>
+      <div className="row" style={{ gap: 16, alignItems: 'center' }}>
+        <AvatarView config={motivation.avatar} size={64} />
+        <div className="stack" style={{ gap: 2 }}>
+          <strong>{`Piloto · nivel ${m.level.level}`}</strong>
+          <span className="muted small">{`${m.level.into.toLocaleString('es-ES')} / ${m.level.need.toLocaleString('es-ES')} XP`}</span>
+          <span className="muted small">{`Racha: ${m.streak} ${m.streak === 1 ? 'día' : 'días'}`}</span>
+        </div>
+      </div>
+      <p>{`Trofeos: ${earned.length} de ${TROPHIES.length}`}</p>
+      {earned.length > 0 && <p className="muted small">{earned.map((t) => t.name).join(' · ')}</p>}
+      <p>{goalsDone.length ? `Objetivos cumplidos: ${goalsDone.join(' · ')}` : 'Objetivos cumplidos: ninguno todavía'}</p>
+    </section>
   );
 }

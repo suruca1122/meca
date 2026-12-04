@@ -16,11 +16,13 @@ import { currentLesson, effectiveUnlock, lessonProgress } from '../practice/prog
 import { evaluationPeriod, groupSummary, inPeriod, lastExam, lastSeenLabel, studentState, studentStats } from './stats';
 import StudentAside from './StudentAside';
 import GroupUnlockDialog from './GroupUnlockDialog';
+import { listGoals, type Goal } from '../data/motivation';
+import { pilotLevel } from '../motivation/summary';
 import StudentsTable, { type OverviewRow } from './StudentsTable';
 
 export type OverviewData = {
   group: Group; evaluations: EvaluationConfig[]; evaluation: EvaluationConfig;
-  students: Person[]; results: PracticeResult[]; unlocks: Record<string, number>; groupUnlock: number;
+  students: Person[]; results: PracticeResult[]; unlocks: Record<string, number>; groupUnlock: number; goals: Goal[];
   /** Exámenes de la evaluación actual y sus filas por examen. */
   exams: Exam[]; examRows: Record<string, StudentExamRow[]>;
 };
@@ -36,13 +38,14 @@ export async function loadOverview(group: Group): Promise<OverviewData> {
   const [evaluations, students] = await Promise.all([listEvaluations(group.id), listStudents(group.id)]);
   const evaluation = currentEvaluation(evaluations, todayInMadrid())!;
   const ids = students.map((s) => s.id);
-  const [results, unlocks, groupUnlock, ex] = await Promise.all([
+  const [results, unlocks, groupUnlock, goals, ex] = await Promise.all([
     ids.length ? listResultsOfStudents(ids) : Promise.resolve([]),
     ids.length ? listUnlocks(ids) : Promise.resolve({}),
     getGroupUnlock(group.id),
+    listGoals(group.id),
     loadEvaluationExams(evaluation, students),
   ]);
-  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, ...ex };
+  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, goals, ...ex };
 }
 
 type Props = {
@@ -166,7 +169,8 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <div className="card grow"><StudentsTable rows={rows} selectedId={selected ?? undefined} onSelect={setSelected} onChanged={reload} /></div>
         {student && (
-          <StudentAside student={student} config={ev.config} exams={data.exams} examRows={data.examRows} onChanged={reload}
+          <StudentAside student={student} config={ev.config}
+            level={pilotLevel(data.results.filter((r) => r.studentId === student.id), data.goals, effectiveUnlock(data.unlocks[student.id] ?? 1, data.groupUnlock), todayInMadrid()).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}
       </div>

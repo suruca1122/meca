@@ -35,7 +35,7 @@ const row = (s: (typeof students)[number], grade: number | null, status: Student
 
 function setup(data: Partial<OverviewData> = {}, extra: Partial<React.ComponentProps<typeof GroupOverview>> = {}) {
   const load = vi.fn().mockResolvedValue({
-    group, evaluations, evaluation: evaluations[1], students, results, unlocks: { lucia: 8, marcos: 6, oscar: 1 }, groupUnlock: 1,
+    group, evaluations, evaluation: evaluations[1], students, results, unlocks: { lucia: 8, marcos: 6, oscar: 1 }, groupUnlock: 1, goals: [],
     exams: [exam], examRows: { x1: [row(students[0], 6.5, 'submitted'), row(students[1], 4.5, 'submitted'), row(students[2], null, 'absent')] },
     ...data,
   } satisfies OverviewData);
@@ -123,4 +123,10 @@ test('«Abrir bloques al grupo» abre el diálogo con lo que tiene abierto el gr
   setup({ groupUnlock: 3 });
   await userEvent.click(await screen.findByRole('button', { name: 'Abrir bloques al grupo' }));
   expect(screen.getByText(/Ahora el grupo tiene abierto hasta: 3 · /)).toBeInTheDocument();
+});
+
+test('la ficha lateral dice el nivel de piloto', async () => {
+  setup();
+  await userEvent.click(await screen.findByRole('button', { name: 'Lucía García' }));
+  expect(screen.getByRole('complementary', { name: 'Ficha de Lucía García' })).toHaveTextContent('Usuario: lucia · Piloto nivel 3');
 });

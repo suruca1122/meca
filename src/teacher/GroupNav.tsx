@@ -7,6 +7,8 @@ export default function GroupNav({ groupId, suffix = '', showTexts = true }: { g
     [`/profesor/${groupId}${suffix}`, 'Alumnos y progreso'],
     [`/profesor/grupo/${groupId}/nota${suffix}#examenes`, 'Exámenes'],
     [`/profesor/grupo/${groupId}/nota${suffix}`, 'Configuración de la nota'],
+    [`/profesor/grupo/${groupId}/objetivos${suffix}`, 'Objetivos y premios'],
+    [`/profesor/grupo/${groupId}/ajustes${suffix}`, 'Ajustes del grupo'],
   ];
   if (showTexts) links.push(['/profesor/textos', 'Textos propios']);
   return (

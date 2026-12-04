@@ -88,3 +88,19 @@ test('alumno ajeno muestra aviso', async () => {
   renderPage(async () => null);
   expect(await screen.findByText('Ese alumno no existe o no es de tus grupos')).toBeInTheDocument();
 });
+
+test('motivación: avatar, nivel, trofeos y objetivos cumplidos', async () => {
+  renderPage(async () => data({
+    motivation: {
+      avatar: null, unlockedUpTo: 1,
+      goals: [{ id: 'go', groupId: 'g1', title: 'Practicar 5 minutos', kind: 'minutes', target: 5, startsOn: '2027-02-01', dueOn: '2027-02-28', rewardKind: 'xp', rewardValue: '100' }],
+    },
+  }));
+  const sec = await screen.findByRole('region', { name: 'Motivación' });
+  expect(within(sec).getByText('Piloto · nivel 1')).toBeInTheDocument();
+  expect(within(sec).getByText('250 / 500 XP')).toBeInTheDocument();
+  expect(within(sec).getByText('Trofeos: 3 de 30')).toBeInTheDocument();
+  expect(within(sec).getByText(/Primera práctica/)).toBeInTheDocument();
+  expect(within(sec).getByText('Objetivos cumplidos: Practicar 5 minutos')).toBeInTheDocument();
+  expect(within(sec).getByRole('img', { name: /^Avatar:/ })).toBeInTheDocument();
+});
