@@ -224,7 +224,7 @@ function MotivationSection({ data, motivation }: { data: StudentData; motivation
     <section className="card stack" aria-labelledby="h-motivacion">
       <h2 id="h-motivacion">Motivación</h2>
       <div className="row" style={{ gap: 16, alignItems: 'center' }}>
-        <AvatarView config={motivation.avatar} size={64} />
+        <AvatarView config={motivation.avatar} size={64} level={m.level.level} />
         <div className="stack" style={{ gap: 2 }}>
           <strong>{`Piloto · nivel ${m.level.level}`}</strong>
           <span className="muted small">{`${m.level.into.toLocaleString('es-ES')} / ${m.level.need.toLocaleString('es-ES')} XP`}</span>

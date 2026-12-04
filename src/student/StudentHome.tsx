@@ -62,7 +62,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
       <div className="home-hero">
         <PilotCard name={profile?.fullName ?? ''} group={g} avatar={ctx.avatar} m={m} />
         {g ? (
-          <RaceCard evaluationName={ctx.evaluationName} race={m.race} config={ctx.gradeConfig} avatar={ctx.avatar}
+          <RaceCard evaluationName={ctx.evaluationName} race={m.race} config={ctx.gradeConfig} avatar={ctx.avatar} level={m.level.level}
             board={ctx.board} showCars={ctx.settings.showCars}
             next={`/alumno/leccion/${current}/${firstOpen}`} nextLabel={`Seguir practicando · Lección ${current}`} />
         ) : (

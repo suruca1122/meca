@@ -46,7 +46,7 @@ export default function AvatarPage({ load = loadStudentContext, save = saveAvata
         {!cfg || !m ? <p className="muted">Cargando…</p> : (
           <div className="avatar-editor">
             <div className="avatar-preview stack">
-              <AvatarView config={cfg} size={160} />
+              <AvatarView config={cfg} size={160} level={m.level.level} />
               <p className="muted small">{`Piloto · nivel ${m.level.level}`}</p>
             </div>
             <div className="stack">

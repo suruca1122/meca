@@ -3,7 +3,7 @@ import { formatGrade, gradeExercise, type GradeConfig } from '@shared/grade';
 import type { AvatarConfig, BoardRow } from '../data/motivation';
 import type { PracticeResult } from '../data/practice';
 import { bestGrade } from '../motivation/race';
-import { CarShape } from './AvatarView';
+import { VehicleShape } from './AvatarView';
 
 export function raceHeadline(grade: number): string {
   if (grade >= 10) return 'Vas por el 10 · ¡has llegado a la meta!';
@@ -13,7 +13,7 @@ export function raceHeadline(grade: number): string {
 
 type Props = {
   evaluationName: string | null; race: { grade: number; best: PracticeResult } | null; config: GradeConfig;
-  avatar: AvatarConfig | null; board: BoardRow[]; showCars: boolean; next: string | null; nextLabel: string;
+  avatar: AvatarConfig | null; level?: number; board: BoardRow[]; showCars: boolean; next: string | null; nextLabel: string;
 };
 
 const X0 = 24;
@@ -21,7 +21,7 @@ const X1 = 576;
 const xOf = (g: number) => X0 + ((Math.min(10, Math.max(0, g))) / 10) * (X1 - X0);
 
 /** La carrera del 0 al 10 (boceto 1). */
-export default function RaceCard({ evaluationName, race, config, avatar, board, showCars, next, nextLabel }: Props) {
+export default function RaceCard({ evaluationName, race, config, avatar, level = 1, board, showCars, next, nextLabel }: Props) {
   const mates = showCars
     ? board.filter((r) => !r.isMe && r.results && r.results.length).map((r) => ({ name: r.shortName, grade: bestGrade(r.results!, config)! }))
     : [];
@@ -45,7 +45,7 @@ export default function RaceCard({ evaluationName, race, config, avatar, board, 
         ))}
         {race && (
           <g role="img" aria-label={`Tú: ${formatGrade(race.grade)}`} transform={`translate(${Math.min(600 - 62, Math.max(0, xOf(race.grade) - 32))},54)`}>
-            <CarShape config={avatar ?? ({} as AvatarConfig)} />
+            <VehicleShape config={avatar ?? ({} as AvatarConfig)} level={level} />
           </g>
         )}
       </svg>

@@ -34,5 +34,5 @@ test('elige una pieza libre y guarda; las bloqueadas no se pueden elegir', async
   await userEvent.click(screen.getByRole('button', { name: 'Guardar avatar' }));
   expect(save).toHaveBeenCalledWith(expect.objectContaining({ helmet: 'h-rojo' }));
   expect(await screen.findByText('Avatar guardado.')).toBeInTheDocument();
-  expect(screen.getAllByRole('img', { name: /Avatar: casco rojo/ }).length).toBeGreaterThan(0);
+  expect(screen.getAllByRole('img', { name: /casco rojo/ }).length).toBeGreaterThan(0);
 });

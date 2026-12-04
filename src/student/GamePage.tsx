@@ -16,6 +16,8 @@ import { rainGame } from '../games/rain';
 import RainView from '../games/RainGame';
 import { gameLetters, gameWords, officeDocs, openChars } from '../games/words';
 import { lessonProgress } from '../practice/progress';
+import { motivationOf } from '../motivation/summary';
+import { todayInMadrid } from '../lib/madrid';
 import AppShell from '../ui/AppShell';
 import { loadStudentContext, type StudentContext } from './context';
 
@@ -27,10 +29,13 @@ function buildGame(id: GameId, chars: Set<string>, p: Shell): ReactNode {
     case 'letters': return <GameShell key={id} game={id} {...p} model={lettersGame(gameLetters(chars))} render={(s) => <LettersView s={s} />} />;
     case 'rain': return <GameShell key={id} game={id} {...p} model={rainGame(gameWords(chars))} render={(s) => <RainView s={s} />} />;
     case 'defense': return <GameShell key={id} game={id} {...p} model={defenseGame(gameWords(chars))} render={(s) => <DefenseView s={s} />} />;
-    case 'ghost': return (
+    case 'ghost': {
+      const level = motivationOf(p.ctx, todayInMadrid()).level.level;
+      return (
       <GameShell key={id} game={id} {...p} model={ghostGame(gameWords(chars), ghostPpmFor(p.ctx.games, p.ctx.results, p.ctx.settings.minAccuracy))}
-        render={(s) => <GhostView s={s} avatar={p.ctx.avatar} />} />
-    );
+        render={(s) => <GhostView s={s} avatar={p.ctx.avatar} level={level} />} />
+      );
+    }
     case 'office': return <GameShell key={id} game={id} {...p} model={officeGame(officeDocs(chars))} render={(s) => <OfficeView s={s} />} />;
     default: return null;
   }
