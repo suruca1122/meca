@@ -58,7 +58,7 @@ export async function deleteGoal(id: string, db: SupabaseClient = supabase): Pro
   if (error) throw error;
 }
 
-export type AvatarConfig = { helmet: string; car: string; visor: string; sticker: string; accessory: string; trail: string };
+export type AvatarConfig = { helmet: string; car: string; visor: string; sticker: string; accessory: string; trail: string; upgrade: string };
 
 export async function getAvatar(studentId: string, db: SupabaseClient = supabase): Promise<AvatarConfig | null> {
   const { data, error } = await db.from('avatars').select('config').eq('student_id', studentId).maybeSingle();

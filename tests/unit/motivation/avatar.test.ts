@@ -1,4 +1,5 @@
-import { DEFAULT_AVATAR, PIECES, pieceLabel, unlockedPieces } from '../../../src/motivation/avatar';
+import { DEFAULT_AVATAR, PIECES, nextUnlock, phaseOf, pieceLabel, resolveAvatar, sortPieces, unlockedPieces } from '../../../src/motivation/avatar';
+import type { AvatarConfig } from '../../../src/data/motivation';
 
 const by = (id: string) => PIECES.find((p) => p.id === id)!;
 
@@ -22,7 +23,7 @@ test('piezas por trofeo y por premio de objetivo', () => {
 
 test('catálogo: ids únicos, todas las partes y etiquetas de desbloqueo', () => {
   expect(new Set(PIECES.map((p) => p.id)).size).toBe(PIECES.length);
-  expect(new Set(PIECES.map((p) => p.part))).toEqual(new Set(['helmet', 'car', 'visor', 'sticker', 'accessory', 'trail']));
+  expect(new Set(PIECES.map((p) => p.part))).toEqual(new Set(['helmet', 'car', 'visor', 'sticker', 'accessory', 'trail', 'upgrade']));
   expect(pieceLabel(by('h-negro'))).toBe('Nivel 6');
   expect(pieceLabel(by('s-llama'))).toBe('Trofeo «Racha de 5»');
   expect(pieceLabel(by('t-fuego'))).toBe('Premio de tu profesor/a');
@@ -31,6 +32,67 @@ test('catálogo: ids únicos, todas las partes y etiquetas de desbloqueo', () =>
 
 test('el coche amarillo pasa a naranja para no confundirse con el dorado (mismo identificador)', () => {
   const car = PIECES.find((p) => p.id === 'c-amarillo')!;
-  expect(car).toMatchObject({ name: 'Coche naranja', value: '#F76707' });
+  expect(car).toMatchObject({ name: 'Color naranja', value: '#F76707', unlock: { level: 3 } });
   expect(PIECES.some((p) => p.part === 'car' && /amarillo/i.test(p.name))).toBe(false);
+});
+
+test('fases por nivel: peatón, utilitario y fórmula uno', () => {
+  expect([1, 4, 5, 11, 12, 30].map(phaseOf)).toEqual(['walker', 'walker', 'car', 'car', 'f1', 'f1']);
+});
+
+test('un color por nivel del 1 al 20; el dorado en el 20', () => {
+  const colors = PIECES.filter((p) => p.part === 'car');
+  expect(colors).toHaveLength(20);
+  expect(colors.map((p) => ('level' in p.unlock ? p.unlock.level : 0))).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  expect(colors[19].id).toBe('c-dorado');
+  expect(colors[0].id).toBe('c-azul');
+  // Acumulativos: a nivel 8 tiene los 8 primeros.
+  expect(colors.filter((p) => unlockedPieces(8, new Set(), []).has(p.id))).toHaveLength(8);
+});
+
+test('pegatinas de texto sin el nombre del centro', () => {
+  const t = (name: string) => PIECES.find((p) => p.part === 'sticker' && p.name === `Pegatina «${name}»`)!;
+  expect(t('Crack').unlock).toEqual({ level: 3 });
+  expect(t('Pro').unlock).toEqual({ level: 7 });
+  expect(t('Líder').unlock).toEqual({ trophy: 'p150' });
+  expect(t('Imparable').unlock).toEqual({ trophy: 's20' });
+  expect(t('Campeón').unlock).toEqual({ trophy: 'l20' });
+  expect(t('Leyenda').unlock).toEqual({ level: 20 });
+  expect(PIECES.some((p) => /rey don garc|ies/i.test(p.name + p.value))).toBe(false);
+});
+
+test('mejoras de cada fase', () => {
+  const u = (id: string) => by(id);
+  expect(u('u-llantas')).toMatchObject({ phase: 'car', unlock: { level: 6 } });
+  expect(u('u-faros')).toMatchObject({ phase: 'car', unlock: { level: 8 } });
+  expect(u('u-escape')).toMatchObject({ phase: 'car', unlock: { level: 10 } });
+  expect(u('u-dorsal')).toMatchObject({ phase: 'car', unlock: { trophy: 's10' } });
+  expect(u('u-aleron')).toMatchObject({ phase: 'f1', unlock: { level: 13 } });
+  expect(u('u-halo')).toMatchObject({ phase: 'f1', unlock: { level: 15 } });
+  expect(u('u-lluvia')).toMatchObject({ phase: 'f1', unlock: { trophy: 'net150' } });
+});
+
+test('orden: primero las abiertas y luego las cerradas de más fácil a más difícil', () => {
+  const visors = PIECES.filter((p) => p.part === 'visor');
+  const open = unlockedPieces(1, new Set(['p150']), []);
+  expect(sortPieces(visors, open).map((p) => p.id)).toEqual(['v-clara', 'v-espejo', 'v-oscura']);
+  const stickers = sortPieces(PIECES.filter((p) => p.part === 'sticker'), unlockedPieces(1, new Set(), []));
+  const firstLocked = stickers.findIndex((p) => !unlockedPieces(1, new Set(), []).has(p.id));
+  const levels = stickers.slice(firstLocked).filter((p) => 'level' in p.unlock).map((p) => ('level' in p.unlock ? p.unlock.level : 0));
+  expect(levels).toEqual([...levels].sort((a, b) => a - b));
+  expect('goal' in stickers[stickers.length - 1].unlock).toBe(true);
+});
+
+test('un avatar guardado antes, sin mejora, sigue valiendo', () => {
+  const old = { helmet: 'h-rojo', car: 'c-rojo', visor: 'v-clara', sticker: 's-ninguna', accessory: 'a-ninguno', trail: 't-ninguna' } as AvatarConfig;
+  expect(resolveAvatar(old).upgrade).toBe('u-ninguna');
+  // El rojo ahora es de nivel 4: a nivel 1 vuelve al azul.
+  expect(resolveAvatar(old, unlockedPieces(1, new Set(), [])).car).toBe('c-azul');
+});
+
+test('siguiente mejora', () => {
+  expect(nextUnlock(4)).toEqual({ text: 'Siguiente: utilitario en el nivel 5', level: 5 });
+  expect(nextUnlock(5)).toEqual({ text: 'Siguiente: color morado en el nivel 6', level: 6 });
+  expect(nextUnlock(11)).toEqual({ text: 'Siguiente: fórmula uno en el nivel 12', level: 12 });
+  expect(nextUnlock(20)).toBeNull();
 });
