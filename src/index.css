@@ -276,3 +276,11 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .game-score { font-size: 18px; margin: 0; } .game-score strong { font-size: 40px; margin-left: 8px; }
 .letters-game { display: flex; flex-direction: column; min-height: 360px; }
 .letters-big { flex: 1; display: grid; place-items: center; font: 800 120px 'JetBrains Mono', monospace; color: var(--accent); }
+.rain-game { display: flex; flex-direction: column; min-height: 420px; }
+.rain-sky { position: relative; flex: 1; min-height: 330px; margin: 0 14px; }
+.rain-drop { position: absolute; transform: translate(-50%, -100%); padding: 4px 10px; border-radius: 8px; background: var(--surface);
+  border: 2px solid var(--border); font: 600 18px 'JetBrains Mono', monospace; white-space: nowrap; }
+.rain-drop.target { border-color: var(--accent); }
+.rain-drop b { color: var(--accent); }
+.rain-ground { height: 10px; margin: 0 14px; background: repeating-linear-gradient(90deg, var(--text) 0 14px, var(--surface) 14px 28px); border-radius: 3px; }
+.game-typed { margin: 8px 14px 12px; }

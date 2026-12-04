@@ -1,17 +1,30 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useParams } from 'react-router';
-import type { GameId } from '../data/games';
+import type { GameId, GameResult } from '../data/games';
 import { toSpanishError } from '../lib/errors';
 import { GAMES } from '../games/catalog';
 import GameShell from '../games/GameShell';
 import { lettersGame } from '../games/letters';
 import LettersView from '../games/LettersGame';
-import { gameLetters, openChars } from '../games/words';
+import { rainGame } from '../games/rain';
+import RainView from '../games/RainGame';
+import { gameLetters, gameWords, openChars } from '../games/words';
 import { lessonProgress } from '../practice/progress';
 import AppShell from '../ui/AppShell';
 import { loadStudentContext, type StudentContext } from './context';
 
-/** Un minijuego: elige el modelo con las teclas abiertas del alumno. */
+type Shell = { ctx: StudentContext; seed: number; onSaved: (g: GameResult) => void };
+
+/** Monta el juego pedido con las teclas abiertas del alumno; null si aún no existe. */
+function buildGame(id: GameId, chars: Set<string>, p: Shell): ReactNode {
+  switch (id) {
+    case 'letters': return <GameShell key={id} game={id} {...p} model={lettersGame(gameLetters(chars))} render={(s) => <LettersView s={s} />} />;
+    case 'rain': return <GameShell key={id} game={id} {...p} model={rainGame(gameWords(chars))} render={(s) => <RainView s={s} />} />;
+    default: return null;
+  }
+}
+
+/** Un minijuego (ruta `/alumno/juegos/:game`). */
 export default function GamePage({ load = loadStudentContext }: { load?: () => Promise<StudentContext> }) {
   const { game } = useParams();
   const [ctx, setCtx] = useState<StudentContext | null>(null);
@@ -20,19 +33,15 @@ export default function GamePage({ load = loadStudentContext }: { load?: () => P
   useEffect(() => { load().then(setCtx).catch((e) => setError(toSpanishError(e))); }, [load]);
   const info = GAMES.find((g) => g.id === game);
   const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo) : []), [ctx]);
-  const chars = useMemo(() => openChars(lessons), [lessons]);
-  const model = useMemo(() => {
-    if (info?.id === 'letters') return lettersGame(gameLetters(chars));
-    return null;
-  }, [info, chars]);
+  // Las teclas se fijan al cargar: no cambian a mitad de partida aunque se guarde una.
+  const chars = useMemo(() => openChars(lessons), [lessons.map((l) => l.state).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const onSaved = (g: GameResult) => setCtx((c) => (c ? { ...c, games: [...c.games, g] } : c));
+  const view = useMemo(() => (ctx && info ? buildGame(info.id, chars, { ctx, seed, onSaved }) : null), [ctx, info, chars, seed]);
 
   let problem: string | null = null;
   if (!info) problem = 'Este juego no existe.';
   else if (ctx && lessons[info.minLesson - 1]?.state === 'locked') problem = `Se abre con la lección ${info.minLesson}`;
-  else if (ctx && !model) problem = 'Este juego aún no está disponible.';
-
-  const onSaved = (g: Parameters<NonNullable<React.ComponentProps<typeof GameShell>['onSaved']>>[0]) =>
-    setCtx((c) => (c ? { ...c, games: [...c.games, g] } : c));
+  else if (ctx && !view) problem = 'Este juego aún no está disponible.';
 
   return (
     <AppShell>
@@ -41,10 +50,7 @@ export default function GamePage({ load = loadStudentContext }: { load?: () => P
       {ctx && problem && (
         <section className="card stack"><p>{problem}</p><Link to="/alumno/juegos">Volver a los juegos</Link></section>
       )}
-      {ctx && !problem && info?.id === 'letters' && model && (
-        <GameShell game={info.id as GameId} ctx={ctx} model={model as ReturnType<typeof lettersGame>} seed={seed} onSaved={onSaved}
-          render={(s) => <LettersView s={s} />} />
-      )}
+      {ctx && !problem && view}
     </AppShell>
   );
 }
