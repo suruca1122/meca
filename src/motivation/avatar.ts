@@ -26,7 +26,7 @@ export const PIECES: Piece[] = [
   { id: 'c-azul', part: 'car', name: 'Coche azul', value: '#3B5BDB', unlock: L(1) },
   { id: 'c-rojo', part: 'car', name: 'Coche rojo', value: '#E03131', unlock: L(1) },
   { id: 'c-verde', part: 'car', name: 'Coche verde', value: '#2F9E44', unlock: L(2) },
-  { id: 'c-amarillo', part: 'car', name: 'Coche amarillo', value: '#FAB005', unlock: L(3) },
+  { id: 'c-amarillo', part: 'car', name: 'Coche naranja', value: '#F76707', unlock: L(3) }, // antes amarillo; se guarda el mismo id
   { id: 'c-turquesa', part: 'car', name: 'Coche turquesa', value: '#12B886', unlock: L(5) },
   { id: 'c-negro', part: 'car', name: 'Coche negro', value: '#212529', unlock: L(7) },
   { id: 'c-plata', part: 'car', name: 'Coche plateado', value: '#ADB5BD', unlock: L(9) },

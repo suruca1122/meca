@@ -88,3 +88,9 @@ export async function freeUsername(base: string, db: SupabaseClient = supabase):
   if (error) throw error;
   return data as string;
 }
+
+/** Cambia el nombre de una cuenta (el usuario de entrada no cambia). Profesor: sus alumnos; administrador: todos. */
+export async function renameAccount(userId: string, fullName: string, db: SupabaseClient = supabase): Promise<void> {
+  const { error } = await db.rpc('rename_account', { pid: userId, new_name: fullName });
+  if (error) throw error;
+}

@@ -111,7 +111,7 @@ test('motivación: avatar, nivel, trofeos y objetivos cumplidos', async () => {
   const sec = await screen.findByRole('region', { name: 'Motivación' });
   expect(within(sec).getByText('Piloto · nivel 1')).toBeInTheDocument();
   expect(within(sec).getByText('250 / 500 XP')).toBeInTheDocument();
-  expect(within(sec).getByText('Trofeos: 3 de 33')).toBeInTheDocument();
+  expect(within(sec).getByText('Trofeos: 7 de 37')).toBeInTheDocument();
   expect(within(sec).getByText(/Primera práctica/)).toBeInTheDocument();
   expect(within(sec).getByText('Objetivos cumplidos: Practicar 5 minutos')).toBeInTheDocument();
   expect(within(sec).getByRole('img', { name: /^Avatar:/ })).toBeInTheDocument();

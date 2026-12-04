@@ -39,3 +39,9 @@ test('la sugerencia siempre cumple la regla del usuario', () => {
   const taken = new Set([base, ...Array.from({ length: 150 }, (_, i) => `${base}${i + 2}`)]);
   expect(isValidUsername(suggestUsername(long, taken))).toBe(true);
 });
+
+test('nombre con la inicial del apellido: nombre + inicial', () => {
+  expect(suggestUsername('Lucía G.', new Set())).toBe('luciag');
+  expect(suggestUsername('Lucía G', new Set(['luciag']))).toBe('luciag2');
+  expect(suggestUsername('Lucía', new Set())).toBe('lucia');
+});

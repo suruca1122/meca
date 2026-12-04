@@ -112,7 +112,7 @@ export default function AdminPage() {
                 ))}
                 <Link className="btn btn-primary" style={{ textAlign: 'center', textDecoration: 'none' }} to={`/profesor?como=${selected.id}`}>Ver su panel completo</Link>
                 <p className="muted small">Como administrador ves exactamente lo mismo que el profesor.</p>
-                <AccountActions person={selected} onChanged={load} />
+                <AccountActions person={selected} onChanged={load} kind="teacher" />
               </aside>
             )}
           </div>

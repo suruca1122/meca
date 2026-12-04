@@ -109,7 +109,7 @@ Nada de esto cuenta para la nota: solo anima a practicar.
 
 - **Piloto y experiencia (XP).** Cada práctica da XP según los minutos (hasta 30 por práctica) y la precisión, y 50 XP más si el alumno bate su marca. Con los XP sube de nivel. La **racha** cuenta los días seguidos practicando.
 - **La carrera.** El coche del alumno avanza del 0 al 10 según la nota estimada de su mejor práctica en la evaluación actual, con la configuración de la nota del grupo. La pantalla recuerda que la nota la ponen los exámenes.
-- **Trofeos.** 33 automáticos (3 de ellos de minijuegos); los demás son de lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible… Además, los que el profesor pone como premio.
+- **Trofeos.** 37 automáticos (3 de minijuegos y 4 de PPM netas: 75, 100, 125 y 150); los demás son de lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible… Además, los que el profesor pone como premio.
 - **Avatar.** Casco y coche personalizables. Las piezas se abren con el nivel, con trofeos o como premio de un objetivo.
 - **Objetivos y premios** (menú del grupo): el profesor crea objetivos con fecha (practicar N minutos, llegar a N PPM o terminar hasta la lección N) y elige el premio: XP, un trofeo con nombre o una pieza de avatar. Ve quién los ha conseguido.
 - **Ajustes del grupo** (menú del grupo): comparación entre alumnos (sin comparación, ranking de PPM o ranking de mejora semanal, que es el recomendado) y si se ven los coches de los compañeros. Los compañeros aparecen con nombre e inicial del apellido.
@@ -143,6 +143,14 @@ El profesor ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha del a
   «Revisar prácticas» en la tabla del grupo, recuadro y filas marcadas «Revisar» en la ficha del alumno y aviso en
   «En clase ahora» mientras escribe así.
 - Los exámenes y los minijuegos no cambian.
+
+### 4 octies. Protección de datos: alumnos solo con su nombre
+
+- Al dar de alta un alumno, el campo es «Nombre»: escribe **solo el nombre, sin apellidos**. Si hay dos con el mismo
+  nombre en el grupo, añade la inicial del apellido («Lucía G.»). La aplicación avisa (sin impedirlo) si parece que se
+  han escrito apellidos o si el nombre ya está en el grupo.
+- Para los alumnos dados de alta antes con nombre y apellidos: botón **«Cambiar nombre»** en la tabla del grupo o en su
+  ficha. El usuario para entrar no cambia. El profesor cambia los de sus alumnos; el administrador, cualquiera.
 
 ## 5. Publicar la web en Cloudflare Pages
 

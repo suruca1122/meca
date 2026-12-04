@@ -41,15 +41,16 @@ test('admin → profesor → alumno', async ({ page }) => {
   const today = formatDate(new Date().toISOString());
   await expect(page.getByText(`Grupo Medio 1 · Grado Medio · Profesor/a: Carmen Navarro · creado el ${today}`)).toBeVisible();
   await page.getByRole('button', { name: '+ Añadir alumno' }).click();
-  await page.getByRole('dialog').getByLabel('Nombre y apellidos').fill('Lucía García');
+  await expect(page.getByRole('dialog')).toContainText('Por protección de datos, escribe solo el nombre');
+  await page.getByRole('dialog').getByLabel('Nombre', { exact: true }).fill('Lucía G.');
   await page.getByRole('dialog').getByRole('button', { name: 'Dar de alta' }).click();
   const luciaPw = await readPassword(page);
   await page.getByRole('button', { name: 'Hecho' }).click();
-  await expect(page.getByRole('cell', { name: 'Lucía García' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Lucía G.' })).toBeVisible();
   await page.getByRole('button', { name: 'Salir' }).click();
 
   // La alumna entra y ve su inicio
-  await login(page, 'lgarcia', luciaPw);
+  await login(page, 'luciag', luciaPw);
   await expect(page.getByRole('heading', { name: '¡Hola, Lucía!' })).toBeVisible();
   await expect(page.getByText(/Grupo Medio 1 · 1º GM Gestión Administrativa · Profesor\/a: Carmen Navarro/)).toBeVisible();
 

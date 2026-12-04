@@ -12,9 +12,9 @@ const ctx = (over: Partial<TrophyCtx>): TrophyCtx => {
 };
 const exam = (grade: number | null) => ({ grade, status: 'submitted', exam: {} } as unknown as MyExam);
 
-test('33 trofeos con identificadores únicos', () => {
-  expect(TROPHIES).toHaveLength(33);
-  expect(new Set(TROPHIES.map((t) => t.id)).size).toBe(33);
+test('37 trofeos con identificadores únicos', () => {
+  expect(TROPHIES).toHaveLength(37);
+  expect(new Set(TROPHIES.map((t) => t.id)).size).toBe(37);
 });
 
 test('lecciones superadas', () => {
@@ -63,4 +63,12 @@ test('trofeos de minijuegos', async () => {
   expect(earnedTrophies(ctx({ games: [gr('rain', '2026-12-03T10:00:00Z', { score: 300 })] })).has('rain300')).toBe(true);
   expect(earnedTrophies(ctx({ games: [gr('defense', '2026-12-03T10:00:00Z', { level: 5 })] })).has('wave5')).toBe(true);
   expect(earnedTrophies(ctx({ games: [gr('rain', '2026-12-03T10:00:00Z', { level: 5 })] })).has('wave5')).toBe(false);
+});
+
+test('PPM netas: 75, 100, 125 y 150', () => {
+  // 2 min, 260 pulsaciones, 4 errores: (260 − 20) / 2 = 120 PPM netas.
+  const got = earnedTrophies(ctx({ results: [pr('2026-12-01T10:00:00Z', { keystrokes: 260, errors: 4, ppm: 130 })] }));
+  expect(['net75', 'net100'].every((id) => got.has(id))).toBe(true);
+  expect(got.has('net125')).toBe(false);
+  expect(TROPHIES.find((t) => t.id === 'net150')).toMatchObject({ name: 'Limpio 150', description: 'Llega a 150 PPM netas' });
 });

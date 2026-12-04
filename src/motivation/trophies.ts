@@ -3,6 +3,7 @@ import type { MyExam } from '../data/exams';
 import type { GameResult } from '../data/games';
 import type { PracticeResult } from '../data/practice';
 import type { LessonStatus } from '../practice/progress';
+import { netPpm } from '../practice/quality';
 import { bestStreak } from './streak';
 
 export type TrophyIcon = 'check' | 'flame' | 'bolt' | 'target' | 'star' | 'clock' | 'book' | 'flag';
@@ -10,7 +11,7 @@ export type Trophy = { id: string; name: string; description: string; icon: Trop
 export type TrophyCtx = { results: PracticeResult[]; lessons: LessonStatus[]; exams: MyExam[]; today: string; games?: GameResult[] };
 
 type Def = Trophy & { check: (c: Derived) => boolean };
-type Derived = TrophyCtx & { played: GameResult[]; bestPpm: number; best: number; hours: number; perfect: number; a98: boolean };
+type Derived = TrophyCtx & { played: GameResult[]; bestPpm: number; bestNet: number; best: number; hours: number; perfect: number; a98: boolean };
 
 const upTo = (n: number) => (c: Derived) => c.lessons.slice(0, n).every((l) => l.state === 'passed');
 
@@ -30,6 +31,10 @@ const DEFS: Def[] = [
   { id: 'p175', name: '175 PPM', description: 'Llega a 175 PPM', icon: 'bolt', check: (c) => c.bestPpm >= 175 },
   { id: 'p200', name: 'Rayo', description: 'Llega a 200 PPM', icon: 'bolt', check: (c) => c.bestPpm >= 200 },
   { id: 'p250', name: 'Supersónico', description: 'Llega a 250 PPM', icon: 'bolt', check: (c) => c.bestPpm >= 250 },
+  { id: 'net75', name: 'Limpio 75', description: 'Llega a 75 PPM netas', icon: 'target', check: (c) => c.bestNet >= 75 },
+  { id: 'net100', name: 'Limpio 100', description: 'Llega a 100 PPM netas', icon: 'target', check: (c) => c.bestNet >= 100 },
+  { id: 'net125', name: 'Limpio 125', description: 'Llega a 125 PPM netas', icon: 'target', check: (c) => c.bestNet >= 125 },
+  { id: 'net150', name: 'Limpio 150', description: 'Llega a 150 PPM netas', icon: 'target', check: (c) => c.bestNet >= 150 },
   { id: 's3', name: 'Racha de 3', description: '3 días seguidos', icon: 'flame', check: (c) => c.best >= 3 },
   { id: 's5', name: 'Racha de 5', description: '5 días seguidos', icon: 'flame', check: (c) => c.best >= 5 },
   { id: 's10', name: 'Racha de 10', description: '10 días seguidos', icon: 'flame', check: (c) => c.best >= 10 },
@@ -66,6 +71,7 @@ export function earnedTrophies(ctx: TrophyCtx): Set<string> {
     ...ctx,
     played: ctx.games ?? [],
     bestPpm: ctx.results.length ? Math.max(...ctx.results.map((r) => r.ppm)) : 0,
+    bestNet: ctx.results.length ? Math.max(...ctx.results.map(netPpm)) : 0,
     best: bestStreak(ctx.results),
     hours: ctx.results.reduce((a, r) => a + r.durationMs, 0) / 3_600_000,
     perfect: ctx.results.filter((r) => r.source === 'lesson' && r.errors === 0).length,

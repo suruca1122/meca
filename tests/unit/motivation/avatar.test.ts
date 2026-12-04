@@ -28,3 +28,9 @@ test('catálogo: ids únicos, todas las partes y etiquetas de desbloqueo', () =>
   expect(pieceLabel(by('t-fuego'))).toBe('Premio de tu profesor/a');
   expect(by('t-fuego').name).toBe('Estela de fuego');
 });
+
+test('el coche amarillo pasa a naranja para no confundirse con el dorado (mismo identificador)', () => {
+  const car = PIECES.find((p) => p.id === 'c-amarillo')!;
+  expect(car).toMatchObject({ name: 'Coche naranja', value: '#F76707' });
+  expect(PIECES.some((p) => p.part === 'car' && /amarillo/i.test(p.name))).toBe(false);
+});

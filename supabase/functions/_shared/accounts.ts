@@ -44,6 +44,9 @@ export function suggestUsername(fullName: string, taken: Set<string>): string {
   let base: string;
   if (words.length === 1) {
     base = words[0];
+  } else if (words.length === 2 && words[1].length === 1) {
+    // Nombre e inicial del apellido («Lucía G.»): luciag.
+    base = words[0] + words[1];
   } else {
     const names = words.length >= 4 ? words.length - 2 : words.length === 3 && SECOND_NAMES.has(words[1]) ? 2 : 1;
     const surname = words[Math.min(names, words.length - 1)];

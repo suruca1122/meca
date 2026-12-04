@@ -75,7 +75,7 @@ test('objetivos, celebración, inicio del piloto, avatar y ficha del profesor', 
   await expect(page.getByRole('img', { name: /^Tú: / })).toBeVisible();
   await expect(page.getByRole('heading', { name: /^Vas por el / })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Objetivos de tu profesor/a' })).toContainText('¡Conseguido!');
-  await expect(page.getByRole('region', { name: 'Trofeos' })).toContainText(/\d+ de 33 conseguidos/);
+  await expect(page.getByRole('region', { name: 'Trofeos' })).toContainText(/\d+ de 37 conseguidos/);
 
   // 4. Estrena la estela de fuego
   await page.getByRole('link', { name: 'Personalizar avatar' }).click();
