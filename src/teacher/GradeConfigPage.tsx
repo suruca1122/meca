@@ -10,10 +10,10 @@ import AppShell from '../ui/AppShell';
 import Dialog from '../ui/Dialog';
 import GradeSimulator from './GradeSimulator';
 import GradeTable, { type GradeDraft } from './GradeTable';
+import ExamsSection from './ExamsSection';
+import { METHOD_NAMES } from './methods';
 
-export const METHOD_NAMES: Record<EvalMethod, string> = {
-  mean: 'Media', best: 'Mejor nota', last: 'Última nota', weighted: 'Media ponderada',
-};
+export { METHOD_NAMES };
 
 type Draft = GradeDraft & { penalty: string; method: EvalMethod };
 
@@ -54,7 +54,7 @@ type Props = {
   extras?: (p: ExtrasProps) => ReactNode;
 };
 
-export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluationConfig, reset = resetEvaluation, extras }: Props) {
+export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluationConfig, reset = resetEvaluation, extras = (p) => <ExamsSection {...p} /> }: Props) {
   const { groupId = '' } = useParams();
   const [data, setData] = useState<Loaded | null>(null);
   const [tab, setTab] = useState<number | null>(null);

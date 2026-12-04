@@ -3,6 +3,7 @@ import TeacherPage from './teacher/TeacherPage';
 import StudentHome from './student/StudentHome';
 import PracticePage from './student/PracticePage';
 import TextsPage from './teacher/TextsPage';
+import ExamResultsPage from './teacher/ExamResultsPage';
 import GradeConfigPage from './teacher/GradeConfigPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
@@ -33,6 +34,7 @@ export default function App() {
             <Route path="/admin" element={<RequireRole roles={['admin']}><AdminPage /></RequireRole>} />
             <Route path="/profesor/textos" element={<RequireRole roles={['teacher', 'admin']}><TextsPage /></RequireRole>} />
             <Route path="/profesor/grupo/:groupId/nota" element={<RequireRole roles={['teacher', 'admin']}><GradeConfigPage /></RequireRole>} />
+            <Route path="/profesor/examen/:examId" element={<RequireRole roles={['teacher', 'admin']}><ExamResultsPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><TeacherPage /></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><StudentHome /></RequireRole>} />
             <Route path="/alumno/leccion/:lesson/:exercise" element={<RequireRole roles={['student']}><PracticePage mode="lesson" /></RequireRole>} />
