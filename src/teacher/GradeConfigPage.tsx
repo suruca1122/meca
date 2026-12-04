@@ -15,12 +15,28 @@ import { METHOD_NAMES } from './methods';
 
 export { METHOD_NAMES };
 
-type Draft = GradeDraft & { penalty: string; method: EvalMethod };
+type Draft = GradeDraft & { penalty: string; method: EvalMethod; startsOn: string; endsOn: string };
 
 const toDraft = (e: EvaluationConfig): Draft => ({
   minPpm: e.config.minPpm.map(String), allowedErrors: e.config.allowedErrors.map(String),
-  penalty: formatGrade(e.config.penalty), method: e.method,
+  penalty: formatGrade(e.config.penalty), method: e.method, startsOn: e.startsOn ?? '', endsOn: e.endsOn ?? '',
 });
+
+type Dated = { name: string; startsOn: string | null; endsOn: string | null };
+
+/** Evaluaciones cuyas fechas se pisan (una sin fecha de fin llega hasta siempre). */
+export function overlapWarnings(evals: Dated[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < evals.length; i++) {
+    for (let j = i + 1; j < evals.length; j++) {
+      const a = evals[i];
+      const b = evals[j];
+      if (!a.startsOn || !b.startsOn) continue;
+      if (a.startsOn <= (b.endsOn ?? '9999-12-31') && b.startsOn <= (a.endsOn ?? '9999-12-31')) out.push(`La ${a.name} y la ${b.name} se pisan`);
+    }
+  }
+  return out;
+}
 
 /** Convierte el borrador en una tabla, o null si algún valor no es un número válido. */
 function parse(d: Draft): GradeConfig | null {
@@ -83,6 +99,12 @@ export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluat
   const evaluation = data?.evaluations.find((e) => e.ordinal === tab);
   const parsed = draft ? parse(draft) : null;
   const warnings = parsed ? progressionWarnings(parsed) : [];
+  const badDates = !!draft && draft.startsOn !== '' && draft.endsOn !== '' && draft.endsOn < draft.startsOn;
+  const overlaps = data && draft && evaluation
+    ? overlapWarnings(data.evaluations.map((e) => (e.id === evaluation.id
+      ? { name: e.name, startsOn: draft.startsOn || null, endsOn: draft.endsOn || null }
+      : { name: e.name, startsOn: e.startsOn, endsOn: e.endsOn })))
+    : [];
 
   function choose(ord: number) {
     const ev = data?.evaluations.find((e) => e.ordinal === ord);
@@ -93,15 +115,18 @@ export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluat
   }
 
   async function onSave() {
-    if (!evaluation || !parsed || !draft) return;
+    if (!evaluation || !parsed || !draft || badDates) return;
     setBusy(true);
     setError(null);
     try {
-      await save(evaluation.id, { config: parsed, method: draft.method });
+      const startsOn = draft.startsOn || null;
+      const endsOn = draft.endsOn || null;
+      await save(evaluation.id, { config: parsed, method: draft.method, startsOn, endsOn });
       setNotice('Configuración guardada');
       setData((d) => d && {
         ...d,
-        evaluations: d.evaluations.map((e) => (e.id === evaluation.id ? { ...e, config: parsed, method: draft.method, customized: true } : e)),
+        evaluations: d.evaluations.map((e) => (e.id === evaluation.id
+          ? { ...e, config: parsed, method: draft.method, customized: true, startsOn, endsOn } : e)),
       });
     } catch (e) {
       setError(toSpanishError(e));
@@ -159,6 +184,21 @@ export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluat
                 <GradeTable draft={draft} current={step} onChange={(d) => setDraft({ ...draft, ...d })} />
               </section>
 
+              <section className="card stack" aria-labelledby="h-fechas">
+                <h2 id="h-fechas">{`Fechas de la ${evaluation.name}`}</h2>
+                <div className="row" style={{ gap: 20 }}>
+                  <label className="field half"><span>Empieza</span>
+                    <input type="date" value={draft.startsOn} onChange={(e) => setDraft({ ...draft, startsOn: e.target.value })} />
+                  </label>
+                  <label className="field half"><span>Termina</span>
+                    <input type="date" value={draft.endsOn} onChange={(e) => setDraft({ ...draft, endsOn: e.target.value })} />
+                  </label>
+                </div>
+                <p className="hint">Con las fechas, el programa sabe cuál es la evaluación actual para el panel y la nota estimada.</p>
+                {badDates && <p className="error">La evaluación no puede terminar antes de empezar.</p>}
+                {overlaps.map((w) => <p key={w} className="banner warn">{`${w} (puedes guardarlo igualmente).`}</p>)}
+              </section>
+
               <section className="card row" style={{ gap: 20 }}>
                 <div className="field half">
                   <label className="field"><span>Resta por cada error de más</span>
@@ -188,7 +228,7 @@ export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluat
             <div className="stack" style={{ gap: 12 }}>
               <GradeSimulator config={parsed} onStep={setStep} />
               {notice && <p className="ok" role="status">{notice}</p>}
-              <button type="button" className="btn btn-primary" disabled={!parsed || busy} onClick={onSave}>Guardar configuración</button>
+              <button type="button" className="btn btn-primary" disabled={!parsed || badDates || busy} onClick={onSave}>Guardar configuración</button>
               <button type="button" className="btn" disabled={busy} onClick={() => setConfirming(true)}>Volver a los valores del centro</button>
             </div>
           </div>

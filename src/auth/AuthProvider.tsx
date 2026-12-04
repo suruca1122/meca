@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { normalizeUsername, usernameToEmail, type Role } from '@shared/accounts';
+import { touchLastSeen } from '../data/presence';
 import { supabase } from '../lib/supabase';
 import type { ThemeId } from '../theme/themes';
 
@@ -54,6 +55,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
     window.addEventListener('focus', refresh);
     return () => window.removeEventListener('focus', refresh);
+  }, [userId]);
+
+  // Última conexión (apartado 7): al tener sesión y cada 5 minutos mientras siga abierta.
+  useEffect(() => {
+    if (!userId) return;
+    void touchLastSeen();
+    const t = setInterval(() => void touchLastSeen(), 5 * 60_000);
+    return () => clearInterval(t);
   }, [userId]);
 
   const signIn = useCallback(async (username: string, password: string) => {

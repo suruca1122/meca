@@ -1,11 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { vi } from 'vitest';
 import { defaultConfig } from '@shared/grade';
 import type { Group } from '../../src/data/groups';
 import type { EvaluationConfig } from '../../src/data/grading';
-import GradeConfigPage from '../../src/teacher/GradeConfigPage';
+import GradeConfigPage, { overlapWarnings } from '../../src/teacher/GradeConfigPage';
 import { WithAuth, profile } from './auth-test-utils';
 
 const group = { id: 'g1', level: 'medio', number: 1, name: '1º GM Gestión Administrativa', teacherName: 'Carmen', studentCount: 0 } as Group;
@@ -41,9 +41,38 @@ test('guarda la tabla cambiada', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Guardar configuración' }));
   expect(save).toHaveBeenCalledWith('e1', {
     config: { ...defaultConfig('medio', 1), minPpm: [65, ...defaultConfig('medio', 1).minPpm.slice(1)], penalty: 0.25 },
-    method: 'weighted',
+    method: 'weighted', startsOn: null, endsOn: null,
   });
   expect(await screen.findByText('Configuración guardada')).toBeInTheDocument();
+});
+
+test('guarda las fechas de la evaluación', async () => {
+  const { save } = setup();
+  const start = await screen.findByLabelText('Empieza');
+  fireEvent.change(start, { target: { value: '2026-09-15' } });
+  fireEvent.change(screen.getByLabelText('Termina'), { target: { value: '2026-12-20' } });
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar configuración' }));
+  expect(save).toHaveBeenCalledWith('e1', expect.objectContaining({ startsOn: '2026-09-15', endsOn: '2026-12-20' }));
+});
+
+test('no deja guardar si termina antes de empezar', async () => {
+  setup();
+  fireEvent.change(await screen.findByLabelText('Empieza'), { target: { value: '2027-03-01' } });
+  fireEvent.change(screen.getByLabelText('Termina'), { target: { value: '2027-01-01' } });
+  expect(screen.getByText('La evaluación no puede terminar antes de empezar.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Guardar configuración' })).toBeDisabled();
+});
+
+test('avisa si dos evaluaciones se pisan', () => {
+  expect(overlapWarnings([
+    { name: '1ª evaluación', startsOn: '2026-09-15', endsOn: '2026-12-20' },
+    { name: '2ª evaluación', startsOn: '2026-12-10', endsOn: '2027-03-20' },
+    { name: '3ª evaluación', startsOn: null, endsOn: null },
+  ])).toEqual(['La 1ª evaluación y la 2ª evaluación se pisan']);
+  expect(overlapWarnings([
+    { name: '1ª evaluación', startsOn: '2026-09-15', endsOn: '2026-12-20' },
+    { name: '2ª evaluación', startsOn: '2027-01-08', endsOn: null },
+  ])).toEqual([]);
 });
 
 test('cambia de evaluación con las pestañas', async () => {

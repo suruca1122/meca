@@ -3,6 +3,7 @@ import { vi } from 'vitest';
 
 // Perfil que devolverá la base de datos en cada consulta.
 let fail = false;
+const rpc = vi.fn(async () => ({ data: null, error: null }));
 const row = { id: 'u1', role: 'student', username: 'alux', full_name: 'Alumno X', theme: 'auto', active: true };
 
 vi.mock('../../src/lib/supabase', () => {
@@ -10,6 +11,7 @@ vi.mock('../../src/lib/supabase', () => {
   return {
     supabase: {
       from: () => query,
+      rpc: (...a: unknown[]) => rpc(...(a as [])),
       auth: {
         getSession: async () => ({ data: { session: { user: { id: 'u1' } } } }),
         onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
@@ -41,4 +43,18 @@ test('un fallo de red al volver a leer el perfil no hace creer que la cuenta no 
   await act(async () => { window.dispatchEvent(new Event('focus')); });
   expect(screen.getByText('activa')).toBeInTheDocument();
   fail = false;
+});
+
+test('apunta la última conexión al tener sesión y cada 5 minutos', async () => {
+  fail = false;
+  row.active = true;
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  rpc.mockClear();
+  render(<AuthProvider><Estado /></AuthProvider>);
+  expect(await screen.findByText('activa')).toBeInTheDocument();
+  expect(rpc).toHaveBeenCalledWith('touch_last_seen');
+  rpc.mockClear();
+  await act(async () => { await vi.advanceTimersByTimeAsync(5 * 60_000); });
+  expect(rpc).toHaveBeenCalledWith('touch_last_seen');
+  vi.useRealTimers();
 });

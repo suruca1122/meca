@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(46);
+select plan(47);
 
 -- Permisos de tabla exactos para los usuarios con sesión (las reglas por fila deciden después qué filas).
 select table_privs_are('public', 'profiles', 'authenticated', array['SELECT', 'UPDATE'], 'perfiles: leer y cambiar (admin)');
@@ -28,6 +28,7 @@ from unnest(array['profiles', 'school_years', 'groups', 'evaluations', 'enrollme
 select table_privs_are('public', t, 'service_role', array['SELECT', 'INSERT', 'UPDATE', 'DELETE'], 'servidor en ' || t)
 from unnest(array['profiles', 'school_years', 'groups', 'enrollments', 'practice_results', 'lesson_unlocks', 'custom_texts', 'grade_defaults', 'exams', 'exam_texts', 'exam_attempts', 'exam_reopens', 'exam_grade_overrides']) t;
 select ok(has_function_privilege('authenticated', 'public.set_my_theme(text)', 'execute'), 'los usuarios pueden guardar su tema');
+select ok(has_function_privilege('authenticated', 'public.touch_last_seen()', 'execute') and not has_function_privilege('anon', 'public.touch_last_seen()', 'execute'), 'solo los usuarios apuntan su conexión');
 
 select * from finish();
 rollback;

@@ -23,9 +23,10 @@ export async function listEvaluations(groupId: string, db: SupabaseClient = supa
 }
 
 export async function saveEvaluationConfig(
-  id: string, v: { config: GradeConfig; method: EvalMethod }, db: SupabaseClient = supabase,
+  id: string, v: { config: GradeConfig; method: EvalMethod; startsOn?: string | null; endsOn?: string | null }, db: SupabaseClient = supabase,
 ): Promise<void> {
-  const { data, error } = await db.from('evaluations').update({ ...fromConfig(v.config), method: v.method }).eq('id', id).select('id');
+  const dates = v.startsOn === undefined ? {} : { starts_on: v.startsOn, ends_on: v.endsOn ?? null };
+  const { data, error } = await db.from('evaluations').update({ ...fromConfig(v.config), method: v.method, ...dates }).eq('id', id).select('id');
   if (error) throw error;
   if (!data?.length) throw new Error('No tienes permiso para hacer esto');
 }
