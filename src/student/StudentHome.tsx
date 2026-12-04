@@ -9,6 +9,7 @@ import { weakKeys } from '../practice/reinforcement';
 import { LESSONS } from '../practice/lessons';
 import AppShell from '../ui/AppShell';
 import { loadStudentContext, type StudentContext } from './context';
+import ExamsCard from './ExamsCard';
 import LessonMap from './LessonMap';
 import RecentResults from './RecentResults';
 
@@ -60,6 +61,7 @@ export default function StudentHome() {
 
       {g && (
         <>
+          {ctx.exams.length > 0 && <ExamsCard exams={ctx.exams} />}
           <section className="card stack" aria-labelledby="h-lecciones">
             <h2 id="h-lecciones">Lecciones</h2>
             <LessonMap statuses={statuses} />

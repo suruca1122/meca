@@ -114,10 +114,12 @@ test('no puede empezar un examen de otro grupo, ni entregar el intento de otro',
 test('empezar otra vez continúa el mismo intento sin reiniciar el reloj', async () => {
   const id = await newExam();
   const s = await callFn(student, 'exam-start', { examId: id });
-  await callFn(student, 'exam-submit', { attemptId: s.body.attemptId, keyLog: [['a', 0], ['s', 300]], leftWindow: [], final: false });
+  await callFn(student, 'exam-submit', { attemptId: s.body.attemptId, keyLog: [['a', 0], ['s', 300]], leftWindow: [150], final: false });
   const again = await callFn(student, 'exam-start', { examId: id });
   expect(again.status).toBe(200);
-  expect(again.body).toMatchObject({ attemptId: s.body.attemptId, deadline: s.body.deadline, keyLog: [['a', 0], ['s', 300]] });
+  expect(again.body).toMatchObject({ attemptId: s.body.attemptId, deadline: s.body.deadline, keyLog: [['a', 0], ['s', 300]], leftWindow: [150] });
+  expect(Date.parse(again.body.startedAt)).toBe(Date.parse(s.body.startedAt));
+  expect(Date.parse(s.body.deadline) - Date.parse(s.body.startedAt)).toBe(120000);
 });
 
 test('pasada la hora límite, cualquier guardado cuenta como entrega', async () => {

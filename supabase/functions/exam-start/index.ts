@@ -19,6 +19,7 @@ Deno.serve(async (req) => {
   const reply = async (a: AttemptRow) => json(200, {
     attemptId: a.id, text: await examText(db, exam.id), deadline: new Date(a.deadline).toISOString(),
     serverNow: new Date(now).toISOString(), allowBackspace: exam.allow_backspace, title: exam.title, keyLog: a.key_log ?? [],
+    startedAt: new Date(a.started_at).toISOString(), leftWindow: a.left_window ?? [],
   });
 
   const current = await db.selectOne<AttemptRow>('exam_attempts',

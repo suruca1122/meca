@@ -149,3 +149,4 @@ a.lesson-inner:hover { border-color: var(--accent); }
 .defaults-table input.cell { width: 52px; padding: 4px 6px; text-align: center; }
 .defaults-table th[scope='row'] { white-space: nowrap; }
 .typing-text.original { color: var(--muted); }
+.exam-clock { font-size: 22px; font-weight: 700; margin: 0; font-variant-numeric: tabular-nums; }

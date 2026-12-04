@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { GradeConfig } from '@shared/grade';
-import { isTypingKey } from './engine';
+import { isTypingKey, type KeyInput } from './engine';
 import Keyboard from './Keyboard';
 import StatsBar from './StatsBar';
 import TextView from './TextView';
@@ -10,16 +10,28 @@ type Props = {
   title: string;
   subtitle: string;
   text: string;
-  gradeConfig: GradeConfig;
+  /** Sin ella no se muestra la nota estimada. */
+  gradeConfig?: GradeConfig;
   allowBackspace?: boolean;
   onFinish: (r: FinishedPractice) => void;
+  /** false: sin teclado de ayuda ni botón para mostrarlo (exámenes). */
+  showKeyboard?: boolean;
+  hideLiveGrade?: boolean;
+  /** Cada tecla que escribe o borra, con el instante de clock. */
+  onKey?: (k: KeyInput) => void;
+  clock?: () => number;
+  /** Teclas ya escritas que se reaplican al empezar (continuar un examen). */
+  replay?: KeyInput[];
 };
 
 const KB_KEY = 'meca.keyboard';
 
-export default function TypingScreen({ title, subtitle, text, gradeConfig, allowBackspace = true, onFinish }: Props) {
-  const { state, stats, press } = useTyping(text, allowBackspace, onFinish);
-  const [showKb, setShowKb] = useState(() => localStorage.getItem(KB_KEY) !== 'hidden');
+export default function TypingScreen({
+  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay,
+}: Props) {
+  const { state, stats, press } = useTyping(text, allowBackspace, onFinish, { clock, replay });
+  const [kbPref, setShowKb] = useState(() => localStorage.getItem(KB_KEY) !== 'hidden');
+  const showKb = showKeyboard && kbPref;
   const area = useRef<HTMLDivElement>(null);
 
   useEffect(() => area.current?.focus(), []);
@@ -34,9 +46,11 @@ export default function TypingScreen({ title, subtitle, text, gradeConfig, allow
   }, [dirty]);
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    const input = { key: e.key, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, at: performance.now() };
+    const input = { key: e.key, ctrlKey: e.ctrlKey, altKey: e.altKey, metaKey: e.metaKey, at: clock ? clock() : performance.now() };
     if (!isTypingKey(input)) return;
     e.preventDefault();
+    if (state.finished) return;
+    onKey?.(input);
     press(input);
   }
 
@@ -52,9 +66,9 @@ export default function TypingScreen({ title, subtitle, text, gradeConfig, allow
           <p className="muted small">{subtitle}</p>
           <h1>{title}</h1>
         </div>
-        <button type="button" className="btn" onClick={toggleKb}>{showKb ? 'Ocultar teclado' : 'Mostrar teclado'}</button>
+        {showKeyboard && <button type="button" className="btn" onClick={toggleKb}>{showKb ? 'Ocultar teclado' : 'Mostrar teclado'}</button>}
       </header>
-      <StatsBar {...stats} started={state.firstAt !== null} gradeConfig={gradeConfig} />
+      <StatsBar {...stats} started={state.firstAt !== null} gradeConfig={hideLiveGrade ? undefined : gradeConfig} />
       <div
         ref={area}
         className="typing-area card"

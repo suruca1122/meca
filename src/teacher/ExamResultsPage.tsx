@@ -7,9 +7,8 @@ import {
 import { listEvaluations } from '../data/grading';
 import { getGroup } from '../data/groups';
 import { listStudents } from '../data/people';
-import { formatDate } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
-import { isoToMadrid } from '../lib/madrid';
+import { windowLabel } from '../lib/madrid';
 import AppShell from '../ui/AppShell';
 import Dialog from '../ui/Dialog';
 import CorrectedExam from './CorrectedExam';
@@ -41,11 +40,6 @@ type Props = {
 
 type Action = { kind: 'view' | 'reopen' | 'grade'; row: StudentExamRow } | { kind: 'delete' };
 
-export function windowLabel(exam: Pick<Exam, 'opensAt' | 'closesAt'>): string {
-  const a = isoToMadrid(exam.opensAt);
-  const b = isoToMadrid(exam.closesAt);
-  return `${formatDate(exam.opensAt)} · ${a.time}–${b.date === a.date ? b.time : `${formatDate(exam.closesAt)} ${b.time}`}`;
-}
 
 export default function ExamResultsPage({ load = defaultLoad, reopen = reopenExam, override = overrideGrade, setShow = setShowGrade, remove = deleteExam }: Props) {
   const { examId = '' } = useParams();

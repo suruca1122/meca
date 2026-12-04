@@ -158,7 +158,8 @@ export async function overrideGrade(examId: string, studentId: string, grade: nu
 
 // ── Alumno ───────────────────────────────────────────────────────────────────────────
 
-export type StartedExam = { attemptId: string; text: string; deadline: string; serverNow: string; allowBackspace: boolean; title: string; keyLog: KeyLog };
+export type StartedExam = { attemptId: string; text: string; deadline: string; serverNow: string; allowBackspace: boolean; title: string; keyLog: KeyLog;
+  startedAt: string; leftWindow: number[] };
 export type SubmitResult = { submitted: boolean; gradeVisible: boolean; keystrokes?: number; errors?: number; ppm?: number; grade?: number | null };
 
 export function startExam(examId: string, db: SupabaseClient = supabase): Promise<StartedExam> {

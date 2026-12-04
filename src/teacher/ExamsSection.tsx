@@ -7,7 +7,7 @@ import { toSpanishError } from '../lib/errors';
 import { LESSONS } from '../practice/lessons';
 import EvaluationGrades from './EvaluationGrades';
 import ExamDialog from './ExamDialog';
-import { windowLabel } from './ExamResultsPage';
+import { windowLabel } from '../lib/madrid';
 import type { ExtrasProps } from './GradeConfigPage';
 
 type Data = { exams: Exam[]; students: Person[]; results: Record<string, StudentExamRow[]>; texts: CustomText[] };

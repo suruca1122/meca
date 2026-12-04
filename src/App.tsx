@@ -1,4 +1,5 @@
 import AdminPage from './admin/AdminPage';
+import ExamPage from './student/ExamPage';
 import GradeDefaultsPage from './admin/GradeDefaultsPage';
 import TeacherPage from './teacher/TeacherPage';
 import StudentHome from './student/StudentHome';
@@ -38,6 +39,7 @@ export default function App() {
             <Route path="/profesor/grupo/:groupId/nota" element={<RequireRole roles={['teacher', 'admin']}><GradeConfigPage /></RequireRole>} />
             <Route path="/profesor/examen/:examId" element={<RequireRole roles={['teacher', 'admin']}><ExamResultsPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><TeacherPage /></RequireRole>} />
+            <Route path="/alumno/examen/:examId" element={<RequireRole roles={['student']}><ExamPage /></RequireRole>} />
             <Route path="/alumno" element={<RequireRole roles={['student']}><StudentHome /></RequireRole>} />
             <Route path="/alumno/leccion/:lesson/:exercise" element={<RequireRole roles={['student']}><PracticePage mode="lesson" /></RequireRole>} />
             <Route path="/alumno/texto/:textId" element={<RequireRole roles={['student']}><PracticePage mode="text" /></RequireRole>} />

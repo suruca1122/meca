@@ -1,4 +1,6 @@
 // Horas en Madrid (Europe/Madrid), sin dependencias. Los exámenes se programan en hora de Madrid.
+import { formatDate } from './format';
+
 const TZ = 'Europe/Madrid';
 
 const parts = new Intl.DateTimeFormat('en-CA', {
@@ -25,4 +27,11 @@ export function madridToIso(date: string, time: string): string {
 
 export function todayInMadrid(): string {
   return isoToMadrid(new Date().toISOString()).date;
+}
+
+/** Franja de un examen: «12 feb 2027 · 10:00–11:00». */
+export function windowLabel(exam: { opensAt: string; closesAt: string }): string {
+  const a = isoToMadrid(exam.opensAt);
+  const b = isoToMadrid(exam.closesAt);
+  return `${formatDate(exam.opensAt)} · ${a.time}–${b.date === a.date ? b.time : `${formatDate(exam.closesAt)} ${b.time}`}`;
 }

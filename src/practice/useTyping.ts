@@ -4,13 +4,19 @@ import { applyKey, createSession, stats, type KeyInput, type TypingState } from 
 export type FinishedPractice = { startedAt: string; durationMs: number; keystrokes: number; errors: number; keyErrors: Record<string, number> };
 
 /** Sesión de escritura sobre el motor puro, con reloj de 250 ms y aviso único al terminar. */
-export function useTyping(text: string, allowBackspace: boolean, onFinish: (r: FinishedPractice) => void) {
+export function useTyping(
+  text: string, allowBackspace: boolean, onFinish: (r: FinishedPractice) => void,
+  opts: { clock?: () => number; replay?: KeyInput[] } = {},
+) {
+  const clock = opts.clock ?? (() => performance.now());
   const [state, dispatch] = useReducer(
     (s: TypingState, e: KeyInput | { reset: true }) => ('reset' in e ? createSession(text, { allowBackspace }) : applyKey(s, e)),
     undefined,
-    () => createSession(text, { allowBackspace }),
+    () => (opts.replay ?? []).reduce(applyKey, createSession(text, { allowBackspace })),
   );
-  const [now, setNow] = useState(() => performance.now());
+  const clockRef = useRef(clock);
+  clockRef.current = clock;
+  const [now, setNow] = useState(() => clock());
   const startedAt = useRef<string | null>(null);
   const reported = useRef(false);
   const finishRef = useRef(onFinish);
@@ -18,14 +24,14 @@ export function useTyping(text: string, allowBackspace: boolean, onFinish: (r: F
 
   useEffect(() => {
     if (state.firstAt === null || state.finished) return;
-    const t = setInterval(() => setNow(performance.now()), 250);
+    const t = setInterval(() => setNow(clockRef.current()), 250);
     return () => clearInterval(t);
   }, [state.firstAt, state.finished]);
 
   useEffect(() => {
     if (!state.finished || reported.current || state.firstAt === null) return;
     reported.current = true;
-    const s = stats(state, performance.now());
+    const s = stats(state, clockRef.current());
     finishRef.current({
       startedAt: startedAt.current ?? new Date().toISOString(),
       durationMs: Math.max(1000, Math.round(s.elapsedMs)),
