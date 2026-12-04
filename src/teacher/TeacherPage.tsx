@@ -93,7 +93,10 @@ export default function TeacherPage() {
               <>
                 <div className="section-head">
                   <GroupHeader group={active} />
-                  <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ Añadir alumno</button>
+                  <div className="row" style={{ gap: 8 }}>
+                    <Link className="btn" to={`/profesor/grupo/${active.id}/nota`}>Configuración de la nota</Link>
+                    <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ Añadir alumno</button>
+                  </div>
                 </div>
                 <div className="card"><StudentsTable students={students} lessons={lessons} onChanged={refresh} /></div>
               </>

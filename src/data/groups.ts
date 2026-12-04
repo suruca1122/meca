@@ -78,3 +78,9 @@ export async function changeGroupTeacher(groupId: string, teacherId: string, db:
   const { error } = await db.from('groups').update({ teacher_id: teacherId }).eq('id', groupId);
   if (error) throw error;
 }
+
+export async function getGroup(id: string, db: SupabaseClient = supabase): Promise<Group | null> {
+  const { data, error } = await db.from('groups').select(SELECT).eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data ? toGroup(data as unknown as Row) : null;
+}

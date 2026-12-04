@@ -124,3 +124,24 @@ a.lesson-inner:hover { border-color: var(--accent); }
 .home-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
 .plain-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
 .text-preview { white-space: pre-wrap; font-family: 'JetBrains Mono', monospace; font-size: 13px; background: var(--surface2); padding: 10px; border-radius: 10px; max-height: 200px; overflow: auto; }
+.segmented button[aria-selected='true'] { background: var(--accent); color: var(--on-accent); }
+.half { flex: 1 1 200px; min-width: 0; }
+.tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--border); background: var(--surface2); }
+.tag.ok { color: var(--ok); }
+.tag.warn { color: var(--err); }
+.banner.warn { border-color: var(--err-border); }
+.banner.warn ul { margin: 6px 0 0; padding-left: 18px; font-weight: 400; }
+.config-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 900px) { .config-grid { grid-template-columns: 1fr; } }
+.grade-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.grade-card { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; background: var(--surface2); border: 1px solid transparent; }
+.grade-card input { width: 100%; padding: 8px; min-height: 38px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); }
+.grade-card .grade-num { font: 700 20px 'Space Grotesk', sans-serif; }
+.grade-card.pass .grade-num { color: var(--ok); }
+.grade-card.current { border-color: var(--ok); }
+.simulator { border-color: var(--accent); }
+.sim-result { margin: 0; padding: 12px; border-radius: 12px; background: var(--surface2); display: flex; flex-direction: column; gap: 6px; }
+.sim-result div { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.sim-result dt { font-size: 13px; color: var(--muted); }
+.sim-result dd { margin: 0; font-weight: 700; }
+.sim-final dd { font: 700 34px 'Space Grotesk', sans-serif; }
