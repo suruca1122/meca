@@ -51,12 +51,14 @@ npx supabase db push
 npx supabase functions deploy create-user
 npx supabase functions deploy reset-password
 npx supabase functions deploy set-active
+npx supabase functions deploy exam-start
+npx supabase functions deploy exam-submit
 ```
 
 - `login` abre el navegador para que entres en tu cuenta de Supabase.
 - `link` te pedirá la clave de la base de datos del paso 2.
 - `db push` crea las tablas y los permisos.
-- Las tres órdenes `functions deploy` suben las funciones que crean cuentas y cambian claves.
+- Las órdenes `functions deploy` suben las funciones del servidor: las tres primeras crean cuentas y cambian claves; `exam-start` y `exam-submit` empiezan y corrigen los exámenes con el reloj del servidor.
 
 ## 4. Crear el primer administrador
 
@@ -73,6 +75,16 @@ $env:SUPABASE_URL="<PROJECT_URL>"; $env:SUPABASE_SERVICE_ROLE_KEY="<SERVICE_ROLE
 ```
 
 La orden muestra el usuario y la clave del administrador. **Apúntala: no se vuelve a mostrar.** Puedes repetir esta orden para crear más administradores.
+
+### 4 bis. Antes de los primeros exámenes, revisa los valores de la nota del centro
+
+Entra como administrador y pulsa **Valores de la nota**. Para cada nivel (FP Básica, Grado Medio y Grado Superior) verás, en cada evaluación, las pulsaciones por minuto que se piden para cada nota y los errores que no restan, además de lo que resta cada error de más.
+
+- Vienen con los valores del programa. Cámbialos si el departamento usa otros y pulsa **Guardar para todo el centro**.
+- La tarjeta **Progresividad** avisa si una nota pide menos que la anterior, o una evaluación o un nivel menos que el anterior.
+- Los grupos nuevos empiezan con estos valores. Cada profesor puede cambiarlos para su grupo en **Configuración de la nota**.
+- Para llevar los valores nuevos a grupos que ya existen, usa **Aplicar a grupos que ya existen**. Los grupos que su profesor ha cambiado aparecen como «Cambiado por el profesor» y no se marcan solos.
+- La nota de un examen solo la ve el profesor, salvo que él decida mostrarla a los alumnos en ese examen.
 
 ## 5. Publicar la web en Cloudflare Pages
 
