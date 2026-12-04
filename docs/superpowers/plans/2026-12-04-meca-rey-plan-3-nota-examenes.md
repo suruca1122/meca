@@ -39,7 +39,12 @@
 8. **Métodos para la nota de la evaluación:** media, mejor nota, última nota (la del examen que se abrió más tarde) y media ponderada. En la ponderada, si los pesos de los exámenes que cuentan no suman 100, se reparten en proporción.
 9. **Borrar teclas en los exámenes:** no se permite por defecto. Si el profesor lo permite, un carácter borrado cuenta igualmente como pulsación, igual que en la práctica.
 10. **El texto del examen se copia al crearlo.** Si después se edita o se borra el texto propio, o cambia la lección, el examen no cambia.
-11. **El alumno ve su nota en cuanto entrega.** También ve sus notas de exámenes en el inicio. No ve la nota de la evaluación: eso lo decide el profesor en el plan 4.
+11. **El profesor decide en cada examen si los alumnos ven la nota** (decisión de la responsable).
+    - Casilla «Los alumnos ven su nota» al crear el examen, desmarcada por defecto. Así el profesor revisa antes de enseñarla.
+    - Se puede cambiar en cualquier momento desde los resultados del examen, con el botón «Mostrar la nota a los alumnos» u «Ocultar la nota a los alumnos».
+    - Mientras está oculta, el alumno solo ve «Examen entregado. Tu profesor/a te dirá la nota.».
+    - **Se protege en la base de datos, no solo en la pantalla.** Si la nota está oculta, el alumno no puede leer sus PPM ni sus errores, ni las notas a mano. Si pudiera leerlos, podría calcular la nota con la tabla de la evaluación.
+    - El alumno no ve la nota de la evaluación: eso lo decide el profesor en el plan 4.
 12. **Aplicar los valores del centro a grupos ya creados:** se sustituye la tabla y la resta por error de cada evaluación del grupo, pero no el método de la nota de la evaluación. El aviso al profesor es una línea en el registro de cambios. Los avisos visibles llegan con el panel del plan 4.
 13. **Comprobación de progresividad** (avisa, no impide guardar):
     - Dentro de una evaluación, cada nota pide más PPM que la anterior y no perdona más errores que la anterior.
@@ -185,7 +190,7 @@
     - `id`; `evaluation_id` (fk); `group_id`, que pone un disparador desde la evaluación;
     - `title text` (1–120); `source text`: `'lesson' | 'custom'`; `lesson_number`, `exercise_number` y `custom_text_id` (nulos según `source`);
     - `time_limit_s int` (30–3600); `opens_at` y `closes_at timestamptz` (`closes_at > opens_at`);
-    - `weight numeric(5,2)` (0–100, por defecto 0); `allow_backspace boolean` (por defecto `false`);
+    - `weight numeric(5,2)` (0–100, por defecto 0); `allow_backspace boolean` (por defecto `false`); `show_grade boolean` (por defecto `false`);
     - `created_by` (por defecto `auth.uid()`) y `created_at`.
   - `exam_texts (exam_id pk fk on delete cascade, body text 1–20000)`: el texto copiado. Solo lo leen el profesor del grupo y el administrador.
   - `exam_attempts`:
@@ -199,8 +204,9 @@
   - `exam_grade_overrides (id, exam_id, student_id, grade numeric(4,2) 1–10, reason text 1–300, set_by default auth.uid(), created_at)`. Cuenta la última de cada alumno.
   - Políticas:
     - `exams`: select para el profesor del grupo, el administrador y los alumnos del grupo. Insert y update para el profesor del grupo y el administrador. Delete para los mismos, solo si no hay intentos (por eso el examen no lleva `on delete cascade` hacia los intentos).
-    - `exam_attempts`: select para el profesor del grupo, el administrador y el propio alumno. **Sin insert ni update para `authenticated`**: solo `service_role`.
-    - `exam_reopens` y `exam_grade_overrides`: insert y select para el profesor del grupo y el administrador; select también para el propio alumno.
+    - `exam_attempts`: select para el profesor del grupo y el administrador. El propio alumno solo lo lee **si el examen tiene `show_grade`**. Para saber si ya hizo un examen con la nota oculta, usa la RPC `my_exam_status(exam_ids uuid[])` (security definer), que devuelve `(exam_id, started_at, deadline, submitted_at, voided)` sin medidas. **Sin insert ni update para `authenticated`**: solo `service_role`.
+    - `exam_reopens`: insert y select para el profesor del grupo y el administrador; select también para el propio alumno.
+    - `exam_grade_overrides`: insert y select para el profesor del grupo y el administrador. El propio alumno solo lo lee si el examen tiene `show_grade`.
   - Disparadores:
     - `exams_set_group`;
     - `log_grade_override` → `audit_log` `'exam.grade_overridden'`, con nota, motivo y alumno;
@@ -217,6 +223,7 @@
   - Con un intento en curso no se puede borrar el examen.
   - No puede haber dos intentos no anulados del mismo alumno.
   - La nota a mano queda en el registro con su motivo, y no se admite un motivo vacío.
+  - Con `show_grade = false` el alumno no ve su intento (0 filas) ni su nota a mano, pero `my_exam_status` sí le dice que lo entregó. Con `show_grade = true` ve su intento.
   - El alumno de otro grupo no ve el examen.
 - [ ] **Step 2: Ejecútalas.** → FAIL.
 - [ ] **Step 3: Escribe la migración.**
@@ -245,7 +252,10 @@
     - Calcula `limitMs = min(time_limit_s·1000, now() − started_at + 2000)`.
     - Guarda `key_log`, `typed`, `keystrokes`, `errors`, `duration_ms`, `ppm` y `left_window`.
     - Pone `submitted_at = now()` si `final` es `true` o si `now() > deadline + 30 s`.
-    - Respuesta 200: `{ submitted, keystrokes, errors, ppm, grade }`, con `grade` calculada con la configuración actual de la evaluación. Errores: 400 «El registro de pulsaciones no es válido», 409 «Este examen ya está entregado».
+    - Respuesta 200:
+      - si el examen tiene `show_grade`: `{ submitted, gradeVisible: true, keystrokes, errors, ppm, grade }`, con `grade` calculada con la configuración actual de la evaluación;
+      - si no: `{ submitted, gradeVisible: false }`, sin medidas.
+    - Errores: 400 «El registro de pulsaciones no es válido», 409 «Este examen ya está entregado».
   - Regla de lectura, usada por la web en la tarea 5: un intento sin `submitted_at` cuyo `deadline` ya pasó **cuenta como entregado** con lo último guardado.
 
 - [ ] **Step 1: Escribe las pruebas de integración que fallan** (`exams.test.ts`, mismo arranque que `practice.test.ts`; los exámenes se crean con el cliente de la profesora):
@@ -254,6 +264,7 @@
   - `'entrega: el servidor mide pulsaciones, errores y PPM y devuelve la nota'`.
   - `'las pulsaciones con tiempo mayor que el transcurrido según el servidor no cuentan'`: el log dice 600 000 ms a los 2 s → solo cuentan las de t ≤ ~4000.
   - `'no puede entregar dos veces'` → 409.
+  - `'con la nota oculta, la entrega no devuelve medidas ni nota'`.
   - `'no puede empezar un examen de otro grupo'` → 403.
   - `'empezar otra vez continúa el mismo intento sin reiniciar el reloj'`.
   - `'con una reapertura puede repetirlo aunque haya cerrado, y el intento anterior queda anulado'`.
@@ -281,7 +292,8 @@
   - `listDefaults(level): GradeConfig[]` (3 evaluaciones), `saveDefaults(level, cfgs: GradeConfig[])`.
   - `applyDefaultsToGroups(groupIds)`.
 - Produces, en `exams.ts`:
-  - `type Exam = { id, evaluationId, groupId, title, source, lessonNumber?, exerciseNumber?, customTextId?, timeLimitS, opensAt, closesAt, weight, allowBackspace }`.
+  - `type Exam = { id, evaluationId, groupId, title, source, lessonNumber?, exerciseNumber?, customTextId?, timeLimitS, opensAt, closesAt, weight, allowBackspace, showGrade }`.
+  - `setShowGrade(examId, show: boolean)`.
   - `type NewExam = Omit<Exam, 'id' | 'groupId'> & { body: string }`.
   - `listExams({ groupId } | { evaluationId })`, `createExam(e: NewExam)` (inserta en `exams` y en `exam_texts`), `deleteExam(id)`, `getExamText(id)`.
   - `type StudentExamRow = { student: Person; attempt: Attempt | null; override: { grade, reason } | null; status: 'pending' | 'in_progress' | 'submitted' | 'absent'; grade: number | null }`.
@@ -293,7 +305,7 @@
     - `grade`: la nota a mano si la hay; si no, `gradeExercise(ppm, errors, cfg)`; si el estado es `'absent'` o `'pending'`, `null`.
   - `reopenExam(examId, studentId, reason)`, `overrideGrade(examId, studentId, grade, reason)`.
   - `startExam(examId)`, `submitExam(attemptId, keyLog, leftWindow, final)`.
-  - `listMyExams(): Promise<{ exam: Exam; status; grade: number | null }[]>`.
+  - `listMyExams(): Promise<{ exam: Exam; status; grade: number | null }[]>`. El estado sale de `my_exam_status`; `grade` es `null` si el examen no tiene `showGrade`.
 - Modify: `currentConfig(evaluations: { ordinal, startsOn, endsOn, config }[], today)` devuelve la `config` de la evaluación en curso. `StudentContext` gana `exams`, el resultado de `listMyExams`.
 
 - [ ] **Step 1: Escribe las pruebas que fallan.**
@@ -308,6 +320,7 @@
     - `resetEvaluation` la devuelve a los valores del centro.
     - El administrador guarda valores del centro, los aplica a un grupo y el grupo los recibe.
     - `createExam` guarda el texto y el alumno no puede leerlo con `getExamText`.
+    - `listMyExams` no da la nota mientras `showGrade` es `false`, y sí cuando el profesor la muestra con `setShowGrade`.
 - [ ] **Step 2: Ejecútalas.** → FAIL.
 - [ ] **Step 3: Implementa.** `madridToIso` sin dependencias: prueba los desfases +01:00 y +02:00 y se queda con el que, vuelto a Madrid con `Intl.DateTimeFormat`, da la misma fecha y hora.
 - [ ] **Step 4: Ejecútalas.** `npm test` y `npm run test:integration` → PASS.
@@ -365,7 +378,7 @@
     - la nota «Un intento por alumno · se bloquea copiar y pegar · el profesor puede reabrir un examen.».
     Cada fila enlaza a `/profesor/examen/:examId`.
   - `ExamDialog`:
-    - Campos: «Título»; «Texto», que se elige entre «Lección de serie» (lección y ejercicio) y «Texto propio» (lista); «Tiempo máximo (minutos)»; «Día», «Desde» y «Hasta»; «Peso (%)», solo si el método es ponderado; y la casilla «Permitir borrar».
+    - Campos: «Título»; «Texto», que se elige entre «Lección de serie» (lección y ejercicio) y «Texto propio» (lista); «Tiempo máximo (minutos)»; «Día», «Desde» y «Hasta»; «Peso (%)», solo si el método es ponderado; y las casillas «Permitir borrar» y «Los alumnos ven su nota» (las dos desmarcadas).
     - Valida que «Hasta» sea posterior a «Desde» («La hora de cierre debe ser posterior a la de apertura»).
     - Guarda con `createExam`, copiando el texto elegido en `body`.
   - `ExamResultsPage` (profesor del grupo y administrador):
@@ -375,17 +388,19 @@
       - «Reabrir» → diálogo con «Motivo».
       - «Poner nota» → diálogo con «Nota» (1–10, admite coma) y «Motivo».
     - Las acciones piden confirmación y escriben en el registro gracias a los disparadores.
+    - Botón «Mostrar la nota a los alumnos» / «Ocultar la nota a los alumnos» (`setShowGrade`), con el estado actual en texto: «Los alumnos ven su nota» o «Solo tú ves la nota».
     - Botón «Borrar examen», solo si nadie lo ha empezado.
   - `EvaluationGrades`, en la página de configuración debajo de los exámenes: «Notas de la Nª evaluación». Una fila por alumno, una columna por examen y la columna «Nota final» (`evaluationGrade` con el método elegido). Los no presentados aparecen como «No presentado».
 
 - [ ] **Step 1: Escribe las pruebas que fallan.**
   - `ExamDialog.test.tsx`:
-    - `'crea un examen con un ejercicio de lección y la franja en hora de Madrid'`: `createExam` recibe `opensAt` = `madridToIso(día, desde)`, `body` = el texto del ejercicio y `allowBackspace: false`.
+    - `'crea un examen con un ejercicio de lección y la franja en hora de Madrid'`: `createExam` recibe `opensAt` = `madridToIso(día, desde)`, `body` = el texto del ejercicio, `allowBackspace: false` y `showGrade: false`.
     - `'no deja cerrar antes de abrir'`.
   - `ExamResultsPage.test.tsx`:
     - `'muestra estados y notas, con la nota a mano marcada'`.
     - `'poner nota exige motivo'`.
     - `'reabrir llama a reopenExam con el motivo'`.
+    - `'mostrar la nota llama a setShowGrade y cambia el texto del estado'`.
   - `EvaluationGrades.test.tsx`: `'la nota final usa el método y deja fuera al no presentado'`.
 - [ ] **Step 2: Ejecútalas.** → FAIL.
 - [ ] **Step 3: Implementa.**
@@ -431,13 +446,13 @@
   - `ExamsCard`, en el inicio del alumno: «Exámenes». Muestra:
     - los disponibles ahora, con el botón «Empezar examen»;
     - los próximos, con día y franja;
-    - los hechos, con su nota o «Entregado».
+    - los hechos, con su nota si el profesor la muestra, o «Entregado».
   - Ruta `/alumno/examen/:examId`. `ExamPage`:
     1. Primero, una pantalla de aviso con el título, el tiempo máximo, si se permite borrar y estas normas: «Tienes un solo intento.», «No se puede copiar ni pegar.», «Si sales de esta ventana, tu profesor lo verá.». Botón «Empezar».
     2. Al empezar: `startExam` y luego `TypingScreen` sin teclado de ayuda ni nota estimada, con el reloj «Te quedan m:ss».
     3. Cada 15 s y en `visibilitychange`/`blur`, `submitExam(final: false)`. Las salidas de la ventana se apuntan en ms desde el inicio.
     4. Al terminar el texto, al pulsar «Entregar» (con confirmación) o al llegar a 0, `submitExam(final: true)`.
-    5. Después, «Examen entregado» con PPM, errores y la nota.
+    5. Después, «Examen entregado». Si `gradeVisible`, también PPM, errores y la nota; si no, «Tu profesor/a te dirá la nota.».
   - Si `startExam` devuelve un intento en curso, se reconstruye lo escrito reaplicando su `keyLog`.
   - `useExamClock(deadline, serverNow)`: segundos que quedan, corregidos con el desfase entre el reloj del servidor y el del navegador.
 
@@ -450,6 +465,7 @@
     - `'apunta las salidas de la ventana'`.
     - `'continúa un intento en curso con lo ya escrito'`.
     - `'tras entregar muestra la nota'`.
+    - `'con la nota oculta, tras entregar no muestra nota'`.
   - `ExamsCard.test.tsx`: `'separa disponibles, próximos y hechos'`.
 - [ ] **Step 2: Ejecútalas.** → FAIL.
 - [ ] **Step 3: Implementa.**
@@ -468,9 +484,10 @@
 - [ ] **Step 1: Escribe la prueba e2e que falla.** Mismo arranque y forma de escribir que `practice.spec.ts`. Recorrido:
   1. La profesora abre «Configuración de la nota», cambia la PPM del 5 en la 1ª evaluación y guarda.
   2. Crea un examen con la lección 1, ejercicio 1, abierto desde hace 1 minuto, con 2 minutos de tiempo.
-  3. El alumno ve «Empezar examen», lo hace y entrega. Ve «Examen entregado» y una nota.
-  4. La profesora ve «Entregado» y la nota, abre «Ver examen», le pone una nota a mano con motivo y ve «(a mano)».
-  5. El administrador abre «Valores de la nota» y ve «Cambiado por el profesor» junto al grupo.
+  3. El alumno ve «Empezar examen», lo hace y entrega. Ve «Examen entregado» y «Tu profesor/a te dirá la nota.».
+  4. La profesora ve «Entregado» y la nota, abre «Ver examen», le pone una nota a mano con motivo y ve «(a mano)». Pulsa «Mostrar la nota a los alumnos».
+  5. El alumno ve la nota a mano en «Exámenes» de su inicio.
+  6. El administrador abre «Valores de la nota» y ve «Cambiado por el profesor» junto al grupo.
 - [ ] **Step 2: Ejecútala.** `npm run e2e -- --trace off` → FAIL hasta que todo esté conectado.
 - [ ] **Step 3: Pasa la batería completa.** `npm test`, `npm run test:db`, `npm run test:integration`, `npm run e2e -- --trace off` y `npm run build` → todo PASS.
 - [ ] **Step 4: Publica.**
