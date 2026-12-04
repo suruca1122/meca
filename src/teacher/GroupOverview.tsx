@@ -15,6 +15,7 @@ import { currentEvaluation } from '../practice/estimate';
 import { currentLesson, effectiveUnlock, lessonProgress } from '../practice/progress';
 import { evaluationPeriod, groupSummary, inPeriod, lastExam, lastSeenLabel, studentState, studentStats } from './stats';
 import StudentAside from './StudentAside';
+import GroupUnlockDialog from './GroupUnlockDialog';
 import StudentsTable, { type OverviewRow } from './StudentsTable';
 
 export type OverviewData = {
@@ -70,6 +71,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
   const [selected, setSelected] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [unlocking, setUnlocking] = useState(false);
 
   const reload = useCallback(async () => {
     try {
@@ -145,6 +147,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
       <div className="section-head">
         <p className="muted">{`${n} ${n === 1 ? 'alumno' : 'alumnos'} · ${ev.name}${ev.endsOn ? ` (hasta el ${formatDayMonth(ev.endsOn)})` : ''}`}</p>
         <div className="row" style={{ gap: 8 }}>
+          <button type="button" className="btn" onClick={() => setUnlocking(true)}>Abrir bloques al grupo</button>
           <button type="button" className="btn" onClick={() => setExporting(ev.id)}>Exportar a Excel</button>
           <button type="button" className="btn btn-primary" onClick={onAdd}>+ Añadir alumno</button>
         </div>
@@ -167,6 +170,10 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}
       </div>
+      {unlocking && (
+        <GroupUnlockDialog group={data.group} current={data.groupUnlock}
+          onClose={() => setUnlocking(false)} onDone={() => { setUnlocking(false); reload(); }} />
+      )}
       {exporting && (
         <Dialog title="Exportar a Excel" onClose={() => setExporting(null)}>
           <p className="muted">Un archivo con dos hojas: «Notas» (los exámenes y la nota final) y «Práctica» (lección, PPM, errores, tiempo y estado).</p>

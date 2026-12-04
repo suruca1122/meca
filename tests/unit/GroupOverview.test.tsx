@@ -118,3 +118,9 @@ test('exportar a Excel: elige la evaluación y descarga notas y práctica', asyn
   expect(name1).toBe('Meca-Rey Medio 1 - 1a evaluacion.xlsx');
   expect(sheets1[1].rows[1].slice(0, 4)).toEqual(['Lucía García', 'lucia', 1, 100]);
 });
+
+test('«Abrir bloques al grupo» abre el diálogo con lo que tiene abierto el grupo', async () => {
+  setup({ groupUnlock: 3 });
+  await userEvent.click(await screen.findByRole('button', { name: 'Abrir bloques al grupo' }));
+  expect(screen.getByText(/Ahora el grupo tiene abierto hasta: 3 · /)).toBeInTheDocument();
+});
