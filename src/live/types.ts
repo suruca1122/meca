@@ -6,7 +6,11 @@ export type LiveActivity =
   | { kind: 'reinforcement' }
   | { kind: 'exam'; title: string; remainingS: number; leftWindow: number };
 
-export type LiveExercise = { title: string; ppm: number; errors: number; passed: boolean; lesson?: number; exercise?: number; at: number };
+export type LiveExercise = {
+  title: string; ppm: number; errors: number; passed: boolean; lesson?: number; exercise?: number; at: number;
+  /** Con este ejercicio ha superado la lección. */
+  lessonPassed?: boolean;
+};
 
 /** Estado que el alumno envía al canal del grupo (evento «status»). Las horas, en ms de su reloj. */
 export type LiveStatus = {

@@ -82,19 +82,21 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
     if (!exercise || !ctx) return;
     const p: NewPractice = { ...exercise.base, ...r, title: exercise.titleForSave };
     const acc = r.keystrokes ? (r.keystrokes - r.errors) / r.keystrokes : 0;
-    live.exerciseDone({
+    const tell = (lessonPassed: boolean) => live.exerciseDone({
       title: exercise.titleForSave, ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 60_000) / r.durationMs) : 0, errors: r.errors,
-      passed: acc >= PASS_ACCURACY, ...(mode === 'lesson' ? { lesson: lessonNo, exercise: exerciseNo } : {}),
+      passed: acc >= PASS_ACCURACY, ...(mode === 'lesson' ? { lesson: lessonNo, exercise: exerciseNo } : {}), ...(lessonPassed ? { lessonPassed } : {}),
     });
     try {
       const status = await save(p);
       const accuracy = (r.keystrokes - r.errors) / r.keystrokes;
       const after = lessonProgress([...ctx.results, { ...p, accuracy } as never], ctx.unlockedUpTo);
       const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
+      tell(passedNow);
       setDone({ r, status, passedNow });
       if (status === 'saved') setCtx({ ...ctx, results: [{ ...p, accuracy, id: '', studentId: '', ppm: 0, createdAt: new Date().toISOString() }, ...ctx.results] });
     } catch {
       // El servidor lo ha rechazado (no es un corte de red): se enseña el resultado igualmente.
+      tell(false);
       setDone({ r, status: 'failed', passedNow: false });
     }
   }

@@ -110,10 +110,14 @@ export async function listMyResults(limit: number, db: SupabaseClient = supabase
     .eq('student_id', u.user?.id ?? '').order('created_at', { ascending: false }).order('id').range(from, to), limit);
 }
 
-export async function listResultsOfStudents(studentIds: string[], db: SupabaseClient = supabase): Promise<PracticeResult[]> {
+/** `since`: solo los creados desde ese instante (ISO). */
+export async function listResultsOfStudents(studentIds: string[], db: SupabaseClient = supabase, since?: string): Promise<PracticeResult[]> {
   if (studentIds.length === 0) return [];
-  return fetchPaged((from, to) => db.from('practice_results').select(SELECT)
-    .in('student_id', studentIds).order('created_at', { ascending: false }).order('id').range(from, to), Infinity);
+  return fetchPaged((from, to) => {
+    let q = db.from('practice_results').select(SELECT).in('student_id', studentIds);
+    if (since) q = q.gte('created_at', since);
+    return q.order('created_at', { ascending: false }).order('id').range(from, to);
+  }, Infinity);
 }
 
 export async function getUnlock(studentId: string, db: SupabaseClient = supabase): Promise<number> {

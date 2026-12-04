@@ -4,8 +4,8 @@ const W = 320;
 const PAD_L = 30;
 const PAD_R = 34;
 
-function Panel({ title, values, labels, top, height, target, kind }: {
-  title: string; values: number[]; labels: string[]; top: number; height: number; target?: number; kind: 'ppm' | 'errors';
+function Panel({ title, values, labels, top, height, target, targetLabel = (t) => `Aprobado (${t} PPM)`, kind }: {
+  title: string; values: number[]; labels: string[]; top: number; height: number; target?: number; targetLabel?: (t: number) => string; kind: 'ppm' | 'errors';
 }) {
   const max = Math.max(1, ...values, target ?? 0) * 1.1;
   const x = (i: number) => (values.length === 1 ? (PAD_L + W - PAD_R) / 2 : PAD_L + (i * (W - PAD_L - PAD_R)) / (values.length - 1));
@@ -21,7 +21,7 @@ function Panel({ title, values, labels, top, height, target, kind }: {
       {target !== undefined && (
         <>
           <line x1={PAD_L} x2={W - PAD_R} y1={y(target)} y2={y(target)} className="chart-target" />
-          <text x={W - PAD_R} y={y(target) - 4} className="chart-tick" textAnchor="end">{`Aprobado (${target} PPM)`}</text>
+          <text x={W - PAD_R} y={y(target) - 4} className="chart-tick" textAnchor="end">{targetLabel(target)}</text>
         </>
       )}
       <path d={path} className="chart-line" />
@@ -52,6 +52,27 @@ export default function PpmChart({ points, target }: { points: ChartPoint[]; tar
         <caption>Datos de la gráfica</caption>
         <thead><tr><th>Práctica</th><th>PPM</th><th>Errores</th></tr></thead>
         <tbody>{points.map((p, i) => <tr key={i}><td>{p.label}</td><td>{ppm[i]}</td><td>{p.errors}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}
+
+/** PPM minuto a minuto de la sesión en vivo, con la línea de su mejor marca. */
+export function SessionChart({ samples, best }: { samples: { label: string; ppm: number }[]; best: number | null }) {
+  if (samples.length === 0) return <p className="muted">Todavía no ha escrito en esta sesión.</p>;
+  const ppm = samples.map((p) => Math.round(p.ppm));
+  const label = `PPM en esta sesión: ${samples.length} ${samples.length === 1 ? 'minuto' : 'minutos'}, de ${Math.min(...ppm)} a ${Math.max(...ppm)}`
+    + (best !== null ? `; su mejor marca, ${Math.round(best)}` : '');
+  return (
+    <figure className="ppm-chart">
+      <svg viewBox={`0 0 ${W} 140`} role="img" aria-label={label}>
+        <Panel title="PPM" values={ppm} labels={samples.map((p) => p.label)} top={18} height={100} kind="ppm"
+          target={best === null ? undefined : Math.round(best)} targetLabel={(t) => `Su mejor marca (${t} PPM)`} />
+      </svg>
+      <table className="sr-only">
+        <caption>Datos de la gráfica</caption>
+        <thead><tr><th>Hora</th><th>PPM</th></tr></thead>
+        <tbody>{samples.map((p, i) => <tr key={i}><td>{p.label}</td><td>{ppm[i]}</td></tr>)}</tbody>
       </table>
     </figure>
   );
