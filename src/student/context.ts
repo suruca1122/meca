@@ -3,6 +3,7 @@ import type { GradeConfig } from '@shared/grade';
 import { defaultConfig } from '@shared/grade';
 import { listMyExams, type MyExam } from '../data/exams';
 import { listEvaluations } from '../data/grading';
+import { gameBoard, listMyGames, type GameBoardRow, type GameResult } from '../data/games';
 import { listGroups, type Group } from '../data/groups';
 import {
   DEFAULT_SETTINGS, getAvatar, getGroupSettings, groupBoard, listGoals,
@@ -33,6 +34,9 @@ export type StudentContext = {
   evaluationName: string | null;
   period: Period;
   board: BoardRow[];
+  /** Minijuegos (plan 6). */
+  games: GameResult[];
+  gameBoard: GameBoardRow[];
 };
 
 /** Lunes de la semana de `today` ('aaaa-mm-dd'). */
@@ -63,16 +67,17 @@ export async function loadStudentContext(db: SupabaseClient = supabase): Promise
   }
   const since = period.from ? madridToIso(period.from, '00:00') : '2000-01-01T00:00:00Z';
   const weekStart = madridToIso(mondayOf(today), '00:00');
-  const [results, own, groupUnlock, texts, exams, settings, goals, avatar, board] = await Promise.all([
+  const [results, own, groupUnlock, texts, exams, settings, goals, avatar, board, games, gBoard] = await Promise.all([
     listMyResults(Infinity, db), getUnlock(me, db), group ? getGroupUnlock(group.id, db) : Promise.resolve(1),
     listTexts(db), group ? listMyExams(db) : Promise.resolve([]),
     group ? getGroupSettings(group.id, db) : Promise.resolve({ ...DEFAULT_SETTINGS }),
     group ? listGoals(group.id, db) : Promise.resolve([]),
     me ? getAvatar(me, db) : Promise.resolve(null),
     group ? groupBoard(group.id, since, weekStart, db) : Promise.resolve([]),
+    listMyGames(db), group ? gameBoard(group.id, since, db) : Promise.resolve([]),
   ]);
   return {
     group, gradeConfig, results, unlockedUpTo: effectiveUnlock(own, groupUnlock), texts: texts.filter((t) => t.forPractice), exams,
-    settings, goals, avatar, evaluationName, period, board,
+    settings, goals, avatar, evaluationName, period, board, games, gameBoard: gBoard,
   };
 }

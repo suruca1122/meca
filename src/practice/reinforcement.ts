@@ -12,7 +12,8 @@ export function weakKeys(results: Pick<PracticeResult, 'keyErrors'>[], max = 5):
     .map(([k]) => k);
 }
 
-function random(seed: number): () => number {
+/** Generador pseudoaleatorio reproducible (mulberry32). */
+export function seededRandom(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -38,7 +39,7 @@ export function buildReinforcement(keys: string[], words: string[], seed: number
     })
     .filter((w): w is string => w !== null);
   if (candidates.length === 0) return '';
-  const next = random(seed);
+  const next = seededRandom(seed);
   const out: string[] = [];
   let size = 0;
   for (let tries = 0; size < length - 20 && tries < 1000; tries++) {

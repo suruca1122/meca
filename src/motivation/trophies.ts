@@ -1,15 +1,16 @@
 // Trofeos automáticos (plan 5, decisión 7). Se recalculan con las prácticas: no se guardan.
 import type { MyExam } from '../data/exams';
+import type { GameResult } from '../data/games';
 import type { PracticeResult } from '../data/practice';
 import type { LessonStatus } from '../practice/progress';
 import { bestStreak } from './streak';
 
 export type TrophyIcon = 'check' | 'flame' | 'bolt' | 'target' | 'star' | 'clock' | 'book' | 'flag';
 export type Trophy = { id: string; name: string; description: string; icon: TrophyIcon };
-export type TrophyCtx = { results: PracticeResult[]; lessons: LessonStatus[]; exams: MyExam[]; today: string };
+export type TrophyCtx = { results: PracticeResult[]; lessons: LessonStatus[]; exams: MyExam[]; today: string; games?: GameResult[] };
 
 type Def = Trophy & { check: (c: Derived) => boolean };
-type Derived = TrophyCtx & { bestPpm: number; best: number; hours: number; perfect: number; a98: boolean };
+type Derived = TrophyCtx & { played: GameResult[]; bestPpm: number; best: number; hours: number; perfect: number; a98: boolean };
 
 const upTo = (n: number) => (c: Derived) => c.lessons.slice(0, n).every((l) => l.state === 'passed');
 
@@ -43,6 +44,9 @@ const DEFS: Def[] = [
   { id: 'a98', name: 'Precisión 98', description: '10 prácticas seguidas al 98 %', icon: 'target', check: (c) => c.a98 },
   { id: 'text', name: 'Lector', description: 'Un texto de tu profesor/a', icon: 'book', check: (c) => c.results.some((r) => r.source === 'custom') },
   { id: 'reinf', name: 'Refuerzo', description: '5 prácticas de refuerzo', icon: 'target', check: (c) => c.results.filter((r) => r.source === 'reinforcement').length >= 5 },
+  { id: 'g5', name: 'Los cinco juegos', description: 'Has jugado a los cinco juegos', icon: 'star', check: (c) => new Set(c.played.map((g) => g.game)).size >= 5 },
+  { id: 'rain300', name: 'Diluvio', description: '300 puntos en Lluvia de palabras', icon: 'bolt', check: (c) => c.played.some((g) => g.game === 'rain' && g.score >= 300) },
+  { id: 'wave5', name: 'Invencible', description: 'Oleada 5 en Defiende la base', icon: 'flag', check: (c) => c.played.some((g) => g.game === 'defense' && g.level >= 5) },
   { id: 'exam5', name: 'Aprobado', description: '5 o más en un examen', icon: 'flag', check: (c) => c.exams.some((e) => e.grade !== null && e.grade >= 5) },
 ];
 
@@ -60,6 +64,7 @@ function tenInARow(results: PracticeResult[]): boolean {
 export function earnedTrophies(ctx: TrophyCtx): Set<string> {
   const d: Derived = {
     ...ctx,
+    played: ctx.games ?? [],
     bestPpm: ctx.results.length ? Math.max(...ctx.results.map((r) => r.ppm)) : 0,
     best: bestStreak(ctx.results),
     hours: ctx.results.reduce((a, r) => a + r.durationMs, 0) / 3_600_000,

@@ -12,9 +12,9 @@ const ctx = (over: Partial<TrophyCtx>): TrophyCtx => {
 };
 const exam = (grade: number | null) => ({ grade, status: 'submitted', exam: {} } as unknown as MyExam);
 
-test('30 trofeos con identificadores únicos', () => {
-  expect(TROPHIES).toHaveLength(30);
-  expect(new Set(TROPHIES.map((t) => t.id)).size).toBe(30);
+test('33 trofeos con identificadores únicos', () => {
+  expect(TROPHIES).toHaveLength(33);
+  expect(new Set(TROPHIES.map((t) => t.id)).size).toBe(33);
 });
 
 test('lecciones superadas', () => {
@@ -52,4 +52,15 @@ test('sin fallos, rachas, tiempo, textos y refuerzo', () => {
   expect(got.has('t1h')).toBe(true);
   expect(got.has('text')).toBe(true);
   expect(got.has('reinf')).toBe(false);
+});
+
+test('trofeos de minijuegos', async () => {
+  const { gr } = await import('../games/fixtures');
+  const all = (['rain', 'defense', 'ghost', 'office', 'letters'] as const).map((g) => gr(g, '2026-12-03T10:00:00Z'));
+  expect(earnedTrophies(ctx({ games: all.slice(0, 4) })).has('g5')).toBe(false);
+  expect(earnedTrophies(ctx({ games: all })).has('g5')).toBe(true);
+  expect(earnedTrophies(ctx({ games: [gr('rain', '2026-12-03T10:00:00Z', { score: 299 })] })).has('rain300')).toBe(false);
+  expect(earnedTrophies(ctx({ games: [gr('rain', '2026-12-03T10:00:00Z', { score: 300 })] })).has('rain300')).toBe(true);
+  expect(earnedTrophies(ctx({ games: [gr('defense', '2026-12-03T10:00:00Z', { level: 5 })] })).has('wave5')).toBe(true);
+  expect(earnedTrophies(ctx({ games: [gr('rain', '2026-12-03T10:00:00Z', { level: 5 })] })).has('wave5')).toBe(false);
 });

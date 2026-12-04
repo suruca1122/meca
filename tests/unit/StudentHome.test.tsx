@@ -24,7 +24,7 @@ test('alumno sin prácticas: ficha, carrera y tarjetas vacías sin fallar', asyn
   expect(screen.getByText('0 días')).toBeInTheDocument();
   expect(screen.getByText('Haz tu primera práctica para salir a la pista.')).toBeInTheDocument();
   expect(screen.getByText('Tu profesor/a todavía no ha puesto objetivos.')).toBeInTheDocument();
-  expect(screen.getByText('0 de 30 conseguidos')).toBeInTheDocument();
+  expect(screen.getByText('0 de 33 conseguidos')).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Personalizar avatar' })).toHaveAttribute('href', '/alumno/avatar');
 });
 
@@ -41,7 +41,7 @@ test('con prácticas y un objetivo con trofeo', async () => {
   expect(screen.getByRole('heading', { name: 'Vas por el 6,2 · ¡ya has pasado el 5!' })).toBeInTheDocument();
   expect(screen.getByText('138 / 150 PPM')).toBeInTheDocument();
   expect(screen.getByText('Premio: Trofeo «Velocista»')).toBeInTheDocument();
-  expect(screen.getByText('3 de 31 conseguidos')).toBeInTheDocument();
+  expect(screen.getByText('3 de 34 conseguidos')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Ranking de mejora' })).toBeInTheDocument();
 });
 
