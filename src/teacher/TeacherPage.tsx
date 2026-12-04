@@ -2,9 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { listGroups, type Group } from '../data/groups';
-import { listStudents, type Person } from '../data/people';
-import { listResultsOfStudents, listUnlocks } from '../data/practice';
-import { currentLesson, lessonProgress } from '../practice/progress';
 import { getActiveYear } from '../data/years';
 import { groupCode } from '../lib/format';
 import { toSpanishError } from '../lib/errors';
@@ -14,7 +11,8 @@ import AddStudentDialog from './AddStudentDialog';
 import CreateGroupDialog from './CreateGroupDialog';
 import GroupHeader from './GroupHeader';
 import MyGroupsNav from './MyGroupsNav';
-import StudentsTable from './StudentsTable';
+import GroupNav from './GroupNav';
+import GroupOverview from './GroupOverview';
 
 export default function TeacherPage() {
   const { profile } = useAuth();
@@ -26,8 +24,7 @@ export default function TeacherPage() {
   const suffix = como ? `?como=${como}` : '';
 
   const [groups, setGroups] = useState<Group[] | null>(null);
-  const [students, setStudents] = useState<Person[]>([]);
-  const [lessons, setLessons] = useState<Record<string, number>>({});
+  const [version, setVersion] = useState(0);
   const [viewedName, setViewedName] = useState('');
   const [creating, setCreating] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -52,24 +49,7 @@ export default function TeacherPage() {
 
   const active = groups?.find((g) => g.id === groupId) ?? (groupId ? undefined : groups?.[0]);
 
-  const loadStudents = useCallback(async () => {
-    if (!active) return setStudents([]);
-    try {
-      const list = await listStudents(active.id);
-      setStudents(list);
-      const ids = list.map((s) => s.id);
-      if (ids.length === 0) return setLessons({});
-      const [results, unlocks] = await Promise.all([listResultsOfStudents(ids), listUnlocks(ids)]);
-      setLessons(Object.fromEntries(ids.map((id) => [id, currentLesson(lessonProgress(results.filter((r) => r.studentId === id), unlocks[id] ?? 1))])));
-    } catch (e) {
-      setError(toSpanishError(e));
-    }
-  }, [active?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  useEffect(() => { void loadStudents(); }, [loadStudents]);
-
-
-  const refresh = () => { void loadGroups(); void loadStudents(); };
+  const refresh = () => { void loadGroups(); setVersion((v) => v + 1); };
 
   return (
     <AppShell>
@@ -81,7 +61,8 @@ export default function TeacherPage() {
         <div className="row">
           <aside className="card" style={{ flex: '0 1 260px' }}>
             <MyGroupsNav groups={groups} activeId={active?.id} linkSuffix={suffix} onCreate={() => setCreating(true)} />
-            {!como && <p style={{ marginTop: 16 }}><Link to="/profesor/textos">Mis textos</Link></p>}
+            {active && <div style={{ marginTop: 16 }}><GroupNav groupId={active.id} suffix={suffix} showTexts={!como} /></div>}
+            {!active && !como && <p style={{ marginTop: 16 }}><Link to="/profesor/textos">Mis textos</Link></p>}
           </aside>
           <section className="grow stack" style={{ gap: 20 }}>
             {notice && <p className="ok" role="status">{notice}</p>}
@@ -91,14 +72,8 @@ export default function TeacherPage() {
               <div className="card"><p>Ese grupo no existe o no es tuyo.</p></div>
             ) : (
               <>
-                <div className="section-head">
-                  <GroupHeader group={active} />
-                  <div className="row" style={{ gap: 8 }}>
-                    <Link className="btn" to={`/profesor/grupo/${active.id}/nota`}>Configuración de la nota</Link>
-                    <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>+ Añadir alumno</button>
-                  </div>
-                </div>
-                <div className="card"><StudentsTable students={students} lessons={lessons} onChanged={refresh} /></div>
+                <GroupHeader group={active} />
+                <GroupOverview key={`${active.id}:${version}`} group={active} onAdd={() => setAdding(true)} />
               </>
             )}
           </section>

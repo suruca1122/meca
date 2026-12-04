@@ -1,18 +1,21 @@
 import { render, screen, within } from '@testing-library/react';
-import StudentsTable from '../../src/teacher/StudentsTable';
-import type { Person } from '../../src/data/people';
+import userEvent from '@testing-library/user-event';
+import { vi } from 'vitest';
+import StudentsTable, { type OverviewRow } from '../../src/teacher/StudentsTable';
 
-const people = [
-  { id: 'a', fullName: 'Ana Ruiz', username: 'aruiz', active: true },
-  { id: 'b', fullName: 'Blas Gil', username: 'bgil', active: true },
-] as Person[];
+const row = (id: string, fullName: string, lesson: number): OverviewRow => ({
+  student: { id, fullName, username: id, active: true, lastSeenAt: null }, exam: '—', bestPpm: null, errorRate: null,
+  practiceMs: 0, lesson, state: 'not_practising', lastSeen: 'nunca',
+});
 
-test('muestra la lección por la que va cada alumno', () => {
-  render(<StudentsTable students={people} lessons={{ a: 4, b: 1 }} onChanged={() => {}} />);
+test('muestra la lección por la que va cada alumno y abre su ficha', async () => {
+  const onSelect = vi.fn();
+  render(<StudentsTable rows={[row('a', 'Ana Ruiz', 4), row('b', 'Blas Gil', 1)]} onChanged={() => {}} onSelect={onSelect} />);
   expect(screen.getByRole('columnheader', { name: 'Lección' })).toBeInTheDocument();
   const ana = screen.getByRole('row', { name: /Ana Ruiz/ });
-  expect(within(ana).getByText('4')).toBeInTheDocument();
-  const blas = screen.getByRole('row', { name: /Blas Gil/ });
-  expect(within(blas).getByText('1')).toBeInTheDocument();
+  expect(within(ana).getByText('4 / 20')).toBeInTheDocument();
+  expect(within(screen.getByRole('row', { name: /Blas Gil/ })).getByText('1 / 20')).toBeInTheDocument();
   expect(within(ana).getByRole('button', { name: 'Abrir lecciones' })).toBeInTheDocument();
+  await userEvent.click(within(ana).getByRole('button', { name: 'Ana Ruiz' }));
+  expect(onSelect).toHaveBeenCalledWith('a');
 });

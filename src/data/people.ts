@@ -3,10 +3,13 @@ import type { Role } from '@shared/accounts';
 import { supabase } from '../lib/supabase';
 import { listGroups, type Group } from './groups';
 
-export type Person = { id: string; username: string; fullName: string; active: boolean };
+export type Person = { id: string; username: string; fullName: string; active: boolean; lastSeenAt?: string | null };
 
-type Row = { id: string; username: string; full_name: string; active: boolean };
-const toPerson = (r: Row): Person => ({ id: r.id, username: r.username, fullName: r.full_name, active: r.active });
+type Row = { id: string; username: string; full_name: string; active: boolean; last_seen_at?: string | null };
+const toPerson = (r: Row): Person => ({
+  id: r.id, username: r.username, fullName: r.full_name, active: r.active,
+  ...(r.last_seen_at !== undefined ? { lastSeenAt: r.last_seen_at } : {}),
+});
 
 export async function listTeachers(db: SupabaseClient = supabase): Promise<(Person & { groups: Group[] })[]> {
   const { data, error } = await db.from('profiles').select('id, username, full_name, active').eq('role', 'teacher').order('full_name');
@@ -31,7 +34,7 @@ export async function listAssignable(db: SupabaseClient = supabase): Promise<(Pe
 export async function listStudents(groupId: string, db: SupabaseClient = supabase): Promise<Person[]> {
   const { data, error } = await db
     .from('enrollments')
-    .select('student:profiles!enrollments_student_id_fkey(id, username, full_name, active)')
+    .select('student:profiles!enrollments_student_id_fkey(id, username, full_name, active, last_seen_at)')
     .eq('group_id', groupId);
   if (error) throw error;
   return (data as unknown as { student: Row }[])
