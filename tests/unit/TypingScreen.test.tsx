@@ -52,3 +52,12 @@ test('enseña la siguiente tecla y el dedo', () => {
   setup();
   expect(screen.getByText('Siguiente tecla: s · usa el anular izquierdo')).toBeInTheDocument();
 });
+
+test('informa del progreso en cada tecla', () => {
+  const onProgress = vi.fn();
+  render(<TypingScreen title="L" subtitle="E" text="sala" onFinish={() => {}} onProgress={onProgress} />);
+  const area = screen.getByRole('application', { name: 'Zona de escritura' });
+  fireEvent.keyDown(area, { key: 's' });
+  fireEvent.keyDown(area, { key: 'e' });
+  expect(onProgress).toHaveBeenLastCalledWith(expect.objectContaining({ keystrokes: 2, errors: 1, progress: 0.5 }));
+});

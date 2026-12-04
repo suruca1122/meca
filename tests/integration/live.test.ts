@@ -2,6 +2,8 @@ import { afterEach, beforeAll, expect, test } from 'vitest';
 import type { RealtimeChannel, SupabaseClient } from '@supabase/supabase-js';
 import { createGroup } from '../../src/data/groups';
 import { openLiveChannel } from '../../src/live/channel';
+import { openStudentLive } from '../../src/live/LiveProvider';
+import { createLiveSession } from '../../src/live/session';
 import { callFn, ensureYear, seedAdmin, signIn } from './helpers';
 
 type Who = { db: SupabaseClient; id: string };
@@ -119,4 +121,20 @@ test('un compañero que se une sin «private» no recibe el estado', async () =>
   expect(await until(() => t.got.some((p) => (p as { n?: number }).n === 6))).toBe(true);
   await wait(800);
   expect(got).toEqual([]);
+});
+
+test('openStudentLive nota al profesor mirando y le llega el estado', async () => {
+  const t = await join(teacherA, groupA);
+  await t.ch.track({ role: 'watcher' });
+  const conn = openStudentLive(s1.id, s1.db);
+  let watchers = 0;
+  conn.onWatchers((n) => { watchers = n; });
+  try {
+    expect(await until(() => watchers === 1, 8000)).toBe(true);
+    conn.send(createLiveSession().snapshot(s1.id));
+    expect(await until(() => t.got.some((p) => (p as { studentId?: string }).studentId === s1.id))).toBe(true);
+    expect(await until(() => Object.values(t.ch.presenceState<{ role?: string }>()).flat().some((p) => p.role === 'student'))).toBe(true);
+  } finally {
+    conn.close();
+  }
 });

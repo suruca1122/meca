@@ -6,6 +6,11 @@ import { LESSONS } from '../../src/practice/lessons';
 import PracticePage from '../../src/student/PracticePage';
 import type { StudentContext } from '../../src/student/context';
 import { WithAuth, profile } from './auth-test-utils';
+import { LiveProvider } from '../../src/live/LiveProvider';
+import { createLiveSession } from '../../src/live/session';
+
+let live = createLiveSession();
+beforeEach(() => { live = createLiveSession(); });
 
 const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [], exams: [] };
 
@@ -13,9 +18,11 @@ function setup(path: string, save = vi.fn().mockResolvedValue('saved')) {
   render(
     <MemoryRouter initialEntries={[path]}>
       <WithAuth value={{ session: {} as never, profile: profile('student') }}>
-        <Routes>
-          <Route path="/alumno/leccion/:lesson/:exercise" element={<PracticePage mode="lesson" loadContext={async () => ctx} save={save} />} />
-        </Routes>
+        <LiveProvider session={live} open={() => ({ send: () => {}, onWatchers: () => {}, close: () => {} })}>
+          <Routes>
+            <Route path="/alumno/leccion/:lesson/:exercise" element={<PracticePage mode="lesson" loadContext={async () => ctx} save={save} />} />
+          </Routes>
+        </LiveProvider>
       </WithAuth>
     </MemoryRouter>,
   );
@@ -55,4 +62,17 @@ test('si el servidor rechaza el resultado, el alumno lo ve igualmente con un avi
   expect(await screen.findByRole('heading', { name: 'Resultado' })).toBeInTheDocument();
   expect(screen.getByRole('alert')).toHaveTextContent('No se ha podido guardar este resultado.');
   expect(screen.getByRole('button', { name: 'Repetir' })).toBeInTheDocument();
+});
+
+test('informa en vivo de la lección, las teclas y el ejercicio terminado', async () => {
+  setup('/alumno/leccion/1/1');
+  const text = LESSONS[0].exercises[0].text;
+  await screen.findByRole('application', { name: 'Zona de escritura' });
+  expect(live.snapshot('a').activity).toEqual({ kind: 'lesson', lesson: 1, exercise: 1, total: LESSONS[0].exercises.length });
+  await typeAll(text.slice(0, 3));
+  expect(live.snapshot('a')).toMatchObject({ keystrokes: 3, errors: 0 });
+  expect(live.snapshot('a').lastKeyAt).not.toBeNull();
+  await typeAll(text.slice(3));
+  await waitFor(() => expect(live.snapshot('a').exercisesToday).toHaveLength(1));
+  expect(live.snapshot('a').exercisesToday[0]).toMatchObject({ title: 'Lección 1 · Dedos en su sitio', errors: 0, passed: true, lesson: 1, exercise: 1 });
 });

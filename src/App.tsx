@@ -10,6 +10,7 @@ import ExamResultsPage from './teacher/ExamResultsPage';
 import GradeConfigPage from './teacher/GradeConfigPage';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { AuthProvider, useAuth } from './auth/AuthProvider';
+import { LiveProvider } from './live/LiveProvider';
 import Home from './auth/Home';
 import LoginPage from './auth/LoginPage';
 import RequireRole from './auth/RequireRole';
@@ -31,6 +32,8 @@ export default function App() {
     <AuthProvider>
       <Themed>
         <BrowserRouter>
+          {/* Solo actúa con la sesión de un alumno: envía su estado mientras el profesor mira «En clase ahora». */}
+          <LiveProvider>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/entrar" element={<LoginPage />} />
@@ -48,6 +51,7 @@ export default function App() {
             <Route path="/alumno/refuerzo" element={<RequireRole roles={['student']}><PracticePage mode="reinforcement" /></RequireRole>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </LiveProvider>
         </BrowserRouter>
       </Themed>
     </AuthProvider>

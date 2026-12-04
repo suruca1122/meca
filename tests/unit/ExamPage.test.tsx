@@ -4,6 +4,10 @@ import { vi } from 'vitest';
 import type { Exam, StartedExam, SubmitResult } from '../../src/data/exams';
 import ExamPage from '../../src/student/ExamPage';
 import { WithAuth, profile } from './auth-test-utils';
+import { LiveProvider } from '../../src/live/LiveProvider';
+import { createLiveSession } from '../../src/live/session';
+
+let live = createLiveSession();
 
 const T0 = Date.parse('2027-02-12T09:00:00Z');
 const exam = { id: 'x1', groupId: 'g1', evaluationId: 'e1', title: 'Examen 1', source: 'lesson', timeLimitS: 120,
@@ -13,7 +17,7 @@ const started = (extra: Partial<StartedExam> = {}): StartedExam => ({
   startedAt: new Date(T0).toISOString(), serverNow: new Date(T0).toISOString(), deadline: new Date(T0 + 120_000).toISOString(), ...extra,
 });
 
-beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(T0); });
+beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(T0); live = createLiveSession(); });
 afterEach(() => vi.useRealTimers());
 
 function setup(opts: { start?: StartedExam; result?: SubmitResult } = {}) {
@@ -24,7 +28,9 @@ function setup(opts: { start?: StartedExam; result?: SubmitResult } = {}) {
   render(
     <MemoryRouter initialEntries={['/alumno/examen/x1']}>
       <WithAuth value={{ session: {} as never, profile: profile('student') }}>
-        <Routes><Route path="/alumno/examen/:examId" element={<ExamPage load={load} start={start} submit={submit} />} /></Routes>
+        <LiveProvider session={live} open={() => ({ send: () => {}, onWatchers: () => {}, close: () => {} })}>
+          <Routes><Route path="/alumno/examen/:examId" element={<ExamPage load={load} start={start} submit={submit} />} /></Routes>
+        </LiveProvider>
       </WithAuth>
     </MemoryRouter>,
   );
@@ -128,4 +134,16 @@ test('con la nota oculta, tras entregar no muestra nota', async () => {
   expect(area).not.toBeInTheDocument();
   expect(screen.getByText('Tu profesor/a te dirá la nota.')).toBeInTheDocument();
   expect(screen.queryByText(/Nota/)).not.toBeInTheDocument();
+});
+
+test('informa en vivo del examen, el tiempo que queda y las salidas de la ventana', async () => {
+  setup();
+  const area = await begin();
+  expect(live.snapshot('a').activity).toEqual({ kind: 'exam', title: 'Examen 1', remainingS: 120, leftWindow: 0 });
+  fireEvent.keyDown(area, { key: 'a' });
+  expect(live.snapshot('a').keystrokes).toBe(1);
+  await act(async () => { await vi.advanceTimersByTimeAsync(5000); });
+  expect(live.snapshot('a').activity).toMatchObject({ remainingS: 115 });
+  act(() => { window.dispatchEvent(new Event('blur')); });
+  expect(live.snapshot('a').activity).toMatchObject({ leftWindow: 1 });
 });

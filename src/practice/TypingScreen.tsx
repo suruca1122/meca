@@ -5,6 +5,7 @@ import Keyboard from './Keyboard';
 import StatsBar from './StatsBar';
 import TextView from './TextView';
 import { useTyping, type FinishedPractice } from './useTyping';
+import type { LiveProgress } from '../live/types';
 
 type Props = {
   title: string;
@@ -22,12 +23,14 @@ type Props = {
   clock?: () => number;
   /** Teclas ya escritas que se reaplican al empezar (continuar un examen). */
   replay?: KeyInput[];
+  /** Tras cada tecla: ritmo, precisión y avance (para «En clase ahora»). */
+  onProgress?: (p: LiveProgress) => void;
 };
 
 const KB_KEY = 'meca.keyboard';
 
 export default function TypingScreen({
-  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay,
+  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay, onProgress,
 }: Props) {
   const { state, stats, press } = useTyping(text, allowBackspace, onFinish, { clock, replay });
   const [kbPref, setShowKb] = useState(() => localStorage.getItem(KB_KEY) !== 'hidden');
@@ -35,6 +38,13 @@ export default function TypingScreen({
   const area = useRef<HTMLDivElement>(null);
 
   useEffect(() => area.current?.focus(), []);
+
+  const report = useRef(onProgress);
+  useEffect(() => { report.current = onProgress; });
+  useEffect(() => {
+    if (state.keystrokes === 0) return;
+    report.current?.({ ppm: stats.ppm, accuracy: stats.accuracy, progress: stats.progress, errors: state.errors, keystrokes: state.keystrokes });
+  }, [state.keystrokes, state.typed]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Avisa antes de perder un ejercicio empezado.
   const dirty = state.typed.length > 0 && !state.finished;

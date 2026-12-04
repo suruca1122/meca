@@ -9,6 +9,7 @@ import { formatTime } from '../practice/StatsBar';
 import TypingScreen from '../practice/TypingScreen';
 import { clockSkew, useExamClock } from '../practice/useExamClock';
 import AppShell from '../ui/AppShell';
+import { useLive, useLiveActivity } from '../live/LiveProvider';
 import Dialog from '../ui/Dialog';
 
 const AUTOSAVE_MS = 15_000;
@@ -56,6 +57,7 @@ export default function ExamPage({ load = defaultLoad, start = startExam, submit
   if (result) {
     return (
       <AppShell>
+        <LiveHome />
         <section className="card stack" style={{ maxWidth: 560 }}>
           <h1>Examen entregado</h1>
           {result.gradeVisible ? (
@@ -100,6 +102,11 @@ export default function ExamPage({ load = defaultLoad, start = startExam, submit
   );
 }
 
+function LiveHome() {
+  useLiveActivity({ kind: 'home' });
+  return null;
+}
+
 function Running({ s, submit, onDone }: { s: StartedExam; submit: NonNullable<Props['submit']>; onDone: (r: SubmitResult) => void }) {
   const remaining = useExamClock(s.deadline, s.serverNow);
   const [skew] = useState(() => clockSkew(s.serverNow));
@@ -114,6 +121,9 @@ function Running({ s, submit, onDone }: { s: StartedExam; submit: NonNullable<Pr
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [leftCount, setLeftCount] = useState(s.leftWindow.length);
+  const live = useLive();
+  useLiveActivity({ kind: 'exam', title: s.title, remainingS: remaining, leftWindow: leftCount });
 
   const save = useCallback(async (final: boolean) => {
     if (finished.current) return;
@@ -141,6 +151,7 @@ function Running({ s, submit, onDone }: { s: StartedExam; submit: NonNullable<Pr
       if (away.current || finished.current) return;
       away.current = true;
       left.current.push(Math.max(0, Math.round(clock())));
+      setLeftCount(left.current.length);
       void save(false);
     };
     const back = () => { away.current = false; };
@@ -162,6 +173,7 @@ function Running({ s, submit, onDone }: { s: StartedExam; submit: NonNullable<Pr
   function onKey(k: KeyInput) {
     const last = log.current.length ? log.current[log.current.length - 1][1] : 0;
     log.current.push([k.key, Math.max(last, Math.round(k.at))]);
+    live.key();
   }
 
   return (
@@ -172,7 +184,7 @@ function Running({ s, submit, onDone }: { s: StartedExam; submit: NonNullable<Pr
       </div>
       {error && <p role="alert" className="error">{error}</p>}
       <TypingScreen title={s.title} subtitle="Examen" text={s.text} allowBackspace={s.allowBackspace}
-        showKeyboard={false} hideLiveGrade clock={clock} replay={replay} onKey={onKey} onFinish={() => void save(true)} />
+        showKeyboard={false} hideLiveGrade clock={clock} replay={replay} onKey={onKey} onProgress={(p) => live.progress(p)} onFinish={() => void save(true)} />
       {confirming && (
         <Dialog title="¿Entregar el examen?" onClose={() => setConfirming(false)}>
           <p>Después no podrás seguir escribiendo.</p>

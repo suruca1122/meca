@@ -8,12 +8,14 @@ import { currentLesson, lessonProgress } from '../practice/progress';
 import { weakKeys } from '../practice/reinforcement';
 import { LESSONS } from '../practice/lessons';
 import AppShell from '../ui/AppShell';
+import { useLiveActivity } from '../live/LiveProvider';
 import { loadStudentContext, type StudentContext } from './context';
 import ExamsCard from './ExamsCard';
 import LessonMap from './LessonMap';
 import RecentResults from './RecentResults';
 
 export default function StudentHome() {
+  useLiveActivity({ kind: 'home' });
   const { profile } = useAuth();
   const [ctx, setCtx] = useState<StudentContext | null>(null);
   const [error, setError] = useState<string | null>(null);

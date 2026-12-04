@@ -2,11 +2,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { savePractice, type NewPractice } from '../data/practice';
 import { toSpanishError } from '../lib/errors';
-import { LESSONS } from '../practice/lessons';
+import { LESSONS, PASS_ACCURACY } from '../practice/lessons';
 import { lessonProgress } from '../practice/progress';
 import { buildReinforcement, weakKeys } from '../practice/reinforcement';
 import ResultPanel from '../practice/ResultPanel';
 import TypingScreen from '../practice/TypingScreen';
+import { useLive, useLiveActivity } from '../live/LiveProvider';
+import type { LiveActivity } from '../live/types';
 import type { FinishedPractice } from '../practice/useTyping';
 import { WORDS } from '../practice/words';
 import AppShell from '../ui/AppShell';
@@ -70,9 +72,20 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
     };
   }, [ctx, problem, mode, lessonNo, exerciseNo, params.textId, seed]);
 
+  const live = useLive();
+  const activity: LiveActivity = mode === 'lesson'
+    ? { kind: 'lesson', lesson: lessonNo, exercise: exerciseNo, total: LESSONS[lessonNo - 1]?.exercises.length ?? 0 }
+    : mode === 'text' ? { kind: 'text', title: exercise?.title ?? '' } : { kind: 'reinforcement' };
+  useLiveActivity(activity);
+
   async function finish(r: FinishedPractice) {
     if (!exercise || !ctx) return;
     const p: NewPractice = { ...exercise.base, ...r, title: exercise.titleForSave };
+    const acc = r.keystrokes ? (r.keystrokes - r.errors) / r.keystrokes : 0;
+    live.exerciseDone({
+      title: exercise.titleForSave, ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 60_000) / r.durationMs) : 0, errors: r.errors,
+      passed: acc >= PASS_ACCURACY, ...(mode === 'lesson' ? { lesson: lessonNo, exercise: exerciseNo } : {}),
+    });
     try {
       const status = await save(p);
       const accuracy = (r.keystrokes - r.errors) / r.keystrokes;
@@ -106,7 +119,8 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
         </section>
       )}
       {exercise && !done && (
-        <TypingScreen key={`${attempt}-${lessonNo}-${exerciseNo}-${params.textId}`} title={exercise.title} subtitle={exercise.subtitle} text={exercise.text} gradeConfig={ctx!.gradeConfig} onFinish={finish} />
+        <TypingScreen key={`${attempt}-${lessonNo}-${exerciseNo}-${params.textId}`} title={exercise.title} subtitle={exercise.subtitle} text={exercise.text} gradeConfig={ctx!.gradeConfig} onFinish={finish}
+          onKey={() => live.key()} onProgress={(pr) => live.progress(pr)} />
       )}
       {exercise && done && (
         <ResultPanel
