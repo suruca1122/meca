@@ -33,13 +33,13 @@ const exam = { id: 'x1', title: 'Examen 1', evaluationId: 'e2', groupId: 'g1', o
 const row = (s: (typeof students)[number], grade: number | null, status: StudentExamRow['status']): StudentExamRow =>
   ({ student: s, attempt: null, override: null, status, grade, reopened: false });
 
-function setup(data: Partial<OverviewData> = {}) {
+function setup(data: Partial<OverviewData> = {}, extra: Partial<React.ComponentProps<typeof GroupOverview>> = {}) {
   const load = vi.fn().mockResolvedValue({
     group, evaluations, evaluation: evaluations[1], students, results, unlocks: { lucia: 8, marcos: 6, oscar: 1 },
     exams: [exam], examRows: { x1: [row(students[0], 6.5, 'submitted'), row(students[1], 4.5, 'submitted'), row(students[2], null, 'absent')] },
     ...data,
   } satisfies OverviewData);
-  render(<MemoryRouter><GroupOverview group={group} load={load} now={NOW} onAdd={() => {}} /></MemoryRouter>);
+  render(<MemoryRouter><GroupOverview group={group} load={load} now={NOW} onAdd={() => {}} {...extra} /></MemoryRouter>);
   return { load };
 }
 
@@ -91,4 +91,30 @@ test('duraciones en horas y minutos', () => {
   expect(formatDuration(40 * 60_000)).toBe('40 min');
   expect(formatDuration(220 * 60_000)).toBe('3 h 40 min');
   expect(formatDuration(60 * 60_000)).toBe('1 h');
+});
+
+test('exportar a Excel: elige la evaluación y descarga notas y práctica', async () => {
+  const download = vi.fn();
+  const loadExams = vi.fn().mockResolvedValue({ exams: [], examRows: {} });
+  setup({}, { download, loadExams });
+  await userEvent.click(await screen.findByRole('button', { name: 'Exportar a Excel' }));
+  const dialog = screen.getByRole('dialog', { name: 'Exportar a Excel' });
+  expect(within(dialog).getByRole('combobox', { name: 'Evaluación' })).toHaveValue('e2');
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Descargar' }));
+  expect(loadExams).not.toHaveBeenCalled();
+  const [name, sheets] = download.mock.calls[0];
+  expect(name).toBe('Meca-Rey Medio 1 - 2ª evaluación.xlsx');
+  expect(sheets[0].rows[0]).toEqual(['Alumno', 'Usuario', 'Examen 1', 'Nota final']);
+  expect(sheets[0].rows[1]).toEqual(['Lucía García', 'lucia', 6.5, 6.5]);
+  expect(sheets[1].rows[1].slice(0, 4)).toEqual(['Lucía García', 'lucia', 1, 138]);
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+  // Otra evaluación: carga sus exámenes y cuenta la práctica de sus fechas.
+  await userEvent.click(screen.getByRole('button', { name: 'Exportar a Excel' }));
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Evaluación' }), 'e1');
+  await userEvent.click(screen.getByRole('button', { name: 'Descargar' }));
+  expect(loadExams).toHaveBeenCalledWith(evaluations[0], students);
+  const [name1, sheets1] = download.mock.calls[1];
+  expect(name1).toBe('Meca-Rey Medio 1 - 1ª evaluación.xlsx');
+  expect(sheets1[1].rows[1].slice(0, 4)).toEqual(['Lucía García', 'lucia', 1, 100]);
 });

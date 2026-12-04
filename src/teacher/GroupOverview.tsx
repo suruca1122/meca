@@ -6,6 +6,9 @@ import type { Group } from '../data/groups';
 import { listStudents, type Person } from '../data/people';
 import { listResultsOfStudents, listUnlocks, type PracticeResult } from '../data/practice';
 import { formatDayMonth } from '../lib/format';
+import { downloadXlsx, type Sheet } from '../lib/xlsx';
+import Dialog from '../ui/Dialog';
+import { exportFileName, groupWorkbook } from './exportGroup';
 import { toSpanishError } from '../lib/errors';
 import { isoToMadrid, todayInMadrid } from '../lib/madrid';
 import { currentEvaluation } from '../practice/estimate';
@@ -21,17 +24,23 @@ export type OverviewData = {
   exams: Exam[]; examRows: Record<string, StudentExamRow[]>;
 };
 
+/** Exámenes de una evaluación y sus filas por examen. */
+export async function loadEvaluationExams(ev: EvaluationConfig, students: Person[]): Promise<Pick<OverviewData, 'exams' | 'examRows'>> {
+  const exams = await listExams({ evaluationId: ev.id });
+  const rows = await Promise.all(exams.map((e) => examResults(e, students, ev.config)));
+  return { exams, examRows: Object.fromEntries(exams.map((e, i) => [e.id, rows[i]])) };
+}
+
 export async function loadOverview(group: Group): Promise<OverviewData> {
   const [evaluations, students] = await Promise.all([listEvaluations(group.id), listStudents(group.id)]);
   const evaluation = currentEvaluation(evaluations, todayInMadrid())!;
   const ids = students.map((s) => s.id);
-  const [results, unlocks, exams] = await Promise.all([
+  const [results, unlocks, ex] = await Promise.all([
     ids.length ? listResultsOfStudents(ids) : Promise.resolve([]),
     ids.length ? listUnlocks(ids) : Promise.resolve({}),
-    listExams({ evaluationId: evaluation.id }),
+    loadEvaluationExams(evaluation, students),
   ]);
-  const rows = await Promise.all(exams.map((e) => examResults(e, students, evaluation.config)));
-  return { group, evaluations, evaluation, students, results, unlocks, exams, examRows: Object.fromEntries(exams.map((e, i) => [e.id, rows[i]])) };
+  return { group, evaluations, evaluation, students, results, unlocks, ...ex };
 }
 
 type Props = {
@@ -39,8 +48,8 @@ type Props = {
   load?: (g: Group) => Promise<OverviewData>;
   now?: number;
   onAdd: () => void;
-  /** Botones extra de la cabecera (exportar a Excel). */
-  actions?: (d: OverviewData, rows: OverviewRow[]) => React.ReactNode;
+  download?: (name: string, sheets: Sheet[]) => void;
+  loadExams?: typeof loadEvaluationExams;
 };
 
 function Kpi({ label, value, note, tone }: { label: string; value: string; note: string; tone?: string }) {
@@ -54,10 +63,12 @@ function Kpi({ label, value, note, tone }: { label: string; value: string; note:
 }
 
 /** Panel del grupo (boceto 3): resumen, tabla de alumnos con su estado y ficha lateral. */
-export default function GroupOverview({ group, load = loadOverview, now: fixedNow, onAdd, actions }: Props) {
+export default function GroupOverview({ group, load = loadOverview, now: fixedNow, onAdd, download = downloadXlsx, loadExams = loadEvaluationExams }: Props) {
   const [data, setData] = useState<OverviewData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const reload = useCallback(async () => {
     try {
@@ -98,8 +109,28 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
     const stats = data.students.map((s) => studentStats(byStudent(s.id), period));
     const previousBest = data.students.map((s) => (prevEv ? studentStats(byStudent(s.id), evaluationPeriod(prevEv, courseStart)).bestPpm : null));
     const summary = groupSummary({ rows: lastRows, stats, previousBest, now });
-    return { rows, summary, last, period, prevEv };
+    return { rows, summary, last, period, prevEv, courseStart };
   }, [data, fixedNow]);
+
+  const doExport = async () => {
+    if (!data || !view || !exporting) return;
+    const ev = data.evaluations.find((e) => e.id === exporting)!;
+    setBusy(true);
+    try {
+      const ex = ev.id === data.evaluation.id ? data : await loadExams(ev, data.students);
+      const period = evaluationPeriod(ev, view.courseStart);
+      const practice = view.rows.map((r) => ({
+        student: r.student, lesson: r.lesson, state: r.state,
+        stats: studentStats(data.results.filter((x) => x.studentId === r.student.id), period),
+      }));
+      download(exportFileName(data.group, ev), groupWorkbook({ evaluation: ev, students: data.students, exams: ex.exams, examRows: ex.examRows, practice }));
+      setExporting(null);
+    } catch (e) {
+      setError(toSpanishError(e));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   if (!data || !view) return error ? <p role="alert" className="error">{error}</p> : <p className="loading">Cargando…</p>;
   const { rows, summary, last, period, prevEv } = view;
@@ -113,7 +144,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
       <div className="section-head">
         <p className="muted">{`${n} ${n === 1 ? 'alumno' : 'alumnos'} · ${ev.name}${ev.endsOn ? ` (hasta el ${formatDayMonth(ev.endsOn)})` : ''}`}</p>
         <div className="row" style={{ gap: 8 }}>
-          {actions?.(data, rows)}
+          <button type="button" className="btn" onClick={() => setExporting(ev.id)}>Exportar a Excel</button>
           <button type="button" className="btn btn-primary" onClick={onAdd}>+ Añadir alumno</button>
         </div>
       </div>
@@ -135,6 +166,21 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}
       </div>
+      {exporting && (
+        <Dialog title="Exportar a Excel" onClose={() => setExporting(null)}>
+          <p className="muted">Un archivo con dos hojas: «Notas» (los exámenes y la nota final) y «Práctica» (lección, PPM, errores, tiempo y estado).</p>
+          <label className="field">
+            <span>Evaluación</span>
+            <select value={exporting} onChange={(e) => setExporting(e.target.value)}>
+              {data.evaluations.map((e) => <option key={e.id} value={e.id}>{e.name}</option>)}
+            </select>
+          </label>
+          <div className="dialog-actions">
+            <button type="button" className="btn" onClick={() => setExporting(null)}>Cancelar</button>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => void doExport()}>{busy ? 'Preparando…' : 'Descargar'}</button>
+          </div>
+        </Dialog>
+      )}
     </div>
   );
 }
