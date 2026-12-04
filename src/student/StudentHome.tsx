@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { flushPending } from '../data/practice';
 import { toSpanishError } from '../lib/errors';
@@ -37,6 +37,12 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
       .catch((e) => setError(toSpanishError(e)));
   }, [load]);
   const m = useMemo(() => (ctx ? motivationOf(ctx, today) : null), [ctx, today]);
+  // «Exámenes» del menú del alumno: al cargar, baja hasta la tarjeta.
+  const { hash } = useLocation();
+  const loaded = ctx !== null;
+  useEffect(() => {
+    if (loaded && hash === '#examenes') document.getElementById('examenes')?.scrollIntoView({ block: 'start' });
+  }, [loaded, hash]);
 
   if (!ctx || !m) {
     return (

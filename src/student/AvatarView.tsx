@@ -30,7 +30,7 @@ export function CarShape({ config, x = 0, y = 0 }: { config: AvatarConfig; x?: n
       {val(c.accessory) === 'antena' && <line x1={40} y1={10} x2={46} y2={0} stroke="#495057" strokeWidth={2} />}
       <path d="M8 22 L14 12 L28 10 L40 10 L50 16 L60 18 L60 24 L8 24 Z" fill={body} stroke="rgba(0,0,0,.35)" strokeWidth={1} />
       <path d="M28 12 L38 12 L45 16 L28 16 Z" fill={val(c.visor)} />
-      <circle cx={18} cy={25} r={5} fill="#212529" /><circle cx={50} cy={25} r={5} fill="#212529" />
+      <circle cx={18} cy={25} r={5} fill="#212529" stroke="#ADB5BD" strokeWidth={1.5} /><circle cx={50} cy={25} r={5} fill="#212529" stroke="#ADB5BD" strokeWidth={1.5} />
     </g>
   );
 }
@@ -50,9 +50,16 @@ export function HelmetShape({ config }: { config: AvatarConfig }) {
   );
 }
 
-/** Avatar completo: casco y coche. */
-export default function AvatarView({ config, size = 96 }: { config: AvatarConfig | null; size?: number }) {
+/** Avatar completo (casco y coche) o solo el casco, para los huecos redondos. */
+export default function AvatarView({ config, size = 96, helmetOnly = false }: { config: AvatarConfig | null; size?: number; helmetOnly?: boolean }) {
   const c = resolveAvatar(config);
+  if (helmetOnly) {
+    return (
+      <svg className="avatar" width={size} height={size} viewBox="0 0 64 60" role="img" aria-label={avatarLabel(c)}>
+        <HelmetShape config={c} />
+      </svg>
+    );
+  }
   return (
     <svg className="avatar" width={size} height={size * 1.25} viewBox="0 0 64 80" role="img" aria-label={avatarLabel(c)}>
       <HelmetShape config={c} />

@@ -103,6 +103,18 @@ Sin fechas, el programa toma la 1ª evaluación como la actual.
 
 **Opcional, más seguridad en Realtime.** En Supabase, en **Project Settings → Realtime**, desactiva **Allow public access** (canales solo privados). Meca-Rey solo usa canales privados, protegidos con los permisos de cada grupo, así que no se pierde nada. Aun sin activarlo, un canal público con el mismo nombre no recibe los mensajes de la clase.
 
+### 4 quinquies. Motivación: piloto, carrera, trofeos y objetivos
+
+Nada de esto cuenta para la nota: solo anima a practicar.
+
+- **Piloto y experiencia (XP).** Cada práctica da XP según los minutos (hasta 30 por práctica) y la precisión, y 50 XP más si el alumno bate su marca. Con los XP sube de nivel. La **racha** cuenta los días seguidos practicando.
+- **La carrera.** El coche del alumno avanza del 0 al 10 según la nota estimada de su mejor práctica en la evaluación actual, con la configuración de la nota del grupo. La pantalla recuerda que la nota la ponen los exámenes.
+- **Trofeos.** 30 automáticos (lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible…) y los que el profesor pone como premio.
+- **Avatar.** Casco y coche personalizables. Las piezas se abren con el nivel, con trofeos o como premio de un objetivo.
+- **Objetivos y premios** (menú del grupo): el profesor crea objetivos con fecha (practicar N minutos, llegar a N PPM o terminar hasta la lección N) y elige el premio: XP, un trofeo con nombre o una pieza de avatar. Ve quién los ha conseguido.
+- **Ajustes del grupo** (menú del grupo): comparación entre alumnos (sin comparación, ranking de PPM o ranking de mejora semanal, que es el recomendado) y si se ven los coches de los compañeros. Los compañeros aparecen con nombre e inicial del apellido.
+- **Celebraciones.** Al conseguir algo sale confeti y suenan aplausos. Cada alumno puede quitar el sonido; si el ordenador tiene activado «reducir movimiento», no hay confeti.
+
 ## 5. Publicar la web en Cloudflare Pages
 
 1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).

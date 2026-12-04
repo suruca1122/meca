@@ -14,7 +14,7 @@ export default function PilotCard({ name, group, avatar, m }: { name: string; gr
   return (
     <section className="card stack pilot-card" aria-labelledby="h-piloto">
       <div className="row" style={{ gap: 16, alignItems: 'center' }}>
-        <div className="pilot-avatar"><AvatarView config={avatar} size={72} /></div>
+        <div className="pilot-avatar"><AvatarView config={avatar} size={60} helmetOnly /></div>
         <div>
           <div className="eyebrow">{`PILOTO · NIVEL ${m.level.level}`}</div>
           <h1 id="h-piloto">{`¡Hola, ${first}!`}</h1>

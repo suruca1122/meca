@@ -44,7 +44,7 @@ export default function RaceCard({ evaluationName, race, config, avatar, board, 
           </g>
         ))}
         {race && (
-          <g role="img" aria-label={`Tú: ${formatGrade(race.grade)}`} transform={`translate(${xOf(race.grade) - 32},54)`}>
+          <g role="img" aria-label={`Tú: ${formatGrade(race.grade)}`} transform={`translate(${Math.min(600 - 62, Math.max(0, xOf(race.grade) - 32))},54)`}>
             <CarShape config={avatar ?? ({} as AvatarConfig)} />
           </g>
         )}
