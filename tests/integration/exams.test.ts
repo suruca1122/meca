@@ -131,6 +131,21 @@ test('pasada la hora límite, cualquier guardado cuenta como entrega', async () 
   expect(r.body.submitted).toBe(true);
 });
 
+test('pasado el margen, se entrega lo último guardado a tiempo y no un registro nuevo', async () => {
+  const id = await newExam({ showGrade: true });
+  const s = await callFn(student, 'exam-start', { examId: id });
+  await callFn(student, 'exam-submit', { attemptId: s.body.attemptId, keyLog: [['a', 0]], leftWindow: [10], final: false });
+  await adminClient().from('exam_attempts')
+    .update({ started_at: minutes(-10), deadline: minutes(-8) }).eq('id', s.body.attemptId);
+  const r = await callFn(student, 'exam-submit', {
+    attemptId: s.body.attemptId, keyLog: [['a', 0], ['s', 100], ['d', 200], ['f', 300]], leftWindow: [], final: true,
+  });
+  expect(r.body).toMatchObject({ submitted: true, keystrokes: 1 });
+  const { data } = await adminClient().from('exam_attempts').select('keystrokes, typed, left_window, submitted_at').eq('id', s.body.attemptId).single();
+  expect(data).toMatchObject({ keystrokes: 1, typed: 'a', left_window: [10] });
+  expect(data!.submitted_at).not.toBeNull();
+});
+
 test('con una reapertura puede repetirlo aunque haya cerrado, y el intento anterior queda anulado', async () => {
   const id = await newExam();
   const s = await callFn(student, 'exam-start', { examId: id });

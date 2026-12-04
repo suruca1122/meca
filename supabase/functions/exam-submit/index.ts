@@ -26,16 +26,18 @@ Deno.serve(async (req) => {
   if (!attempt) return json(403, { error: FORBIDDEN });
   if (attempt.submitted_at) return json(409, { error: 'Este examen ya está entregado' });
 
-  const log = validateLog(keyLog);
-  const left = validLeftWindow(leftWindow ?? []);
+  const now = Date.now();
+  // Pasado el margen ya no se acepta nada nuevo: se entrega lo último que se guardó a tiempo.
+  const late = now > Date.parse(attempt.deadline) + GRACE_MS;
+  const log = late ? (validateLog(attempt.key_log) ?? []) : validateLog(keyLog);
+  const left = late ? (validLeftWindow(attempt.left_window ?? []) ?? []) : validLeftWindow(leftWindow ?? []);
   if (!log || !left) return json(400, { error: 'El registro de pulsaciones no es válido' });
 
   const exam = (await db.selectOne<ExamRow>('exams', `select=${EXAM_COLS}&id=eq.${attempt.exam_id}`))!;
-  const now = Date.now();
   const elapsed = now - Date.parse(attempt.started_at);
   const limitMs = Math.min(exam.time_limit_s * 1000, elapsed + LATENCY_MS);
   const m = measureExam(await examText(db, exam.id), log, { allowBackspace: exam.allow_backspace, limitMs });
-  const submitted = final === true || now > Date.parse(attempt.deadline) + GRACE_MS;
+  const submitted = final === true || late;
 
   const upd = await db.update('exam_attempts', `id=eq.${attempt.id}&submitted_at=is.null`, {
     key_log: log, typed: m.typed, keystrokes: m.keystrokes, errors: m.errors, duration_ms: m.durationMs, ppm: m.ppm,
