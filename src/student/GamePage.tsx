@@ -10,9 +10,11 @@ import { defenseGame } from '../games/defense';
 import DefenseView from '../games/DefenseGame';
 import { ghostGame, ghostPpmFor } from '../games/ghost';
 import GhostView from '../games/GhostGame';
+import { officeGame } from '../games/office';
+import OfficeView from '../games/OfficeGame';
 import { rainGame } from '../games/rain';
 import RainView from '../games/RainGame';
-import { gameLetters, gameWords, openChars } from '../games/words';
+import { gameLetters, gameWords, officeDocs, openChars } from '../games/words';
 import { lessonProgress } from '../practice/progress';
 import AppShell from '../ui/AppShell';
 import { loadStudentContext, type StudentContext } from './context';
@@ -29,6 +31,7 @@ function buildGame(id: GameId, chars: Set<string>, p: Shell): ReactNode {
       <GameShell key={id} game={id} {...p} model={ghostGame(gameWords(chars), ghostPpmFor(p.ctx.games, p.ctx.results))}
         render={(s) => <GhostView s={s} avatar={p.ctx.avatar} />} />
     );
+    case 'office': return <GameShell key={id} game={id} {...p} model={officeGame(officeDocs(chars))} render={(s) => <OfficeView s={s} />} />;
     default: return null;
   }
 }

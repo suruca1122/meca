@@ -299,3 +299,13 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .ghost-game { padding-bottom: 14px; }
 .ghost-track { width: calc(100% - 28px); margin: 0 14px; height: auto; background: var(--surface); border-radius: 12px; }
 .ghost-text { margin: 0 14px; }
+.office-game { min-height: 400px; display: flex; flex-direction: column; }
+.office-desk { flex: 1; display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; padding: 0 14px 14px; align-items: start; }
+.office-doc { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; box-shadow: 0 2px 0 var(--border); font: 500 15px 'JetBrains Mono', monospace; }
+.office-doc.current { padding: 18px; border-left: 6px solid var(--accent); }
+.office-doc.current p { margin: 6px 0 0; font-size: 24px; }
+.office-doc.current b { color: var(--ok); font-weight: 500; }
+.office-doc.current u { background: var(--accent); color: var(--surface); text-decoration: none; border-radius: 3px; }
+.office-tray { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.office-tray .office-doc { transform: rotate(-1deg); }
+.office-tray .office-doc:nth-child(even) { transform: rotate(1deg); }
