@@ -6,14 +6,14 @@ export type LessonStatus = { number: number; state: 'locked' | 'open' | 'passed'
 
 type ResultLike = Pick<PracticeResult, 'source' | 'lessonNumber' | 'exerciseNumber' | 'accuracy'>;
 
-/** Una lección se supera al terminar cada uno de sus ejercicios al menos una vez con PASS_ACCURACY o más. */
-export function lessonProgress(results: ResultLike[], unlockedUpTo: number): LessonStatus[] {
+/** Una lección se supera al terminar cada uno de sus ejercicios al menos una vez con la precisión mínima o más (por defecto PASS_ACCURACY). */
+export function lessonProgress(results: ResultLike[], unlockedUpTo: number, minAccuracy = PASS_ACCURACY): LessonStatus[] {
   const out: LessonStatus[] = [];
   for (const lesson of LESSONS) {
     const mine = results.filter((r) => r.source === 'lesson' && r.lessonNumber === lesson.number);
     const passed = new Set<number>();
     for (const r of mine) {
-      if (r.accuracy >= PASS_ACCURACY && r.exerciseNumber && r.exerciseNumber <= lesson.exercises.length) passed.add(r.exerciseNumber);
+      if (r.accuracy >= minAccuracy - 1e-9 && r.exerciseNumber && r.exerciseNumber <= lesson.exercises.length) passed.add(r.exerciseNumber);
     }
     const passedExercises = [...passed].sort((a, b) => a - b);
     const bestAccuracy = mine.length ? Math.max(...mine.map((r) => r.accuracy)) : null;

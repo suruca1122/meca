@@ -141,3 +141,20 @@ test('el nivel de piloto de la ficha cuenta la XP de los juegos', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Lucía García' }));
   expect(screen.getByRole('complementary', { name: 'Ficha de Lucía García' })).toHaveTextContent('Usuario: lucia · Piloto nivel 4');
 });
+
+test('las prácticas por debajo del mínimo no cuentan y las anómalas se avisan en rojo', async () => {
+  const mashed = res('lucia', day(0.5), 743, { accuracy: 0.1, errors: 900 });
+  setup({ results: [...results, mashed] });
+  const row = await screen.findByRole('row', { name: /Lucía García/ });
+  expect(row.getElementsByTagName('td')[2]).toHaveTextContent('138');
+  const tag = within(row).getByText('Revisar prácticas');
+  expect(tag).toHaveClass('tag', 'bad');
+});
+
+test('con un mínimo del 80 % cuenta una práctica al 85 %', async () => {
+  const at85 = res('marcos', day(1), 150, { accuracy: 0.85 });
+  setup({ results: [...results, at85], settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8 } });
+  const row = await screen.findByRole('row', { name: /Marcos Ruiz/ });
+  expect(row.getElementsByTagName('td')[2]).toHaveTextContent('150');
+  expect(within(row).queryByText('Revisar prácticas')).not.toBeInTheDocument();
+});

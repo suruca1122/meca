@@ -116,3 +116,33 @@ test('motivación: avatar, nivel, trofeos y objetivos cumplidos', async () => {
   expect(within(sec).getByText('Objetivos cumplidos: Practicar 5 minutos')).toBeInTheDocument();
   expect(within(sec).getByRole('img', { name: /^Avatar:/ })).toBeInTheDocument();
 });
+
+test('historial: PPM netas, «No cuenta» y prácticas anómalas en rojo con aviso', async () => {
+  const mashed = res('r3', '2027-02-11T10:00:00Z', { ppm: 743, keystrokes: 3700, errors: 3300, accuracy: 0.11 });
+  const low = res('r4', '2027-02-09T10:00:00Z', { ppm: 100, keystrokes: 500, errors: 75, accuracy: 0.85 });
+  renderPage(async () => data({ results: [mashed, ...data().results, low], exams: [] }));
+  const alert = await screen.findByRole('alert');
+  expect(alert).toHaveTextContent('1 práctica anómala en esta evaluación');
+  const table = screen.getByRole('table', { name: 'Historial' });
+  expect(within(table).getByRole('columnheader', { name: 'PPM netas' })).toBeInTheDocument();
+  const rows = within(table).getAllByRole('row').slice(1);
+  expect(rows[0]).toHaveClass('row-bad');
+  expect(within(rows[0]).getByText('Revisar')).toHaveClass('tag', 'bad');
+  expect(within(rows[0]).getByText('No cuenta')).toBeInTheDocument();
+  // 1000 pulsaciones, 20 errores, 5 min: (1000 − 100) / 5 = 180 PPM netas.
+  expect(within(rows[1]).getAllByRole('cell')[5]).toHaveTextContent('180');
+  expect(within(rows[1]).queryByText('No cuenta')).not.toBeInTheDocument();
+  expect(rows[1]).not.toHaveClass('row-bad');
+  expect(within(rows[2]).getByText('No cuenta')).toBeInTheDocument();
+  expect(within(rows[2]).queryByText('Revisar')).not.toBeInTheDocument();
+  // La evolución solo cuenta las prácticas válidas.
+  expect(screen.getByRole('img', { name: /Evolución de 2 prácticas/ })).toBeInTheDocument();
+});
+
+test('con un mínimo del 80 % la práctica al 85 % sí cuenta', async () => {
+  const low = res('r4', '2027-02-09T10:00:00Z', { accuracy: 0.85 });
+  renderPage(async () => data({ results: [low], exams: [], settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8 } }));
+  const table = await screen.findByRole('table', { name: 'Historial' });
+  expect(within(table).queryByText('No cuenta')).not.toBeInTheDocument();
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});

@@ -102,3 +102,23 @@ test('en un minijuego: estado «Minijuego» salvo que esté en pausa', async () 
   expect(cardState(st({ activity: game, lastKeyAt: NOW - 2 * MIN }), NOW)).toBe('paused');
   expect(activityText(game)).toBe('Minijuego: Lluvia de palabras');
 });
+
+test('escribir muy rápido y con muchos errores da un aviso en rojo (tras 50 pulsaciones)', () => {
+  const mash = st({ activity: { kind: 'text', title: 'Carta' }, ppm: 700, accuracy: 0.12, keystrokes: 300 });
+  const alerts = liveAlerts(mash, ctx);
+  expect(alerts[0]).toEqual({ text: 'escribe muy rápido y con muchos errores: revisa lo que hace', tone: 'bad' });
+  // Ni récord ni «supera su marca» con esa precisión.
+  expect(alerts.some((a) => a.tone === 'good')).toBe(false);
+  expect(texts({ ...mash, keystrokes: 40 })).not.toContain('escribe muy rápido y con muchos errores: revisa lo que hace');
+  expect(texts(st({ ppm: 300, accuracy: 0.95 }))).not.toContain('escribe muy rápido y con muchos errores: revisa lo que hace');
+});
+
+test('fuera de las lecciones, precisión baja: la práctica no contará', () => {
+  expect(texts(st({ activity: { kind: 'text', title: 'Carta' }, accuracy: 0.85, keystrokes: 60 }), { ...ctx, passAccuracy: 0.9 }))
+    .toEqual(['precisión por debajo del 90 %: esta práctica no contará']);
+});
+
+test('un ejercicio de hoy que no cuenta no es récord', () => {
+  const ex = { title: 'x', ppm: 700, errors: 500, passed: false, at: NOW - MIN };
+  expect(texts(st({ exercisesToday: [ex] }))).not.toContain('¡Nuevo récord personal!');
+});

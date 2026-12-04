@@ -4,6 +4,7 @@ import { seededRandom } from '../practice/reinforcement';
 import type { GameResult } from '../data/games';
 import type { PracticeResult } from '../data/practice';
 import type { GameModel } from './types';
+import { countable, DEFAULT_MIN_ACCURACY } from '../practice/quality';
 import { phrase } from './words';
 
 export type GhostState = { typing: TypingState; elapsed: number; ghostPpm: number; ghostDoneAt: number | null; doneAt: number | null };
@@ -14,10 +15,11 @@ const MAX_SCORE = 1500;
 /** Caracteres que lleva el fantasma. */
 export const ghostPos = (s: GhostState) => Math.min(s.typing.target.length, Math.floor((s.ghostPpm * s.elapsed) / 60_000));
 
-/** Récord del fantasma; si no hay, la mejor PPM de práctica; si tampoco, 60. */
-export function ghostPpmFor(games: GameResult[], results: Pick<PracticeResult, 'ppm'>[]): number {
+/** Récord del fantasma; si no hay, la mejor PPM de práctica que cuenta (precisión mínima); si tampoco, 60. */
+export function ghostPpmFor(games: GameResult[], all: Pick<PracticeResult, 'ppm' | 'accuracy'>[], minAccuracy = DEFAULT_MIN_ACCURACY): number {
   const ghost = games.filter((g) => g.game === 'ghost').map((g) => g.score);
   if (ghost.length) return Math.max(...ghost);
+  const results = countable(all, minAccuracy);
   if (results.length) return Math.round(Math.max(...results.map((r) => r.ppm)));
   return 60;
 }

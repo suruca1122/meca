@@ -31,7 +31,7 @@ test('cinco juegos con récord propio y top del grupo', async () => {
 });
 
 test('sin comparación no hay top; sin la lección 8, La oficina está cerrada', async () => {
-  setup(studentCtx({ settings: { comparison: 'none', showCars: false }, gameBoard: board }));
+  setup(studentCtx({ settings: { comparison: 'none', showCars: false, minAccuracy: 0.9 }, gameBoard: board }));
   const rain = await screen.findByRole('article', { name: 'Lluvia de palabras' });
   expect(within(rain).queryByText('Ana R.')).not.toBeInTheDocument();
   const office = screen.getByRole('article', { name: 'La oficina' });

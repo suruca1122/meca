@@ -7,9 +7,10 @@ import { raceStanding } from './race';
 import { streakDays } from './streak';
 import { gamesXp } from './gamesXp';
 import { earnedTrophies } from './trophies';
+import { countable, DEFAULT_MIN_ACCURACY } from '../practice/quality';
 import { levelOf, totalXp } from './xp';
 
-export type MotivationCtx = Pick<StudentContext, 'results' | 'unlockedUpTo' | 'exams' | 'goals' | 'gradeConfig' | 'period'> & Partial<Pick<StudentContext, 'games'>>;
+export type MotivationCtx = Pick<StudentContext, 'results' | 'unlockedUpTo' | 'exams' | 'goals' | 'gradeConfig' | 'period'> & Partial<Pick<StudentContext, 'games'>> & { settings?: { minAccuracy: number } };
 
 export type Motivation = {
   xp: number; level: { level: number; into: number; need: number }; streak: number;
@@ -19,9 +20,11 @@ export type Motivation = {
 };
 
 export function motivationOf(ctx: MotivationCtx, today: string): Motivation {
-  const { results } = ctx;
-  const lessons = lessonProgress(results, ctx.unlockedUpTo);
-  const goals = ctx.goals.map((g) => goalProgress(g, results, ctx.unlockedUpTo, today));
+  // Solo cuentan las prácticas que llegan a la precisión mínima del grupo.
+  const min = ctx.settings?.minAccuracy ?? DEFAULT_MIN_ACCURACY;
+  const results = countable(ctx.results, min);
+  const lessons = lessonProgress(results, ctx.unlockedUpTo, min);
+  const goals = ctx.goals.map((g) => goalProgress(g, results, ctx.unlockedUpTo, today, min));
   const rewards = goalRewards(goals);
   const games = ctx.games ?? [];
   const xp = totalXp(results, rewards.xp + gamesXp(games));
@@ -40,9 +43,11 @@ export function motivationOf(ctx: MotivationCtx, today: string): Motivation {
 
 /** Nivel de piloto de un alumno visto por el profesor (sus prácticas + XP de objetivos cumplidos y de juegos). */
 export function pilotLevel(
-  results: StudentContext['results'], goals: StudentContext['goals'], unlockedUpTo: number, today: string, games: StudentContext['games'] = [],
+  all: StudentContext['results'], goals: StudentContext['goals'], unlockedUpTo: number, today: string, games: StudentContext['games'] = [],
+  minAccuracy = DEFAULT_MIN_ACCURACY,
 ): { level: number; into: number; need: number; xp: number } {
-  const bonus = goalRewards(goals.map((g) => goalProgress(g, results, unlockedUpTo, today))).xp + gamesXp(games);
+  const results = countable(all, minAccuracy);
+  const bonus = goalRewards(goals.map((g) => goalProgress(g, results, unlockedUpTo, today, minAccuracy))).xp + gamesXp(games);
   const xp = totalXp(results, bonus);
   return { ...levelOf(xp), xp };
 }

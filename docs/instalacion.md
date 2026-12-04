@@ -129,6 +129,21 @@ Cada partida de 5 segundos o más se guarda y da 5 XP por minuto (hasta 25) y 20
 
 El profesor ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha del alumno, las partidas y el tiempo jugando en la evaluación.
 
+### 4 septies. Precisión mínima, PPM netas y prácticas anómalas
+
+- **Precisión mínima** (por defecto 90 %): se cambia en «Ajustes del grupo», entre el 80 % y el 98 %. Sirve para
+  superar un ejercicio de lección y para que una práctica cuente. Una práctica por debajo se guarda y el profesor la
+  ve, pero **no cuenta** para la mejor marca, la carrera, el ranking, los trofeos, la XP, la racha, los objetivos ni
+  las estadísticas del panel. Al acabar, el alumno ve un mensaje que se lo explica.
+- Como todo se vuelve a calcular, **cambiar el mínimo afecta también a las prácticas pasadas**: subirlo puede quitar
+  trofeos y récords ya conseguidos.
+- **PPM netas** = (pulsaciones − 5 × errores) por minuto, nunca menos de 0. Combinan rapidez y precisión; se ven junto
+  a las PPM de siempre en la práctica, en el resultado, en las últimas prácticas del alumno y en su ficha.
+- **Práctica anómala:** 250 PPM o más con menos del 70 % de precisión, o 600 PPM o más. Se avisa en rojo: etiqueta
+  «Revisar prácticas» en la tabla del grupo, recuadro y filas marcadas «Revisar» en la ficha del alumno y aviso en
+  «En clase ahora» mientras escribe así.
+- Los exámenes y los minijuegos no cambian.
+
 ## 5. Publicar la web en Cloudflare Pages
 
 1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).

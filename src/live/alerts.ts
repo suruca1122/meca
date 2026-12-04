@@ -1,3 +1,4 @@
+import { isAnomalous } from '../practice/quality';
 import type { LiveStatus } from './types';
 
 export type CardState = 'typing' | 'exam' | 'game' | 'paused' | 'offline';
@@ -21,7 +22,8 @@ export function cardState(status: LiveStatus | null, now: number): CardState {
   return status.activity.kind === 'game' ? 'game' : 'typing';
 }
 
-export type LiveAlert = { text: string; tone: 'warn' | 'good' };
+/** «bad»: práctica anómala (muy rápida y con muchos errores), el aviso más serio. */
+export type LiveAlert = { text: string; tone: 'bad' | 'warn' | 'good' };
 
 const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 
@@ -33,14 +35,20 @@ export function liveAlerts(status: LiveStatus, ctx: { now: number; bestPpm: numb
   const warn = (text: string) => out.push({ text, tone: 'warn' });
   const good = (text: string) => out.push({ text, tone: 'good' });
   const a = status.activity;
+  const practising = a.kind === 'lesson' || a.kind === 'text' || a.kind === 'reinforcement';
+  const measured = status.keystrokes >= MIN_KEYS && status.accuracy !== null && status.ppm !== null;
+  const lowAccuracy = measured && status.accuracy! < passAccuracy;
+
+  if (practising && measured && isAnomalous({ ppm: status.ppm!, accuracy: status.accuracy! })) {
+    out.push({ text: 'escribe muy rápido y con muchos errores: revisa lo que hace', tone: 'bad' });
+  }
 
   const idle = now - (status.lastKeyAt ?? status.sessionStartedAt);
   if (idle >= IDLE_ALERT_MS) warn(`sin escribir desde hace ${Math.floor(idle / 60_000)} minutos`);
 
+  if (practising && a.kind !== 'lesson' && lowAccuracy) warn(`precisión por debajo del ${Math.round(passAccuracy * 100)} %: esta práctica no contará`);
   if (a.kind === 'lesson') {
-    if (status.keystrokes >= MIN_KEYS && status.accuracy !== null && status.accuracy < passAccuracy) {
-      warn(`precisión por debajo del ${Math.round(passAccuracy * 100)} % para pasar de lección`);
-    }
+    if (lowAccuracy) warn(`precisión por debajo del ${Math.round(passAccuracy * 100)} % para pasar de lección`);
     const same = status.exercisesToday.filter((e) => e.lesson === a.lesson && e.exercise === a.exercise);
     const failed = same.filter((e) => !e.passed).length;
     if (failed >= 3 && !same.some((e) => e.passed)) warn(`${failed === 3 ? '3er' : `${failed}º`} intento sin superarla`);
@@ -61,8 +69,9 @@ export function liveAlerts(status: LiveStatus, ctx: { now: number; bestPpm: numb
   }
 
   if (bestPpm !== null) {
-    if (status.exercisesToday.some((e) => e.ppm > bestPpm)) good('¡Nuevo récord personal!');
-    else if (a.kind !== 'exam' && status.keystrokes >= MIN_KEYS && status.ppm !== null && status.ppm > bestPpm) good(`Supera su marca: ${Math.round(status.ppm)} PPM`);
+    // Solo cuentan los ejercicios que llegan a la precisión mínima.
+    if (status.exercisesToday.some((e) => e.passed && e.ppm > bestPpm)) good('¡Nuevo récord personal!');
+    else if (a.kind !== 'exam' && measured && !lowAccuracy && status.ppm! > bestPpm) good(`Supera su marca: ${Math.round(status.ppm!)} PPM`);
   }
   if (status.exercisesToday.some((e) => e.lessonPassed)) good('Lección superada');
   return out;

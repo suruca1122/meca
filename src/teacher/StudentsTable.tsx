@@ -10,6 +10,8 @@ import UnlockDialog from './UnlockDialog';
 export type OverviewRow = {
   student: Person; exam: string; bestPpm: number | null; errorRate: number | null; practiceMs: number;
   lesson: number; state: StudentState; lastSeen: string;
+  /** Prácticas anómalas en la evaluación (muy rápidas y con muchos errores). */
+  review?: number;
 };
 
 const TONE: Record<StudentState, string> = { up_to_date: 'ok', stalled: 'warn', not_practising: 'bad', missing_exam: 'warn' };
@@ -41,7 +43,12 @@ export default function StudentsTable({ rows, selectedId, onSelect, onChanged }:
               <td>{r.errorRate === null ? '—' : formatRate(r.errorRate)}</td>
               <td>{r.practiceMs ? formatDuration(r.practiceMs) : '—'}</td>
               <td>{`${r.lesson} / ${LESSONS.length}`}</td>
-              <td><span className={`tag ${TONE[r.state]}`}>{STATE_LABELS[r.state]}</span></td>
+              <td>
+                <span className={`tag ${TONE[r.state]}`}>{STATE_LABELS[r.state]}</span>
+                {!!r.review && (
+                  <> <span className="tag bad" title={`${r.review} ${r.review === 1 ? 'práctica anómala' : 'prácticas anómalas'}: muy rápida y con muchos errores`}>Revisar prácticas</span></>
+                )}
+              </td>
               <td>
                 <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
                   <button type="button" className="btn" onClick={() => setUnlocking(r)}>Abrir lecciones</button>

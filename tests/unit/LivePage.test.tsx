@@ -29,11 +29,11 @@ function status(studentId: string, over: Partial<LiveStatus> = {}): LiveStatus {
   };
 }
 
-function setup(results: PracticeResult[] = []) {
+function setup(results: PracticeResult[] = [], settings?: LiveData['settings']) {
   let emit: (s: LiveStatus) => void = () => {};
   const close = vi.fn();
   const open = vi.fn((): WatchConn => ({ onStatus: (cb) => { emit = cb; }, close }));
-  const load = vi.fn(async (): Promise<LiveData> => ({ group, students, config: defaultConfig('medio', 2), results }));
+  const load = vi.fn(async (): Promise<LiveData> => ({ group, students, config: defaultConfig('medio', 2), results, settings }));
   const view = render(
     <MemoryRouter initialEntries={['/profesor/grupo/g1/en-clase']}>
       <Routes><Route path="/profesor/grupo/:groupId/en-clase" element={<LivePage load={load} open={open} />} /></Routes>
@@ -153,4 +153,24 @@ test('refrescar las prácticas de hoy no vuelve a abrir el canal', async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+test('aviso en rojo si escribe muy rápido y con muchos errores; la mejor marca ignora las que no cuentan', async () => {
+  const old = new Date(Date.now() - 3 * 86_400_000).toISOString();
+  const { send } = setup([res('lucia', old, 100), res('lucia', old, 743, { accuracy: 0.1, id: 'mash' })]);
+  await screen.findByRole('heading', { name: 'En clase ahora' });
+  await send(status('lucia', { activity: { kind: 'text', title: 'Carta' }, ppm: 650, accuracy: 0.15, keystrokes: 400 }));
+  const item = within(card('Lucía García')).getByText(/escribe muy rápido y con muchos errores/);
+  expect(item).toHaveClass('error', 'alert-bad');
+  await userEvent.click(screen.getByRole('button', { name: 'Necesitan atención' }));
+  expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['Lucía García']);
+});
+
+test('la precisión mínima del grupo cambia el aviso de precisión', async () => {
+  const { send } = setup([], { comparison: 'improvement', showCars: false, minAccuracy: 0.8 });
+  await screen.findByRole('heading', { name: 'En clase ahora' });
+  await send(status('lucia', { accuracy: 0.85 }));
+  expect(card('Lucía García')).not.toHaveTextContent('precisión por debajo');
+  await send(status('lucia', { accuracy: 0.75 }));
+  expect(card('Lucía García')).toHaveTextContent('precisión por debajo del 80 % para pasar de lección');
 });

@@ -5,6 +5,7 @@ import { flushPending } from '../data/practice';
 import { toSpanishError } from '../lib/errors';
 import { currentLesson } from '../practice/progress';
 import { weakKeys } from '../practice/reinforcement';
+import { countable } from '../practice/quality';
 import { LESSONS } from '../practice/lessons';
 import AppShell from '../ui/AppShell';
 import { useLiveActivity } from '../live/LiveProvider';
@@ -58,7 +59,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
   const statuses = m.lessons;
   const current = currentLesson(statuses);
   const firstOpen = LESSONS[current - 1].exercises.findIndex((_, i) => !statuses[current - 1].passedExercises.includes(i + 1)) + 1 || 1;
-  const weak = weakKeys(ctx.results.slice(0, 30));
+  const weak = weakKeys(countable(ctx.results, ctx.settings.minAccuracy).slice(0, 30));
   const g = ctx.group;
 
   return (
@@ -117,7 +118,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
 
           <section className="card stack" aria-labelledby="h-ultimas">
             <h2 id="h-ultimas">Tus últimas prácticas</h2>
-            <RecentResults results={ctx.results.slice(0, 5)} />
+            <RecentResults results={ctx.results.slice(0, 5)} minAccuracy={ctx.settings.minAccuracy} />
           </section>
         </>
       )}

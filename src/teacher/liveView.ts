@@ -1,6 +1,6 @@
 import type { PracticeResult } from '../data/practice';
 import { isoToMadrid } from '../lib/madrid';
-import { PASS_ACCURACY } from '../practice/lessons';
+import { counts, DEFAULT_MIN_ACCURACY } from '../practice/quality';
 import type { LiveActivity, LiveExercise, LiveStatus } from '../live/types';
 
 /** Lo que llega por el canal lo escribe un alumno: se comprueba la forma antes de usarlo. */
@@ -18,11 +18,11 @@ export function isToday(iso: string, today: string): boolean {
 }
 
 /** Ejercicios de hoy: los guardados antes de la sesión en vivo y los de la sesión. Sin sesión, solo los guardados. */
-export function todayExercises(status: LiveStatus | null, savedToday: PracticeResult[]): LiveExercise[] {
+export function todayExercises(status: LiveStatus | null, savedToday: PracticeResult[], minAccuracy = DEFAULT_MIN_ACCURACY): LiveExercise[] {
   const before = savedToday
     .filter((r) => !status || Date.parse(r.createdAt) < status.sessionStartedAt)
     .map((r): LiveExercise => ({
-      title: r.title, ppm: Math.round(r.ppm), errors: r.errors, passed: r.accuracy >= PASS_ACCURACY,
+      title: r.title, ppm: Math.round(r.ppm), errors: r.errors, passed: counts(r, minAccuracy),
       ...(r.source === 'lesson' ? { lesson: r.lessonNumber, exercise: r.exerciseNumber } : {}), at: Date.parse(r.createdAt),
     }));
   return [...before, ...(status?.exercisesToday ?? [])].sort((a, b) => a.at - b.at);

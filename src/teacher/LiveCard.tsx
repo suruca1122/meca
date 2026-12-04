@@ -47,7 +47,7 @@ export default function LiveCard({ student, status, state, now, best, config, ex
       )}
       {alerts.length > 0 && (
         <ul className="plain-list live-alerts">
-          {alerts.map((a) => <li key={a.text} className={a.tone === 'good' ? 'ok' : 'error'}>{a.tone === 'good' ? '★ ' : '⚠ '}{a.text}</li>)}
+          {alerts.map((a) => <li key={a.text} className={a.tone === 'good' ? 'ok' : a.tone === 'bad' ? 'error alert-bad' : 'error'}>{a.tone === 'good' ? '★ ' : '⚠ '}{a.text}</li>)}
         </ul>
       )}
       <button type="button" className="btn" onClick={onOpen}>Ver sesión</button>

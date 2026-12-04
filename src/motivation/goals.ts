@@ -3,12 +3,14 @@ import type { Goal } from '../data/motivation';
 import type { PracticeResult } from '../data/practice';
 import { formatDuration } from '../lib/format';
 import { lessonProgress } from '../practice/progress';
+import { countable, DEFAULT_MIN_ACCURACY } from '../practice/quality';
 import { madridDay } from './streak';
 
 export type GoalProgress = { goal: Goal; value: number; target: number; done: boolean; expired: boolean; label: string };
 
-/** Progreso de un objetivo con las prácticas hechas entre `startsOn` y `dueOn` (días de Madrid). */
-export function goalProgress(goal: Goal, results: PracticeResult[], unlockedUpTo: number, today: string): GoalProgress {
+/** Progreso de un objetivo con las prácticas que cuentan hechas entre `startsOn` y `dueOn` (días de Madrid). */
+export function goalProgress(goal: Goal, all: PracticeResult[], unlockedUpTo: number, today: string, minAccuracy = DEFAULT_MIN_ACCURACY): GoalProgress {
+  const results = countable(all, minAccuracy);
   const inside = results.filter((r) => { const d = madridDay(r.createdAt); return d >= goal.startsOn && d <= goal.dueOn; });
   let value: number;
   let label: string;
@@ -20,7 +22,7 @@ export function goalProgress(goal: Goal, results: PracticeResult[], unlockedUpTo
     label = `${value} / ${goal.target} PPM`;
   } else {
     const upToDue = results.filter((r) => madridDay(r.createdAt) <= goal.dueOn);
-    value = lessonProgress(upToDue, unlockedUpTo).slice(0, goal.target).filter((l) => l.state === 'passed').length;
+    value = lessonProgress(upToDue, unlockedUpTo, minAccuracy).slice(0, goal.target).filter((l) => l.state === 'passed').length;
     label = `${value} / ${goal.target}`;
   }
   const done = value >= goal.target;

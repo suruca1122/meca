@@ -8,7 +8,7 @@ export const group = { id: 'g1', level: 'medio', number: 1, name: '1º GM Gesti�
 export function studentCtx(over: Partial<StudentContext> = {}): StudentContext {
   return {
     group, gradeConfig: defaultConfig('medio', 2), results: [], unlockedUpTo: 1, texts: [], exams: [],
-    settings: { comparison: 'improvement', showCars: false }, goals: [], avatar: null, evaluationName: '2ª evaluación',
+    settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.9 }, goals: [], avatar: null, evaluationName: '2ª evaluación',
     period: { from: '2027-01-08', to: '2027-03-20' }, board: [], games: [], gameBoard: [], ...over,
   };
 }

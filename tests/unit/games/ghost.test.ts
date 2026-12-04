@@ -36,3 +36,10 @@ test('velocidad del fantasma: récord del juego, si no la mejor práctica, si no
   expect(ghostPpmFor([], [pr('2026-12-01T10:00:00Z', { ppm: 110.5 })])).toBe(111);
   expect(ghostPpmFor([], [])).toBe(60);
 });
+
+test('el fantasma ignora las prácticas por debajo de la precisión mínima', () => {
+  const rs = [pr('2026-12-01T10:00:00Z', { ppm: 743, accuracy: 0.1 }), pr('2026-12-01T11:00:00Z', { ppm: 100, accuracy: 0.95 })];
+  expect(ghostPpmFor([], rs)).toBe(100);
+  expect(ghostPpmFor([], rs.slice(0, 1))).toBe(60);
+  expect(ghostPpmFor([], [pr('2026-12-01T10:00:00Z', { ppm: 120, accuracy: 0.85 })], 0.8)).toBe(120);
+});

@@ -5,6 +5,8 @@ import { listEvaluations, type EvaluationConfig } from '../data/grading';
 import type { Group } from '../data/groups';
 import { listStudents, type Person } from '../data/people';
 import { listGames, type GameResult } from '../data/games';
+import { getGroupSettings, type GroupSettings } from '../data/motivation';
+import { countable, DEFAULT_MIN_ACCURACY, isAnomalous } from '../practice/quality';
 import { getGroupUnlock, listResultsOfStudents, listUnlocks, type PracticeResult } from '../data/practice';
 import { formatDayMonth } from '../lib/format';
 import { downloadXlsx, type Sheet } from '../lib/xlsx';
@@ -24,6 +26,8 @@ import StudentsTable, { type OverviewRow } from './StudentsTable';
 export type OverviewData = {
   group: Group; evaluations: EvaluationConfig[]; evaluation: EvaluationConfig;
   students: Person[]; results: PracticeResult[]; unlocks: Record<string, number>; groupUnlock: number; goals: Goal[];
+  /** Ajustes del grupo (precisión mínima). Sin ellos, los de por defecto. */
+  settings?: GroupSettings;
   /** Partidas de minijuegos (para el nivel de piloto). */
   games?: GameResult[];
   /** Exámenes de la evaluación actual y sus filas por examen. */
@@ -41,15 +45,16 @@ export async function loadOverview(group: Group): Promise<OverviewData> {
   const [evaluations, students] = await Promise.all([listEvaluations(group.id), listStudents(group.id)]);
   const evaluation = currentEvaluation(evaluations, todayInMadrid())!;
   const ids = students.map((s) => s.id);
-  const [results, unlocks, groupUnlock, goals, ex, games] = await Promise.all([
+  const [results, unlocks, groupUnlock, goals, ex, games, settings] = await Promise.all([
     ids.length ? listResultsOfStudents(ids) : Promise.resolve([]),
     ids.length ? listUnlocks(ids) : Promise.resolve({}),
     getGroupUnlock(group.id),
     listGoals(group.id),
     loadEvaluationExams(evaluation, students),
     listGames(ids),
+    getGroupSettings(group.id),
   ]);
-  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, goals, games, ...ex };
+  return { group, evaluations, evaluation, students, results, unlocks, groupUnlock, goals, games, settings, ...ex };
 }
 
 type Props = {
@@ -98,7 +103,10 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
     const closed = data.exams.filter((e) => Date.parse(e.closesAt) < now);
     const last = lastExam(data.exams, now);
     const lastRows = last ? data.examRows[last.id] ?? [] : null;
-    const byStudent = (id: string) => data.results.filter((r) => r.studentId === id);
+    // Solo cuentan las prácticas que llegan a la precisión mínima; las anómalas se avisan aunque no cuenten.
+    const min = data.settings?.minAccuracy ?? DEFAULT_MIN_ACCURACY;
+    const counted = countable(data.results, min);
+    const byStudent = (id: string) => counted.filter((r) => r.studentId === id);
     const rows: OverviewRow[] = data.students.map((s) => {
       const mine = byStudent(s.id);
       const st = studentStats(mine, period);
@@ -107,7 +115,8 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         student: s,
         exam: examRow?.grade != null ? formatGrade(examRow.grade) : examRow?.status === 'absent' ? 'No presentado' : '—',
         bestPpm: st.bestPpm, errorRate: st.errorRate, practiceMs: st.practiceMs,
-        lesson: currentLesson(lessonProgress(mine, effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock))),
+        lesson: currentLesson(lessonProgress(mine, effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock), min)),
+        review: data.results.filter((r) => r.studentId === s.id && inPeriod(r.createdAt, period) && isAnomalous(r)).length,
         state: studentState({
           results: mine.filter((r) => !courseStart || isoToMadrid(r.createdAt).date >= courseStart),
           examRows: closed.map((e) => data.examRows[e.id]?.find((r) => r.student.id === s.id)).filter((r): r is StudentExamRow => !!r),
@@ -131,7 +140,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
       const period = evaluationPeriod(ev, view.courseStart);
       const practice = view.rows.map((r) => ({
         student: r.student, lesson: r.lesson, state: r.state,
-        stats: studentStats(data.results.filter((x) => x.studentId === r.student.id), period),
+        stats: studentStats(countable(data.results, data.settings?.minAccuracy).filter((x) => x.studentId === r.student.id), period),
       }));
       download(exportFileName(data.group, ev), groupWorkbook({ evaluation: ev, students: data.students, exams: ex.exams, examRows: ex.examRows, practice }));
       setExporting(null);
@@ -175,7 +184,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         {student && (
           <StudentAside student={student} config={ev.config}
             level={pilotLevel(data.results.filter((r) => r.studentId === student.id), data.goals, effectiveUnlock(data.unlocks[student.id] ?? 1, data.groupUnlock), todayInMadrid(),
-              (data.games ?? []).filter((g) => g.studentId === student.id)).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
+              (data.games ?? []).filter((g) => g.studentId === student.id), data.settings?.minAccuracy).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}
       </div>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { vi } from 'vitest';
 import { defaultConfig } from '@shared/grade';
@@ -13,7 +13,7 @@ let live = createLiveSession();
 beforeEach(() => { live = createLiveSession(); });
 
 const ctx: StudentContext = { group: null, gradeConfig: defaultConfig('medio', 1), results: [], unlockedUpTo: 1, texts: [], exams: [],
-  settings: { comparison: 'improvement', showCars: false }, goals: [], avatar: null, evaluationName: null, period: { from: null, to: null }, board: [], games: [], gameBoard: [] };
+  settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.9 }, goals: [], avatar: null, evaluationName: null, period: { from: null, to: null }, board: [], games: [], gameBoard: [] };
 
 function setup(path: string, save = vi.fn().mockResolvedValue('saved')) {
   render(
@@ -106,4 +106,25 @@ test('«Salir» vuelve al inicio del alumno sin guardar nada', async () => {
   fireEvent.click(screen.getByRole('link', { name: 'Salir de la práctica' }));
   expect(await screen.findByText('Inicio del alumno')).toBeInTheDocument();
   expect(save).not.toHaveBeenCalled();
+});
+
+test('por debajo de la precisión mínima: no cuenta, se explica y no hay celebración', async () => {
+  const save = setup('/alumno/leccion/1/1');
+  const text = LESSONS[0].exercises[0].text;
+  await typeAll('x'.repeat(text.length));
+  await waitFor(() => expect(save).toHaveBeenCalledTimes(1)); // se guarda igualmente: el profesor la ve
+  expect(await screen.findByText(
+    'Esta práctica no cuenta: no suma PPM, trofeos ni XP y no supera el ejercicio. Tu precisión ha sido del 0 % y necesitas al menos un 90 %. Escribe con calma: la velocidad llega sola.',
+  )).toBeInTheDocument();
+  expect(screen.queryByRole('dialog', { name: '¡Enhorabuena!' })).not.toBeInTheDocument();
+  expect(live.snapshot('a').exercisesToday[0]).toMatchObject({ passed: false });
+});
+
+test('el resultado y la barra en directo muestran las PPM netas', async () => {
+  setup('/alumno/leccion/1/1');
+  await screen.findByRole('application', { name: 'Zona de escritura' });
+  expect(screen.getByText('PPM netas')).toBeInTheDocument();
+  await typeAll(LESSONS[0].exercises[0].text);
+  const result = await screen.findByRole('region', { name: 'Resultado' });
+  expect(within(result).getByText('PPM netas')).toBeInTheDocument();
 });

@@ -15,13 +15,18 @@ import { groupCode } from '../lib/format';
 import { madridToIso, todayInMadrid } from '../lib/madrid';
 import { supabase } from '../lib/supabase';
 import { currentConfig } from '../practice/estimate';
-import { PASS_ACCURACY } from '../practice/lessons';
+import { getGroupSettings, type GroupSettings } from '../data/motivation';
+import { counts, DEFAULT_MIN_ACCURACY } from '../practice/quality';
 import AppShell from '../ui/AppShell';
 import LiveCard from './LiveCard';
 import LiveSheet from './LiveSheet';
 import { isLiveStatus, isToday, todayExercises } from './liveView';
 
-export type LiveData = { group: Group; students: Person[]; config: GradeConfig; results: PracticeResult[] };
+export type LiveData = {
+  group: Group; students: Person[]; config: GradeConfig; results: PracticeResult[];
+  /** Ajustes del grupo (precisión mínima). Sin ellos, los de por defecto. */
+  settings?: GroupSettings;
+};
 export type WatchConn = { onStatus: (cb: (s: LiveStatus) => void) => void; close: () => void };
 
 const REFRESH_SAVED_MS = 60_000;
@@ -29,9 +34,9 @@ const REFRESH_SAVED_MS = 60_000;
 export async function loadLive(groupId: string): Promise<LiveData | null> {
   const group = await getGroup(groupId);
   if (!group) return null;
-  const [students, evaluations] = await Promise.all([listStudents(groupId), listEvaluations(groupId)]);
+  const [students, evaluations, settings] = await Promise.all([listStudents(groupId), listEvaluations(groupId), getGroupSettings(groupId)]);
   const results = await listResultsOfStudents(students.map((s) => s.id));
-  return { group, students, config: currentConfig(evaluations, todayInMadrid()), results };
+  return { group, students, config: currentConfig(evaluations, todayInMadrid()), results, settings };
 }
 
 /** Se une al canal del grupo y se anuncia como «watcher»: los alumnos empiezan a enviar su estado. */
@@ -100,15 +105,17 @@ export default function LivePage({ load = loadLive, open = openWatch, refreshSav
   const view = useMemo(() => {
     if (!data) return null;
     const today = todayInMadrid();
+    const min = data.settings?.minAccuracy ?? DEFAULT_MIN_ACCURACY;
     return data.students.map((student) => {
       const mine = data.results.filter((r) => r.studentId === student.id);
       const savedToday = mine.filter((r) => isToday(r.createdAt, today));
-      const before = mine.filter((r) => !isToday(r.createdAt, today));
+      // La mejor marca solo cuenta las prácticas que llegan a la precisión mínima.
+      const before = mine.filter((r) => !isToday(r.createdAt, today) && counts(r, min));
       const best = before.length ? Math.max(...before.map((r) => r.ppm)) : null;
       const status = statuses[student.id] ?? null;
       const state: CardState = cardState(status, now);
-      const exercises = todayExercises(state === 'offline' ? null : status, savedToday);
-      const alerts = status && state !== 'offline' ? liveAlerts({ ...status, exercisesToday: exercises }, { now, bestPpm: best, passAccuracy: PASS_ACCURACY }) : [];
+      const exercises = todayExercises(state === 'offline' ? null : status, savedToday, min);
+      const alerts = status && state !== 'offline' ? liveAlerts({ ...status, exercisesToday: exercises }, { now, bestPpm: best, passAccuracy: min }) : [];
       return { student, status, state, best, savedToday, exercises, alerts };
     });
   }, [data, statuses, now]);
@@ -127,7 +134,7 @@ export default function LivePage({ load = loadLive, open = openWatch, refreshSav
   const games = view.filter((v) => v.state === 'game');
   const ppms = view.filter((v) => (v.state === 'typing' || v.state === 'exam') && v.status?.ppm != null && v.status.keystrokes > 0).map((v) => v.status!.ppm!);
   const ppmMean = ppms.length ? Math.round(ppms.reduce((a, b) => a + b, 0) / ppms.length) : null;
-  const needs = view.filter((v) => v.alerts.some((a) => a.tone === 'warn'));
+  const needs = view.filter((v) => v.alerts.some((a) => a.tone !== 'good'));
   const shown = filter === 'attention' ? needs : filter === 'offline' ? view.filter((v) => v.state === 'offline') : view;
   const allAlerts = view.flatMap((v) => v.alerts.map((a) => ({ ...a, who: v.student.fullName })));
   const sel = view.find((v) => v.student.id === openId);
@@ -169,7 +176,7 @@ export default function LivePage({ load = loadLive, open = openWatch, refreshSav
         <div className="card live-alerts-strip">
           <strong>Avisos:</strong>{' '}
           {allAlerts.length === 0 ? <span className="muted">ninguno ahora mismo.</span> : allAlerts.map((a, i) => (
-            <span key={`${a.who}-${a.text}`} className={a.tone === 'good' ? 'ok' : 'error'}>{`${i ? ' · ' : ''}${a.who}: ${a.text}`}</span>
+            <span key={`${a.who}-${a.text}`} className={a.tone === 'good' ? 'ok' : a.tone === 'bad' ? 'error alert-bad' : 'error'}>{`${i ? ' · ' : ''}${a.who}: ${a.text}`}</span>
           ))}
         </div>
         {shown.length === 0 ? <p className="muted">Ningún alumno en este filtro.</p> : (

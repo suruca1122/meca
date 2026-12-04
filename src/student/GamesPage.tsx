@@ -15,7 +15,7 @@ export default function GamesPage({ load = loadStudentContext }: { load?: () => 
   const [ctx, setCtx] = useState<StudentContext | null>(null);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { load().then(setCtx).catch((e) => setError(toSpanishError(e))); }, [load]);
-  const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo) : []), [ctx]);
+  const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.settings.minAccuracy) : []), [ctx]);
   const best = useMemo(() => (ctx ? bestScores(ctx.games) : {}), [ctx]);
 
   return (

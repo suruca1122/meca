@@ -11,10 +11,11 @@ import { WithAuth, profile } from './auth-test-utils';
 const goal: Goal = { id: 'go1', groupId: 'g1', title: 'Llegar a 120 PPM', kind: 'ppm', target: 120, startsOn: '2027-02-01', dueOn: '2027-03-01', rewardKind: 'xp', rewardValue: '200' };
 const st = (id: string, fullName: string) => ({ id, fullName, username: id, active: true });
 
-function setup(remove = vi.fn().mockResolvedValue(undefined)) {
+function setup(remove = vi.fn().mockResolvedValue(undefined), over: Partial<GoalsData> = {}) {
   const data: GoalsData = {
     group, goals: [goal], students: [st('a', 'Ana Ruiz'), st('b', 'Pablo Sanz')], unlocks: {}, groupUnlock: 1,
     results: [pr('2027-02-05T10:00:00Z', { studentId: 'a', ppm: 125 }), pr('2027-02-05T10:00:00Z', { studentId: 'b', ppm: 90 })],
+    ...over,
   };
   render(
     <MemoryRouter initialEntries={['/profesor/grupo/g1/objetivos']}>
@@ -45,4 +46,16 @@ test('borrar pide confirmación', async () => {
   expect(screen.getByText('¿Borrar el objetivo «Llegar a 120 PPM»? Los alumnos dejarán de verlo.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Sí, borrar' }));
   expect(remove).toHaveBeenCalledWith('go1');
+});
+
+test('las prácticas por debajo de la precisión mínima del grupo no cumplen objetivos', async () => {
+  const results = [pr('2027-02-05T10:00:00Z', { studentId: 'a', ppm: 125, accuracy: 0.85 })];
+  setup(undefined, { results });
+  expect(await screen.findByRole('article', { name: 'Llegar a 120 PPM' })).toHaveTextContent('Lo han conseguido: 0 / 2');
+});
+
+test('con un mínimo del 80 % sí cuenta la práctica al 85 %', async () => {
+  const results = [pr('2027-02-05T10:00:00Z', { studentId: 'a', ppm: 125, accuracy: 0.85 })];
+  setup(undefined, { results, settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8 } });
+  expect(await screen.findByRole('article', { name: 'Llegar a 120 PPM' })).toHaveTextContent('Lo han conseguido: 1 / 2');
 });

@@ -31,9 +31,9 @@ beforeAll(async () => {
 });
 
 test('ajustes por defecto y guardados por el profesor', async () => {
-  expect(await getGroupSettings(groupId, ana)).toEqual({ comparison: 'improvement', showCars: false });
-  await saveGroupSettings(groupId, { comparison: 'ppm', showCars: true }, teacher);
-  expect(await getGroupSettings(groupId, ana)).toEqual({ comparison: 'ppm', showCars: true });
+  expect(await getGroupSettings(groupId, ana)).toEqual({ comparison: 'improvement', showCars: false, minAccuracy: 0.9 });
+  await saveGroupSettings(groupId, { comparison: 'ppm', showCars: true, minAccuracy: 0.85 }, teacher);
+  expect(await getGroupSettings(groupId, ana)).toEqual({ comparison: 'ppm', showCars: true, minAccuracy: 0.85 });
 });
 
 test('objetivos: el profesor los crea, edita y borra; el alumno los ve', async () => {

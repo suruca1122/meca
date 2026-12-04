@@ -27,16 +27,23 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [minText, setMinText] = useState('');
 
   useEffect(() => {
-    load(groupId).then((d) => { setData(d); setDraft(d.settings); }, (e) => setError(toSpanishError(e)));
+    load(groupId).then((d) => { setData(d); setDraft(d.settings); setMinText(String(Math.round(d.settings.minAccuracy * 100))); }, (e) => setError(toSpanishError(e)));
   }, [groupId, load]);
 
   async function onSave() {
     if (!draft) return;
-    setBusy(true); setError(null); setNotice(null);
+    setError(null); setNotice(null);
+    const min = Number(minText);
+    if (!Number.isInteger(min) || min < 80 || min > 98) {
+      setError('La precisión mínima tiene que estar entre el 80 % y el 98 %.');
+      return;
+    }
+    setBusy(true);
     try {
-      await save(groupId, draft);
+      await save(groupId, { ...draft, minAccuracy: min / 100 });
       setNotice('Ajustes guardados.');
     } catch (e) {
       setError(toSpanishError(e));
@@ -70,6 +77,18 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
               <span>Mostrar los coches de los compañeros en la carrera</span>
             </label>
             <p className="muted small">Los compañeros aparecen con su nombre y la inicial del apellido. Nada de esto cuenta para la nota.</p>
+          </section>
+          <section className="card stack">
+            <h2>Precisión mínima</h2>
+            <label className="field" style={{ maxWidth: 220 }}>
+              <span>Precisión mínima (%)</span>
+              <input type="number" min={80} max={98} step={1} value={minText} onChange={(e) => setMinText(e.target.value)} />
+            </label>
+            <p className="muted small">
+              Con menos precisión, la práctica no supera el ejercicio y no cuenta para las PPM, la carrera, el ranking, los trofeos,
+              la XP ni los objetivos. El profesor la sigue viendo en el historial. Por defecto, 90 %.
+            </p>
+            <p className="small warn-text">Subir el mínimo puede quitar trofeos y récords ya conseguidos, porque se vuelven a calcular con el nuevo valor.</p>
             {notice && <p role="status" className="ok">{notice}</p>}
             <div><button type="button" className="btn btn-primary" disabled={busy} onClick={onSave}>Guardar</button></div>
           </section>

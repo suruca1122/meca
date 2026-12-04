@@ -311,3 +311,8 @@ tr.selected td { background: color-mix(in srgb, var(--accent) 10%, transparent);
 .office-tray { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .office-tray .office-doc { transform: rotate(-1deg); }
 .office-tray .office-doc:nth-child(even) { transform: rotate(1deg); }
+.warn-text { color: var(--err); }
+tr.row-bad td { background: color-mix(in srgb, var(--err) 10%, transparent); }
+.bad-text { color: var(--err); }
+.alert-bad { font-weight: 700; }
+.tag { white-space: nowrap; }

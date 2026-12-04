@@ -46,7 +46,7 @@ test('con prácticas y un objetivo con trofeo', async () => {
 });
 
 test('sin comparación no hay ranking', async () => {
-  setup(studentCtx({ settings: { comparison: 'none', showCars: false } }));
+  setup(studentCtx({ settings: { comparison: 'none', showCars: false, minAccuracy: 0.9 } }));
   await screen.findByText('PILOTO · NIVEL 1');
   expect(screen.queryByRole('heading', { name: /Ranking/ })).not.toBeInTheDocument();
 });

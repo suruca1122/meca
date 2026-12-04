@@ -28,7 +28,7 @@ function buildGame(id: GameId, chars: Set<string>, p: Shell): ReactNode {
     case 'rain': return <GameShell key={id} game={id} {...p} model={rainGame(gameWords(chars))} render={(s) => <RainView s={s} />} />;
     case 'defense': return <GameShell key={id} game={id} {...p} model={defenseGame(gameWords(chars))} render={(s) => <DefenseView s={s} />} />;
     case 'ghost': return (
-      <GameShell key={id} game={id} {...p} model={ghostGame(gameWords(chars), ghostPpmFor(p.ctx.games, p.ctx.results))}
+      <GameShell key={id} game={id} {...p} model={ghostGame(gameWords(chars), ghostPpmFor(p.ctx.games, p.ctx.results, p.ctx.settings.minAccuracy))}
         render={(s) => <GhostView s={s} avatar={p.ctx.avatar} />} />
     );
     case 'office': return <GameShell key={id} game={id} {...p} model={officeGame(officeDocs(chars))} render={(s) => <OfficeView s={s} />} />;
@@ -44,7 +44,7 @@ export default function GamePage({ load = loadStudentContext }: { load?: () => P
   const [seed] = useState(() => Date.now() % 1_000_000);
   useEffect(() => { load().then(setCtx).catch((e) => setError(toSpanishError(e))); }, [load]);
   const info = GAMES.find((g) => g.id === game);
-  const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo) : []), [ctx]);
+  const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.settings.minAccuracy) : []), [ctx]);
   // Las teclas se fijan al cargar: no cambian a mitad de partida aunque se guarde una.
   const chars = useMemo(() => openChars(lessons), [lessons.map((l) => l.state).join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const onSaved = (g: GameResult) => setCtx((c) => (c ? { ...c, games: [...c.games, g] } : c));

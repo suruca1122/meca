@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { savePractice, type NewPractice, type PracticeResult } from '../data/practice';
 import { toSpanishError } from '../lib/errors';
-import { LESSONS, PASS_ACCURACY } from '../practice/lessons';
+import { LESSONS } from '../practice/lessons';
+import { countable, counts } from '../practice/quality';
 import { lessonProgress } from '../practice/progress';
 import { buildReinforcement, weakKeys } from '../practice/reinforcement';
 import { achievementsOf, snapshotOf, type Achievement } from '../motivation/celebrate';
@@ -40,7 +41,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
 
   const lessonNo = Number(params.lesson);
   const exerciseNo = Number(params.exercise);
-  const progress = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo) : []), [ctx]);
+  const progress = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.settings.minAccuracy) : []), [ctx]);
 
   const problem = useMemo((): string | null => {
     if (!ctx) return null;
@@ -50,7 +51,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       if (progress[lessonNo - 1].state === 'locked') return 'Esta lección aún está cerrada.';
     }
     if (mode === 'text' && !ctx.texts.some((t) => t.id === params.textId)) return 'Este texto no está disponible.';
-    if (mode === 'reinforcement' && weakKeys(ctx.results.slice(0, 30)).length < 2) return 'Aún no hay datos suficientes: practica unas lecciones.';
+    if (mode === 'reinforcement' && weakKeys(countable(ctx.results, ctx.settings.minAccuracy).slice(0, 30)).length < 2) return 'Aún no hay datos suficientes: practica unas lecciones.';
     return null;
   }, [ctx, mode, lessonNo, exerciseNo, progress, params.textId]);
 
@@ -69,7 +70,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       const t = ctx.texts.find((x) => x.id === params.textId)!;
       return { title: t.title, subtitle: `Texto de ${t.ownerName || 'tu profesor/a'}`, text: t.body, base: { source: 'custom', customTextId: t.id }, titleForSave: t.title };
     }
-    const keys = weakKeys(ctx.results.slice(0, 30));
+    const keys = weakKeys(countable(ctx.results, ctx.settings.minAccuracy).slice(0, 30));
     return {
       title: `Refuerzo: ${keys.join(' ')}`, subtitle: 'Palabras con las teclas que más fallas',
       text: buildReinforcement(keys, WORDS, seed), base: { source: 'reinforcement' }, titleForSave: `Refuerzo: teclas ${keys.join(', ')}`,
@@ -90,7 +91,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
     const acc = r.keystrokes ? (r.keystrokes - r.errors) / r.keystrokes : 0;
     const tell = (lessonPassed: boolean) => live.exerciseDone({
       title: exercise.titleForSave, ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 60_000) / r.durationMs) : 0, errors: r.errors,
-      passed: acc >= PASS_ACCURACY, ...(mode === 'lesson' ? { lesson: lessonNo, exercise: exerciseNo } : {}), ...(lessonPassed ? { lessonPassed } : {}),
+      passed: counts({ accuracy: acc }, ctx.settings.minAccuracy), ...(mode === 'lesson' ? { lesson: lessonNo, exercise: exerciseNo } : {}), ...(lessonPassed ? { lessonPassed } : {}),
     });
     try {
       const status = await save(p);
@@ -99,7 +100,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
         ...p, accuracy, id: `local-${Date.now()}`, studentId: '', createdAt: new Date().toISOString(),
         ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 600_000) / r.durationMs) / 10 : 0,
       };
-      const after = lessonProgress([...ctx.results, saved], ctx.unlockedUpTo);
+      const after = lessonProgress([...ctx.results, saved], ctx.unlockedUpTo, ctx.settings.minAccuracy);
       const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
       tell(passedNow);
       setDone({ r, status, passedNow });
@@ -145,6 +146,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       {exercise && done && (
         <ResultPanel
           keystrokes={done.r.keystrokes} errors={done.r.errors} durationMs={done.r.durationMs} gradeConfig={ctx!.gradeConfig}
+          minAccuracy={ctx!.settings.minAccuracy} lesson={mode === 'lesson'}
           message={
             <>
               {done.passedNow && <p className="ok">{`¡Lección ${lessonNo} superada!`}</p>}
