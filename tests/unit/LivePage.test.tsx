@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { vi } from 'vitest';
@@ -39,7 +39,12 @@ function setup(results: PracticeResult[] = []) {
       <Routes><Route path="/profesor/grupo/:groupId/en-clase" element={<LivePage load={load} open={open} />} /></Routes>
     </MemoryRouter>,
   );
-  return { send: (s: LiveStatus) => act(() => emit(s)), open, close, view };
+  // Espera a que el efecto haya abierto el canal antes de emitir (con la máquina cargada puede tardar).
+  const send = async (s: LiveStatus) => {
+    await waitFor(() => expect(open).toHaveBeenCalled());
+    act(() => emit(s));
+  };
+  return { send, open, close, view };
 }
 
 const card = (name: string) => screen.getByRole('article', { name });
@@ -48,8 +53,8 @@ test('muestra resumen y tarjetas al recibir estados', async () => {
   const { send, open } = setup([res('lucia', new Date(Date.now() - 40 * 86_400_000).toISOString(), 140)]);
   expect(await screen.findByRole('heading', { name: 'En clase ahora' })).toBeInTheDocument();
   expect(open).toHaveBeenCalledWith('g1', 't1');
-  send(status('lucia'));
-  send(status('marcos', { lastKeyAt: Date.now() - 90_000, ppm: 80 }));
+  await send(status('lucia'));
+  await send(status('marcos', { lastKeyAt: Date.now() - 90_000, ppm: 80 }));
   expect(screen.getByText(/EN VIVO · actualizado hace \d+ s/)).toBeInTheDocument();
   expect(screen.getByRole('group', { name: 'Conectados' })).toHaveTextContent('2 / 3');
   expect(screen.getByRole('group', { name: 'Escribiendo ahora' })).toHaveTextContent('1');
@@ -71,15 +76,15 @@ test('muestra resumen y tarjetas al recibir estados', async () => {
 test('ignora estados de alumnos de otros grupos', async () => {
   const { send } = setup();
   await screen.findByRole('heading', { name: 'En clase ahora' });
-  send(status('intruso'));
+  await send(status('intruso'));
   expect(screen.getByRole('group', { name: 'Conectados' })).toHaveTextContent('0 / 3');
 });
 
 test('filtro necesitan atención', async () => {
   const { send } = setup();
   await screen.findByRole('heading', { name: 'En clase ahora' });
-  send(status('lucia'));
-  send(status('marcos', { lastKeyAt: Date.now() - 4 * MIN - 5000 }));
+  await send(status('lucia'));
+  await send(status('marcos', { lastKeyAt: Date.now() - 4 * MIN - 5000 }));
   expect(screen.getByText('Avisos:').parentElement).toHaveTextContent('Marcos Ruiz: sin escribir desde hace 4 minutos');
   await userEvent.click(screen.getByRole('button', { name: 'Necesitan atención' }));
   expect(screen.getAllByRole('article').map((a) => a.getAttribute('aria-label'))).toEqual(['Marcos Ruiz']);
@@ -105,7 +110,7 @@ test('al pulsar una tarjeta abre la ficha de la sesión', async () => {
   const { send } = setup([res('lucia', new Date(Date.now() - 40 * 86_400_000).toISOString(), 130)]);
   await screen.findByRole('heading', { name: 'En clase ahora' });
   const now = Date.now();
-  send(status('lucia', {
+  await send(status('lucia', {
     ppmSamples: [{ at: now - 3 * MIN, ppm: 100 }, { at: now - 2 * MIN, ppm: 112 }, { at: now - MIN, ppm: 120 }],
     exercisesToday: [{ title: 'Lección 8 · ej. 2', ppm: 118, errors: 4, passed: true, lesson: 8, exercise: 2, at: now - 5 * MIN }],
   }));

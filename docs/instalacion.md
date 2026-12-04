@@ -86,6 +86,22 @@ Entra como administrador y pulsa **Valores de la nota**. Para cada nivel (FP Bá
 - Para llevar los valores nuevos a grupos que ya existen, usa **Aplicar a grupos que ya existen**. Los grupos que su profesor ha cambiado aparecen como «Cambiado por el profesor» y no se marcan solos.
 - La nota de un examen solo la ve el profesor, salvo que él decida mostrarla a los alumnos en ese examen.
 
+### 4 ter. Al empezar el curso: fechas de las evaluaciones
+
+Cada profesor, en su grupo, abre **Configuración de la nota** y, en cada evaluación, rellena **Empieza** y **Termina** en el apartado «Fechas de la Nª evaluación». Con las fechas, el programa sabe qué evaluación está en curso: la usa el panel del grupo, la nota estimada y la exportación a Excel. Si dos evaluaciones se pisan, avisa, pero deja guardar.
+
+Sin fechas, el programa toma la 1ª evaluación como la actual.
+
+### 4 quater. Panel del grupo, «En clase ahora» y Excel
+
+- **Alumnos y progreso** (al entrar en un grupo): resumen del grupo (media del último examen, aprobados, PPM media y quién lleva 7 días sin practicar) y una fila por alumno con su estado: «Al día», «Estancado», «No practica» o «Falta examen». Al pulsar el nombre se abre su ficha; desde ella, **Ver examen corregido e historial completo** lleva a la ficha completa.
+- **En clase ahora**: lo que hace cada alumno en este momento (lección y ejercicio, PPM, precisión, avisos como «sin escribir desde hace 4 minutos» o «¡Nuevo récord personal!»). Sirve en el aula y cuando practican en casa.
+- **Exportar a Excel** (botón del panel): eliges la evaluación y baja un archivo con dos hojas, «Notas» y «Práctica». Las notas van como números, para poder calcular con ellas.
+
+**Cuánto gasta «En clase ahora» del plan gratuito.** Los alumnos solo envían su estado mientras un profesor o el administrador tiene abierta esa vista del grupo: un mensaje pequeño cada 10 segundos por alumno, y otro al empezar o terminar un ejercicio. Una clase de 25 alumnos mirada durante una hora son unos 20.000 mensajes (Supabase cuenta cada mensaje al enviarse y al recibirse). El plan gratuito incluye 2 millones de mensajes al mes y 200 conexiones a la vez: unas 100 horas de clase mirada al mes, o unas 5 al día lectivo. Si el centro se acerca al límite, basta con cerrar «En clase ahora» cuando no se use. Si nadie mira, no se gasta nada. Los mensajes en vivo no se guardan.
+
+**Opcional, más seguridad en Realtime.** En Supabase, en **Project Settings → Realtime**, desactiva **Allow public access** (canales solo privados). Meca-Rey solo usa canales privados, protegidos con los permisos de cada grupo, así que no se pierde nada. Aun sin activarlo, un canal público con el mismo nombre no recibe los mensajes de la clase.
+
 ## 5. Publicar la web en Cloudflare Pages
 
 1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).
@@ -159,7 +175,7 @@ El plan gratuito no guarda copias que se puedan descargar. Más adelante el admi
 Necesitas Docker en marcha.
 
 ```bash
-npx supabase start            # base de datos, cuentas y API en local
+npx supabase start            # base de datos, cuentas, API y Realtime en local
 npx supabase functions serve  # en otra terminal: funciones del servidor
 npm test                      # pruebas unitarias
 npm run test:db               # permisos y reglas de la base de datos (pgTAP)

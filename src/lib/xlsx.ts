@@ -111,8 +111,9 @@ export function downloadXlsx(name: string, sheets: Sheet[]): void {
   const a = document.createElement('a');
   a.href = url;
   a.download = name.endsWith('.xlsx') ? name : `${name}.xlsx`;
+  a.style.display = 'none';
   document.body.append(a);
   a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // Quitarlo en el acto hace que Chrome olvide el nombre del archivo.
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1000);
 }

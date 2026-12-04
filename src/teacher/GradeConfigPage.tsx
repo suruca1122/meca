@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { formatGrade, progressionWarnings, type EvalMethod, type GradeConfig } from '@shared/grade';
 import { getGroup, type Group } from '../data/groups';
 import { listEvaluations, resetEvaluation, saveEvaluationConfig, type EvaluationConfig } from '../data/grading';
@@ -73,6 +73,12 @@ type Props = {
 export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluationConfig, reset = resetEvaluation, extras = (p) => <ExamsSection {...p} /> }: Props) {
   const { groupId = '' } = useParams();
   const [data, setData] = useState<Loaded | null>(null);
+  const { hash } = useLocation();
+  // «Exámenes» del menú del grupo: al cargar, baja hasta la sección.
+  const loaded = data !== null;
+  useEffect(() => {
+    if (loaded && hash === '#examenes') document.getElementById('examenes')?.scrollIntoView({ block: 'start' });
+  }, [loaded, hash]);
   const [tab, setTab] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [step, setStep] = useState<number | null>(null);
@@ -233,7 +239,7 @@ export default function GradeConfigPage({ load = defaultLoad, save = saveEvaluat
             </div>
           </div>
 
-          {extras?.({ group: data.group, evaluation, method: draft.method })}
+          <div id="examenes">{extras?.({ group: data.group, evaluation, method: draft.method })}</div>
         </div>
       )}
       {confirming && evaluation && (

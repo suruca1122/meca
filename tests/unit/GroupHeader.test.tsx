@@ -10,3 +10,8 @@ test('cabecera con código, nivel, profesor y fecha de creación', () => {
   expect(screen.getByRole('heading', { level: 1, name: '1º GM Gestión Administrativa' })).toBeInTheDocument();
   expect(screen.getByText('24 alumnos')).toBeInTheDocument();
 });
+
+test('sin el número de alumnos cuando el panel ya lo muestra', () => {
+  render(<GroupHeader group={g} showCount={false} />);
+  expect(screen.queryByText('24 alumnos')).not.toBeInTheDocument();
+});

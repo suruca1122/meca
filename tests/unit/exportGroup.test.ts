@@ -37,7 +37,7 @@ test('sin exámenes, la hoja de notas solo trae los alumnos', () => {
   expect(notas.rows).toEqual([['Alumno', 'Usuario', 'Nota final'], ['Ana Ruiz', 'aruiz', null]]);
 });
 
-test('el nombre del archivo lleva el grupo y la evaluación', () => {
+test('el nombre del archivo lleva el grupo y la evaluación, sin tildes (algunos navegadores las descartan)', () => {
   const g = { level: 'medio', number: 2 } as Group;
-  expect(exportFileName(g, evaluation)).toBe('Meca-Rey Medio 2 - 1ª evaluación.xlsx');
+  expect(exportFileName(g, evaluation)).toBe('Meca-Rey Medio 2 - 1a evaluacion.xlsx');
 });

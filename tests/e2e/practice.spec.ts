@@ -44,7 +44,7 @@ test('el profesor crea un texto, el alumno practica y el profesor abre lecciones
 
   // 1. La profesora crea un texto de práctica
   await login(page, tUser, 'clave-segura');
-  await page.getByRole('link', { name: 'Mis textos' }).click();
+  await page.getByRole('link', { name: 'Textos propios' }).click();
   await page.getByRole('button', { name: '+ Nuevo texto' }).click();
   const dlg = page.getByRole('dialog');
   await dlg.getByLabel('Título').fill('Correo de prueba');
@@ -76,7 +76,7 @@ test('el profesor crea un texto, el alumno practica y el profesor abre lecciones
   // 6. La profesora ve la lección del alumno y le abre hasta la 4
   await login(page, tUser, 'clave-segura');
   const row = page.getByRole('row', { name: /Jorge Alonso/ });
-  await expect(row.getByRole('cell', { name: '1', exact: true })).toBeVisible();
+  await expect(row.getByRole('cell', { name: '1 / 20', exact: true })).toBeVisible();
   await row.getByRole('button', { name: 'Abrir lecciones' }).click();
   await page.getByRole('dialog').getByLabel('Abrir hasta la lección').selectOption('4');
   await page.getByRole('dialog').getByRole('button', { name: 'Abrir' }).click();

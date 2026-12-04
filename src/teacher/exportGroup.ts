@@ -34,6 +34,8 @@ export function groupWorkbook({ evaluation, students, exams, examRows, practice 
   return [{ name: 'Notas', rows: notas }, { name: 'Práctica', rows: practica }];
 }
 
+/** Sin tildes ni «ª»: algunos navegadores descartan el nombre entero si los lleva y el archivo baja como «download». */
 export function exportFileName(group: Pick<Group, 'level' | 'number'>, evaluation: Pick<EvaluationConfig, 'name'>): string {
-  return `Meca-Rey ${groupCode(group.level, group.number)} - ${evaluation.name}.xlsx`;
+  const plain = (s: string) => s.replace(/ª/g, 'a').replace(/º/g, 'o').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\x20-\x7e]/g, '');
+  return `Meca-Rey ${plain(groupCode(group.level, group.number))} - ${plain(evaluation.name)}.xlsx`;
 }

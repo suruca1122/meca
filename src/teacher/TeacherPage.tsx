@@ -72,7 +72,7 @@ export default function TeacherPage() {
               <div className="card"><p>Ese grupo no existe o no es tuyo.</p></div>
             ) : (
               <>
-                <GroupHeader group={active} />
+                <GroupHeader group={active} showCount={false} />
                 <GroupOverview key={`${active.id}:${version}`} group={active} onAdd={() => setAdding(true)} />
               </>
             )}

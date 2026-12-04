@@ -103,7 +103,7 @@ test('exportar a Excel: elige la evaluación y descarga notas y práctica', asyn
   await userEvent.click(within(dialog).getByRole('button', { name: 'Descargar' }));
   expect(loadExams).not.toHaveBeenCalled();
   const [name, sheets] = download.mock.calls[0];
-  expect(name).toBe('Meca-Rey Medio 1 - 2ª evaluación.xlsx');
+  expect(name).toBe('Meca-Rey Medio 1 - 2a evaluacion.xlsx');
   expect(sheets[0].rows[0]).toEqual(['Alumno', 'Usuario', 'Examen 1', 'Nota final']);
   expect(sheets[0].rows[1]).toEqual(['Lucía García', 'lucia', 6.5, 6.5]);
   expect(sheets[1].rows[1].slice(0, 4)).toEqual(['Lucía García', 'lucia', 1, 138]);
@@ -115,6 +115,6 @@ test('exportar a Excel: elige la evaluación y descarga notas y práctica', asyn
   await userEvent.click(screen.getByRole('button', { name: 'Descargar' }));
   expect(loadExams).toHaveBeenCalledWith(evaluations[0], students);
   const [name1, sheets1] = download.mock.calls[1];
-  expect(name1).toBe('Meca-Rey Medio 1 - 1ª evaluación.xlsx');
+  expect(name1).toBe('Meca-Rey Medio 1 - 1a evaluacion.xlsx');
   expect(sheets1[1].rows[1].slice(0, 4)).toEqual(['Lucía García', 'lucia', 1, 100]);
 });

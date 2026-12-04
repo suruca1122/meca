@@ -14,10 +14,10 @@ const evals = (): EvaluationConfig[] => [1, 2, 3].map((n) => ({
   config: defaultConfig('medio', n), method: 'mean', customized: false,
 }));
 
-function setup(save = vi.fn().mockResolvedValue(undefined), reset = vi.fn().mockResolvedValue(undefined)) {
+function setup(save = vi.fn().mockResolvedValue(undefined), reset = vi.fn().mockResolvedValue(undefined), path = '/profesor/grupo/g1/nota') {
   const load = vi.fn().mockResolvedValue({ group, evaluations: evals() });
   render(
-    <MemoryRouter initialEntries={['/profesor/grupo/g1/nota']}>
+    <MemoryRouter initialEntries={[path]}>
       <WithAuth value={{ session: {} as never, profile: profile('teacher') }}>
         <Routes>
           <Route path="/profesor/grupo/:groupId/nota" element={<GradeConfigPage load={load} save={save} reset={reset} extras={() => null} />} />
@@ -97,4 +97,13 @@ test('volver a los valores del centro pide confirmación', async () => {
   await userEvent.click(within(dialog).getByRole('button', { name: 'Confirmar' }));
   expect(reset).toHaveBeenCalledWith('e1');
   await waitFor(() => expect(load).toHaveBeenCalledTimes(2));
+});
+
+test('«Exámenes» del menú del grupo lleva a la sección de exámenes', async () => {
+  const scroll = vi.fn();
+  Element.prototype.scrollIntoView = scroll;
+  setup(undefined, undefined, '/profesor/grupo/g1/nota#examenes');
+  await screen.findByRole('button', { name: 'Guardar configuración' });
+  expect(document.getElementById('examenes')).not.toBeNull();
+  expect(scroll).toHaveBeenCalled();
 });
