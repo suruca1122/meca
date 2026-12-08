@@ -78,7 +78,7 @@ test('reabrir llama a reopenExam con el motivo', async () => {
 test('mostrar la nota llama a setShowGrade y cambia el texto del estado', async () => {
   const { setShow } = setup();
   expect(await screen.findByText('Solo tú ves la nota')).toBeInTheDocument();
-  await userEvent.click(screen.getByRole('button', { name: 'Mostrar la nota a los alumnos' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Mostrar la nota al alumnado' }));
   expect(setShow).toHaveBeenCalledWith('x1', true);
-  expect(await screen.findByText('Los alumnos ven su nota')).toBeInTheDocument();
+  expect(await screen.findByText('El alumnado ve su nota')).toBeInTheDocument();
 });

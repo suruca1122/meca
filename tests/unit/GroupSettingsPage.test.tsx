@@ -21,7 +21,7 @@ test('guarda la comparación y los coches', async () => {
   );
   expect(await screen.findByLabelText('Ranking de mejora semanal (recomendado)')).toBeChecked();
   await userEvent.click(screen.getByLabelText('Ranking de PPM'));
-  await userEvent.click(screen.getByLabelText('Mostrar los coches de los compañeros en la carrera'));
+  await userEvent.click(screen.getByLabelText('Mostrar los coches del resto de la clase en la carrera'));
   await userEvent.click(screen.getByRole('button', { name: 'Guardar' }));
   expect(save).toHaveBeenCalledWith('g1', { comparison: 'ppm', showCars: true, minAccuracy: 0.9 });
   expect(await screen.findByText('Ajustes guardados.')).toBeInTheDocument();

@@ -68,7 +68,7 @@ export default function GoalsPage({ load = loadGoals, remove = deleteGoal, today
             </div>
             <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>+ Nuevo objetivo</button>
           </div>
-          <p className="muted">Los alumnos ven sus objetivos en su inicio. Al cumplirlos reciben el premio: XP, un trofeo o una pieza para su avatar. No cuenta para la nota.</p>
+          <p className="muted">El alumnado ve sus objetivos en su inicio. Al cumplirlos reciben el premio: XP, un trofeo o una pieza para su avatar. No cuenta para la nota.</p>
           {data.goals.length === 0 ? <section className="card"><p className="muted">Todavía no hay objetivos. Crea el primero con «+ Nuevo objetivo».</p></section> : data.goals.map((g) => {
             const rows = data.students.map((s) => ({
               s, p: goalProgress(g, data.results.filter((r) => r.studentId === s.id), effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock), today, data.settings?.minAccuracy),
@@ -89,12 +89,12 @@ export default function GoalsPage({ load = loadGoals, remove = deleteGoal, today
                 <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
                   <strong>{`Lo han conseguido: ${done} / ${rows.length}`}</strong>
                   <button type="button" className="btn-link" aria-expanded={open === g.id} onClick={() => setOpen(open === g.id ? null : g.id)}>
-                    {open === g.id ? 'Ocultar alumnos' : 'Ver alumnos'}
+                    {open === g.id ? 'Ocultar estudiantes' : 'Ver estudiantes'}
                   </button>
                 </div>
                 {open === g.id && (
                   <table>
-                    <thead><tr><th>Alumno</th><th>Progreso</th></tr></thead>
+                    <thead><tr><th>Estudiante</th><th>Progreso</th></tr></thead>
                     <tbody>
                       {rows.map(({ s, p }) => (
                         <tr key={s.id}><td>{s.fullName}</td><td>{p.done ? '¡Conseguido!' : p.expired ? `No conseguido · ${p.label}` : p.label}</td></tr>
@@ -113,7 +113,7 @@ export default function GoalsPage({ load = loadGoals, remove = deleteGoal, today
       )}
       {deleting && (
         <Dialog title="Borrar objetivo" onClose={() => setDeleting(null)}>
-          <p>{`¿Borrar el objetivo «${deleting.title}»? Los alumnos dejarán de verlo.`}</p>
+          <p>{`¿Borrar el objetivo «${deleting.title}»? El alumnado dejará de verlo.`}</p>
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={() => setDeleting(null)}>Cancelar</button>
             <button type="button" className="btn btn-danger" onClick={onDelete}>Sí, borrar</button>

@@ -52,7 +52,7 @@ export default function AddStudentDialog({ groupId, existingNames: given, freeUs
   }
 
   return (
-    <Dialog title={done ? 'Alumno dado de alta' : 'Añadir alumno'} onClose={onClose}>
+    <Dialog title={done ? 'Alta completada' : 'Añadir estudiante'} onClose={onClose}>
       {done ? (
         <>
           <PasswordReveal username={done.username} password={done.password} fullName={fullName} />

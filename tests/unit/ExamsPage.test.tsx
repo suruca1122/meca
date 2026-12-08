@@ -22,7 +22,7 @@ test('pantalla propia de exámenes, marcada en el menú', async () => {
   setup(studentCtx({ exams: [{ exam, status: 'available', grade: null }] }));
   expect(await screen.findByRole('heading', { level: 1, name: 'Exámenes' })).toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Empezar examen' })).toHaveAttribute('href', '/alumno/examen/x1');
-  const link = within(screen.getByRole('navigation', { name: 'Alumno' })).getByRole('link', { name: 'Exámenes' });
+  const link = within(screen.getByRole('navigation', { name: 'Estudiante' })).getByRole('link', { name: 'Exámenes' });
   expect(link).toHaveAttribute('href', '/alumno/examenes');
   expect(link).toHaveAttribute('aria-current', 'page');
 });

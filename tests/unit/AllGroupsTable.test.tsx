@@ -11,7 +11,7 @@ const groups: Group[] = [
 
 test('muestra todos los grupos con número, profesor y fecha de creación', () => {
   render(<AllGroupsTable yearName="2026-27" groups={groups} onChangeTeacher={() => {}} />);
-  for (const h of ['Grupo', 'Nombre', 'Profesor', 'Alumnos', 'Fecha de creación']) {
+  for (const h of ['Grupo', 'Nombre', 'Docente', 'Estudiantes', 'Fecha de creación']) {
     expect(screen.getByRole('columnheader', { name: h })).toBeInTheDocument();
   }
   const rows = screen.getAllByRole('row').slice(1);
@@ -26,6 +26,6 @@ test('cambiar profesor avisa con el id del grupo', async () => {
   const onChangeTeacher = vi.fn();
   render(<AllGroupsTable yearName="2026-27" groups={groups} onChangeTeacher={onChangeTeacher} />);
   const row = screen.getAllByRole('row').find((r) => r.textContent?.includes('Medio 1'))!;
-  await userEvent.click(within(row).getByRole('button', { name: 'Cambiar profesor' }));
+  await userEvent.click(within(row).getByRole('button', { name: 'Cambiar docente' }));
   expect(onChangeTeacher).toHaveBeenCalledWith('g-m1');
 });

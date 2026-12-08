@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthProvider';
 import ThemeSwitcher from '../theme/ThemeSwitcher';
 import Brand, { BRAND_SUBTITLE } from './Brand';
 
-const TAGS = { admin: 'Administrador', teacher: 'Profesor', student: undefined } as const;
+const TAGS = { admin: 'Administración', teacher: 'Docente', student: undefined } as const;
 
 export default function AppShell({ children }: { children: ReactNode }) {
   const { profile, signOut } = useAuth();

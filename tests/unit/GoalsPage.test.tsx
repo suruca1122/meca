@@ -34,7 +34,7 @@ test('lista los objetivos con cuántos lo han conseguido y el progreso de cada a
   const item = await screen.findByRole('article', { name: 'Llegar a 120 PPM' });
   expect(item).toHaveTextContent('Lo han conseguido: 1 / 2');
   expect(item).toHaveTextContent('Premio: 200 XP');
-  await userEvent.click(within(item).getByRole('button', { name: 'Ver alumnos' }));
+  await userEvent.click(within(item).getByRole('button', { name: 'Ver estudiantes' }));
   expect(within(item).getByRole('row', { name: /Ana Ruiz/ })).toHaveTextContent('¡Conseguido!');
   expect(within(item).getByRole('row', { name: /Pablo Sanz/ })).toHaveTextContent('90 / 120 PPM');
 });
@@ -43,7 +43,7 @@ test('borrar pide confirmación', async () => {
   const remove = setup();
   const item = await screen.findByRole('article', { name: 'Llegar a 120 PPM' });
   await userEvent.click(within(item).getByRole('button', { name: 'Borrar' }));
-  expect(screen.getByText('¿Borrar el objetivo «Llegar a 120 PPM»? Los alumnos dejarán de verlo.')).toBeInTheDocument();
+  expect(screen.getByText('¿Borrar el objetivo «Llegar a 120 PPM»? El alumnado dejará de verlo.')).toBeInTheDocument();
   await userEvent.click(screen.getByRole('button', { name: 'Sí, borrar' }));
   expect(remove).toHaveBeenCalledWith('go1');
 });

@@ -56,7 +56,7 @@ export default function TextDialog({ text, save = saveText, onClose, onSaved }: 
           <p role="alert" className="error">{`Estos caracteres no se pueden escribir con un teclado español: ${bad.join(' ')}. Cámbialos antes de guardar.`}</p>
         )}
         {clean && clean !== body && (
-          <details><summary>Vista previa (así lo escribirá el alumno)</summary><pre className="text-preview">{clean}</pre></details>
+          <details><summary>Vista previa (así lo escribirá el alumnado)</summary><pre className="text-preview">{clean}</pre></details>
         )}
         <fieldset className="stack" style={{ border: 0, padding: 0, gap: 6 }}>
           <label><input type="checkbox" checked={forPractice} onChange={(e) => setForPractice(e.target.checked)} /> Para practicar</label>

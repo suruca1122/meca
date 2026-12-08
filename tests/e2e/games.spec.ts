@@ -34,7 +34,7 @@ test('el alumno juega a Letra a letra, ve su récord y la profesora ve la partid
 
   // 1. El alumno entra en «Juegos»: La oficina está cerrada
   await login(page, sUser, s.body.password);
-  await page.getByRole('navigation', { name: 'Alumno' }).getByRole('link', { name: 'Juegos' }).click();
+  await page.getByRole('navigation', { name: 'Estudiante' }).getByRole('link', { name: 'Juegos' }).click();
   await expect(page.getByRole('article', { name: 'La oficina' })).toContainText('Se abre con la lección 8');
   await page.getByRole('link', { name: 'Jugar a Letra a letra' }).click();
 

@@ -52,7 +52,7 @@ test('muestra las normas y empieza al pulsar Empezar', async () => {
   expect(screen.getByRole('heading', { name: 'Examen 1' })).toBeInTheDocument();
   expect(screen.getByText('Tienes un solo intento.')).toBeInTheDocument();
   expect(screen.getByText('No se puede copiar ni pegar.')).toBeInTheDocument();
-  expect(screen.getByText('Si sales de esta ventana, tu profesor lo verá.')).toBeInTheDocument();
+  expect(screen.getByText('Si sales de esta ventana, tu profesor/a lo verá.')).toBeInTheDocument();
   expect(screen.getByText(/2 minutos/)).toBeInTheDocument();
   expect(start).not.toHaveBeenCalled();
   await begin();

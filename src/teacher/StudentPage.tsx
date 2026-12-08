@@ -122,7 +122,7 @@ export default function StudentPage({ load = loadStudent, loadText = getExamText
   let body;
   if (error && data === undefined) body = <p role="alert" className="error">{error}</p>;
   else if (data === undefined || (data && !view)) body = <p className="loading">Cargando…</p>;
-  else if (data === null) body = <div className="card"><p>Ese alumno no existe o no es de tus grupos</p></div>;
+  else if (data === null) body = <div className="card"><p>Ese estudiante no existe o no es de tus grupos</p></div>;
   else {
     const { student, group, evaluation, exams } = data;
     const { inEval, anomalous, history } = view!;

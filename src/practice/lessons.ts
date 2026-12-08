@@ -44,7 +44,7 @@ export const LESSONS: Lesson[] = [
       { title: 'Subir y volver', text: 'aqa sws ded frf ftf jyj juj kik lol ñpñ qwer tyui op poiu ytre wq frf juj ded kik' },
       { title: 'Palabras de la fila superior', text: 'que te sea tu teta pie pies pared tarde letra papel folio folios tarea tareas resto ruta' },
       { title: 'Palabras de oficina', text: 'hoja hojas lista listas datos pedido pedidos pago papel folio sello sellos total grapa' },
-      { title: 'Frase sin pausas', text: 'el jefe pide la lista de pedidos y la hoja de datos de ayer para la tarde' },
+      { title: 'Frase sin pausas', text: 'la sede pide la lista de pedidos y la hoja de datos de ayer para la tarde' },
     ],
   },
   {
@@ -56,7 +56,7 @@ export const LESSONS: Lesson[] = [
       { title: 'Bajar y volver', text: 'aza sxs dcd fvf fbf jnj jmj zx cv bn nm mn bv cx xz zxcv bnm mnbv cxz' },
       { title: 'Palabras de la fila inferior', text: 'banco cambio cuenta nombre marca compra ventas cliente zona mano mesa caja vez cobro' },
       { title: 'Palabras de trabajo', text: 'empresa factura documento oficina horario mensaje correo informe plazo carpeta sobre' },
-      { title: 'Frase completa', text: 'manda la factura al cliente y guarda una copia en la carpeta de ventas del mes de marzo' },
+      { title: 'Frase completa', text: 'manda la factura a la clientela y guarda una copia en la carpeta de ventas del mes de marzo' },
     ],
   },
   {
@@ -92,7 +92,7 @@ export const LESSONS: Lesson[] = [
       { title: 'Coma y punto', text: 'Hola, Ana. Gracias, Luis. Buenos días, señora García. Un saludo, el equipo de ventas.' },
       { title: 'Preguntas y exclamaciones', text: '¿Has enviado la factura? ¡Muy bien! ¿Cuándo llega el pedido? ¡Gracias por avisar!' },
       { title: 'Punto y coma, dos puntos y guion', text: 'Material: folios, sobres y sellos; carpetas para el archivo. Horario de mañana-tarde.' },
-      { title: 'Comillas y cambio de línea', text: 'Asunto: "Reunión de equipo"\nHola a todos:\nLa reunión será en la sala grande.\nUn saludo.' },
+      { title: 'Comillas y cambio de línea', text: 'Asunto: "Reunión de equipo"\nHola a todo el equipo:\nLa reunión será en la sala grande.\nUn saludo.' },
     ],
   },
   {
@@ -147,11 +147,11 @@ export const LESSONS: Lesson[] = [
     exercises: [
       {
         title: 'Recados',
-        text: 'Ha llamado el proveedor de papel. Mañana traen el pedido a las diez. La impresora de la segunda planta no funciona. Hay que reponer los sobres grandes.',
+        text: 'Ha llamado la empresa proveedora de papel. Mañana traen el pedido a las diez. La impresora de la segunda planta no funciona. Hay que reponer los sobres grandes.',
       },
       {
         title: 'En la recepción',
-        text: 'Buenos días, ¿en qué puedo ayudarle? Siéntese, por favor; enseguida le atienden. ¿Tiene cita con el director? Le llamaremos en cuanto quede libre. Gracias por esperar.',
+        text: 'Buenos días, ¿en qué puedo ayudarle? Siéntese, por favor; enseguida le atienden. ¿Tiene cita con la dirección? Le llamaremos en cuanto quede libre. Gracias por esperar.',
       },
       {
         title: 'Avisos breves',
@@ -171,11 +171,11 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Atención al cliente',
-        text: 'Cuando un cliente presenta una queja, conviene escucharle con calma, anotar sus datos y el motivo de la reclamación, y darle un plazo concreto de respuesta, que normalmente no debería superar los diez días hábiles.',
+        text: 'Cuando alguien presenta una queja, conviene escucharle con calma, anotar sus datos y el motivo de la reclamación, y darle un plazo concreto de respuesta, que normalmente no debería superar los diez días hábiles.',
       },
       {
         title: 'Inventario',
-        text: 'Al cerrar el trimestre se hace el recuento del almacén: se comprueban las existencias de cada producto, se comparan con las fichas de entrada y salida, y cualquier diferencia se comunica por escrito al responsable de compras.',
+        text: 'Al cerrar el trimestre se hace el recuento del almacén: se comprueban las existencias de cada producto, se comparan con las fichas de entrada y salida, y cualquier diferencia se comunica por escrito a la persona responsable de compras.',
       },
     ],
   },
@@ -195,7 +195,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Avisar de un retraso',
-        text: 'Estimado cliente:\n\nLe informamos de que su pedido 3021 llegará con dos días de retraso por un problema con el transporte. Sentimos las molestias.\n\nAtentamente,\nServicio de Atención al Cliente',
+        text: 'Le saludamos:\n\nLe informamos de que su pedido 3021 llegará con dos días de retraso por un problema con el transporte. Sentimos las molestias.\n\nAtentamente,\nServicio de Atención al Cliente',
       },
     ],
   },
@@ -215,7 +215,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Convocatoria interna',
-        text: 'Asunto: Formación sobre el nuevo programa de facturación\n\nBuenos días a todos:\n\nEl miércoles 8 de abril, de 9:30 a 12:00, tendrá lugar en la sala de formación una sesión sobre el nuevo programa de facturación. La asistencia es obligatoria para el personal de administración y de ventas.\n\nSi alguien no puede asistir, que avise antes del lunes a rrhh@ejemplo.es.\n\nGracias.',
+        text: 'Asunto: Formación sobre el nuevo programa de facturación\n\nBuenos días:\n\nEl miércoles 8 de abril, de 9:30 a 12:00, tendrá lugar en la sala de formación una sesión sobre el nuevo programa de facturación. La asistencia es obligatoria para el personal de administración y de ventas.\n\nSi alguien no puede asistir, que avise antes del lunes a rrhh@ejemplo.es.\n\nGracias.',
       },
     ],
   },
@@ -247,10 +247,10 @@ export const LESSONS: Lesson[] = [
     exercises: [
       {
         title: 'Carta de presentación de la empresa',
-        text: 'Suministros Ebro, S.L.\nAvenida de la Paz, 25\n26004 Logroño\n\nLogroño, 10 de febrero de 2026\n\nEstimado cliente:\n\nNos complace presentarle nuestro nuevo catálogo de material de oficina, con más de 2.000 productos y entrega en 24 horas en toda La Rioja. Como cliente habitual, disfrutará de un descuento del 10 % en su primer pedido de este año.\n\nQuedamos a su disposición para cualquier consulta.\n\nAtentamente,\n\nAna Sáenz\nDirectora Comercial',
+        text: 'Suministros Ebro, S.L.\nAvenida de la Paz, 25\n26004 Logroño\n\nLogroño, 10 de febrero de 2026\n\nLe saludamos:\n\nNos complace presentarle nuestro nuevo catálogo de material de oficina, con más de 2.000 productos y entrega en 24 horas en toda La Rioja. Como cliente habitual, disfrutará de un descuento del 10 % en su primer pedido de este año.\n\nQuedamos a su disposición para cualquier consulta.\n\nAtentamente,\n\nAna Sáenz\nDirectora Comercial',
       },
       {
-        title: 'Carta de reclamación a un proveedor',
+        title: 'Carta de reclamación a una empresa proveedora',
         text: 'Muebles del Norte, S.A.\nPolígono Cantabria, nave 7\n26009 Logroño\n\nLogroño, 3 de marzo de 2026\n\nAsunto: Pedido n.º 1187 incompleto\n\nMuy señores nuestros:\n\nEl pasado 28 de febrero recibimos el pedido de referencia. Al revisarlo hemos comprobado que faltan 4 de las 12 estanterías solicitadas y que dos de las mesas llegaron con golpes en las patas.\n\nLes rogamos que nos envíen las piezas que faltan y que sustituyan las mesas dañadas en el plazo más breve posible.\n\nAtentamente,\n\nPedro Gil\nResponsable de Compras',
       },
       {
@@ -271,7 +271,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         title: 'Albarán de entrega',
-        text: 'ALBARÁN N.º 7781\nCliente: Gestoría López y Asociados\nDirección de entrega: Calle San Antón, 15, 2.º B, 26002 Logroño\nFecha de entrega: 22/04/2026\n\nReferencia / Descripción / Unidades\nSL-04 / Silla ergonómica gris / 6\nMS-12 / Mesa de 120 x 60 cm / 3\nLP-01 / Lámpara de escritorio LED / 6\n\nObservaciones: el cliente firma la recepción conforme. Una de las lámparas se entrega con la caja abierta, pero el producto está en buen estado.',
+        text: 'ALBARÁN N.º 7781\nCliente: Gestoría López y Asociados\nDirección de entrega: Calle San Antón, 15, 2.º B, 26002 Logroño\nFecha de entrega: 22/04/2026\n\nReferencia / Descripción / Unidades\nSL-04 / Silla ergonómica gris / 6\nMS-12 / Mesa de 120 x 60 cm / 3\nLP-01 / Lámpara de escritorio LED / 6\n\nObservaciones: se firma la recepción conforme. Una de las lámparas se entrega con la caja abierta, pero el producto está en buen estado.',
       },
       {
         title: 'Factura simplificada',
@@ -307,7 +307,7 @@ export const LESSONS: Lesson[] = [
     exercises: [
       {
         title: 'El registro de entrada',
-        text: 'El registro de entrada es el libro, en papel o en formato electrónico, en el que se anotan todos los documentos que llegan a una organización. Cada anotación debe incluir, como mínimo, un número de orden correlativo, la fecha y la hora de recepción, el remitente, el destinatario interno y un breve resumen del contenido.\n\nGracias al registro, es posible demostrar en qué momento se recibió un documento, algo fundamental cuando hay plazos legales, y localizarlo con rapidez cuando alguien lo necesita. Por eso conviene registrar cada documento el mismo día en que llega, sin acumular retrasos.',
+        text: 'El registro de entrada es el libro, en papel o en formato electrónico, en el que se anotan todos los documentos que llegan a una organización. Cada anotación debe incluir, como mínimo, un número de orden correlativo, la fecha y la hora de recepción, quién lo envía, a quién va dirigido dentro de la organización y un breve resumen del contenido.\n\nGracias al registro, es posible demostrar en qué momento se recibió un documento, algo fundamental cuando hay plazos legales, y localizarlo con rapidez cuando alguien lo necesita. Por eso conviene registrar cada documento el mismo día en que llega, sin acumular retrasos.',
       },
       {
         title: 'El archivo de documentos',
@@ -327,15 +327,15 @@ export const LESSONS: Lesson[] = [
     exercises: [
       {
         title: 'El proceso de compra',
-        text: 'El proceso de compra de una empresa comienza cuando un departamento detecta una necesidad y la comunica mediante una solicitud interna. El departamento de compras busca proveedores, pide presupuestos y compara las ofertas teniendo en cuenta no solo el precio, sino también la calidad, el plazo de entrega, las condiciones de pago y el servicio posventa.\n\nUna vez elegido el proveedor, se emite la hoja de pedido, que debe indicar con claridad la referencia de cada producto, las unidades, el precio unitario, la forma de pago y el lugar de entrega. Cuando llega la mercancía, el almacén la revisa, comprueba que coincide con el albarán y firma la recepción.\n\nPor último, el proveedor envía la factura. Antes de pagarla, el departamento de administración comprueba que los datos coinciden con el pedido y con el albarán, que los cálculos son correctos y que el IVA está bien aplicado. Solo entonces se contabiliza y se programa el pago en la fecha de vencimiento acordada.',
+        text: 'El proceso de compra de una empresa comienza cuando un departamento detecta una necesidad y la comunica mediante una solicitud interna. El departamento de compras busca proveedores, pide presupuestos y compara las ofertas teniendo en cuenta no solo el precio, sino también la calidad, el plazo de entrega, las condiciones de pago y el servicio posventa.\n\nUna vez elegida la empresa proveedora, se emite la hoja de pedido, que debe indicar con claridad la referencia de cada producto, las unidades, el precio unitario, la forma de pago y el lugar de entrega. Cuando llega la mercancía, el almacén la revisa, comprueba que coincide con el albarán y firma la recepción.\n\nPor último, la empresa proveedora envía la factura. Antes de pagarla, el departamento de administración comprueba que los datos coinciden con el pedido y con el albarán, que los cálculos son correctos y que el IVA está bien aplicado. Solo entonces se contabiliza y se programa el pago en la fecha de vencimiento acordada.',
       },
       {
         title: 'La atención al cliente',
-        text: 'La atención al cliente es una de las tareas más visibles del personal administrativo, porque de ella depende en gran medida la imagen que la empresa transmite. Tanto en la atención presencial como en la telefónica o por correo electrónico, conviene seguir unas pautas comunes: saludar con cortesía, identificarse, escuchar sin interrumpir, hacer preguntas para entender bien la consulta y resumir al final lo que se ha acordado.\n\nCuando el cliente presenta una queja, es importante no tomársela como algo personal. Hay que agradecerle que nos avise, mostrar interés por resolver el problema y, si no es posible darle una solución inmediata, comprometerse a un plazo concreto y cumplirlo. Todas las reclamaciones deben registrarse, porque permiten detectar errores que se repiten y mejorar el servicio.\n\nPor último, la protección de datos obliga a tratar con cuidado la información personal de los clientes: solo se pide la que es necesaria, se guarda de forma segura y no se comunica a terceros sin su consentimiento.',
+        text: 'La atención al cliente es una de las tareas más visibles del personal administrativo, porque de ella depende en gran medida la imagen que la empresa transmite. Tanto en la atención presencial como en la telefónica o por correo electrónico, conviene seguir unas pautas comunes: saludar con cortesía, identificarse, escuchar sin interrumpir, hacer preguntas para entender bien la consulta y resumir al final lo que se ha acordado.\n\nCuando alguien presenta una queja, es importante no tomársela como algo personal. Hay que agradecerle que nos avise, mostrar interés por resolver el problema y, si no es posible darle una solución inmediata, comprometerse a un plazo concreto y cumplirlo. Todas las reclamaciones deben registrarse, porque permiten detectar errores que se repiten y mejorar el servicio.\n\nPor último, la protección de datos obliga a tratar con cuidado la información personal de la clientela: solo se pide la que es necesaria, se guarda de forma segura y no se comunica a terceros sin su consentimiento.',
       },
       {
         title: 'La organización de una reunión',
-        text: 'Organizar una reunión de trabajo exige planificación. En primer lugar, se fija el objetivo de la reunión y se decide quiénes deben asistir; invitar a demasiadas personas suele hacerla más larga y menos útil. Después se elige la fecha, la hora y el lugar, se reserva la sala y se comprueba que el material necesario, como el proyector o la conexión para las videollamadas, funciona correctamente.\n\nCon varios días de antelación se envía la convocatoria, que debe incluir el orden del día, es decir, la lista de asuntos que se van a tratar, junto con los documentos que los participantes deben leer antes. Durante la reunión, una persona modera el turno de palabra y controla el tiempo, y otra toma nota de los acuerdos.\n\nAl terminar, se redacta el acta, en la que constan la fecha, los asistentes, los temas tratados y los acuerdos adoptados, con el nombre de los responsables de cada tarea y su plazo. El acta se envía a todos los asistentes para que puedan revisarla y se archiva junto con la documentación de la reunión.',
+        text: 'Organizar una reunión de trabajo exige planificación. En primer lugar, se fija el objetivo de la reunión y se decide quiénes deben asistir; invitar a demasiadas personas suele hacerla más larga y menos útil. Después se elige la fecha, la hora y el lugar, se reserva la sala y se comprueba que el material necesario, como el proyector o la conexión para las videollamadas, funciona correctamente.\n\nCon varios días de antelación se envía la convocatoria, que debe incluir el orden del día, es decir, la lista de asuntos que se van a tratar, junto con los documentos que los participantes deben leer antes. Durante la reunión, una persona modera el turno de palabra y controla el tiempo, y otra toma nota de los acuerdos.\n\nAl terminar, se redacta el acta, en la que constan la fecha, los asistentes, los temas tratados y los acuerdos adoptados, con el nombre de los responsables de cada tarea y su plazo. El acta se envía a todas las personas asistentes para que puedan revisarla y se archiva junto con la documentación de la reunión.',
       },
     ],
   },

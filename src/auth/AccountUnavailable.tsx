@@ -11,8 +11,8 @@ export default function AccountUnavailable({ reason }: { reason: 'inactive' | 'm
         <h1>{reason === 'inactive' ? 'Tu cuenta está de baja' : 'No encontramos tu cuenta'}</h1>
         <p className="muted">
           {reason === 'inactive'
-            ? 'Ahora mismo no puedes usar Meca-Rey. Si crees que es un error, habla con tu profesor o con el administrador.'
-            : 'Tu sesión no corresponde a ninguna cuenta del centro. Sal y vuelve a entrar; si sigue pasando, avisa al administrador.'}
+            ? 'Ahora mismo no puedes usar Meca-Rey. Si crees que es un error, habla con tu profesor/a o con Administración.'
+            : 'Tu sesión no corresponde a ninguna cuenta del centro. Sal y vuelve a entrar; si sigue pasando, avisa a Administración.'}
         </p>
         <button type="button" className="btn btn-primary" onClick={() => signOut()}>Salir</button>
       </section>

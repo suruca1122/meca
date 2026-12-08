@@ -31,11 +31,11 @@ export default function ChangeTeacherDialog({ group, onClose, onChanged }: { gro
   }
 
   return (
-    <Dialog title={`Cambiar el profesor de ${groupCode(group.level, group.number)}`} onClose={onClose}>
+    <Dialog title={`Cambiar docente de ${groupCode(group.level, group.number)}`} onClose={onClose}>
       <p className="muted">{group.name} · ahora lo lleva {group.teacherName}</p>
       <label className="field"><span>Nuevo responsable</span>
         <select value={target} onChange={(e) => setTarget(e.target.value)}>
-          <option value="">Elige un profesor…</option>
+          <option value="">Elige docente…</option>
           {people.map((p) => (
             <option key={p.id} value={p.id}>{p.fullName}{p.role === 'admin' ? ' (administrador)' : ''}</option>
           ))}
@@ -45,7 +45,7 @@ export default function ChangeTeacherDialog({ group, onClose, onChanged }: { gro
       {error && <p role="alert" className="error">{error}</p>}
       <div className="dialog-actions">
         <button type="button" className="btn" onClick={onClose}>Cancelar</button>
-        <button type="button" className="btn btn-primary" disabled={!chosen || busy} onClick={confirm}>Cambiar profesor</button>
+        <button type="button" className="btn btn-primary" disabled={!chosen || busy} onClick={confirm}>Cambiar docente</button>
       </div>
     </Dialog>
   );

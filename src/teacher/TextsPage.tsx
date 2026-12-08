@@ -54,7 +54,7 @@ export default function TextsPage() {
           <button type="button" className="btn btn-primary" onClick={() => setEditing('new')}>+ Nuevo texto</button>
         </div>
         {texts === null ? <p className="loading">Cargando…</p> : mine.length === 0 ? (
-          <p className="muted">Aún no tienes textos. Crea uno para que tus alumnos lo practiquen.</p>
+          <p className="muted">Aún no tienes textos. Crea uno para que tu alumnado lo practique.</p>
         ) : (
           <div className="table-wrap">
             <table>
@@ -81,11 +81,11 @@ export default function TextsPage() {
       </section>
 
       <section className="card stack">
-        <h2>Compartidos por otros profesores</h2>
+        <h2>Compartidos por otros docentes</h2>
         {others.length === 0 ? <p className="muted">Nadie ha compartido textos todavía.</p> : (
           <div className="table-wrap">
             <table>
-              <thead><tr><th>Título</th><th>Autor</th><th>Uso</th><th>Fecha</th></tr></thead>
+              <thead><tr><th>Título</th><th>Autoría</th><th>Uso</th><th>Fecha</th></tr></thead>
               <tbody>
                 {others.map((t) => (
                   <tr key={t.id}><td>{t.title}</td><td>{t.ownerName || '—'}</td><td>{usageLabel(t)}</td><td>{formatDate(t.updatedAt)}</td></tr>

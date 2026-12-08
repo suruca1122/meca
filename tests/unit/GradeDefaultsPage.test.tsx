@@ -55,7 +55,7 @@ test('avisa si la 2ª evaluación pide menos que la 1ª', async () => {
 test('aplica a los grupos marcados tras confirmar', async () => {
   const { apply } = setup();
   await openMedio();
-  expect(screen.getByRole('row', { name: /1º GM B/ })).toHaveTextContent('Cambiado por el profesor');
+  expect(screen.getByRole('row', { name: /1º GM B/ })).toHaveTextContent('Cambiado por docente');
   expect(screen.getByRole('row', { name: /1º GM A/ })).toHaveTextContent('Con los valores del centro');
   expect(screen.queryByRole('row', { name: /1º GS/ })).not.toBeInTheDocument();
   await userEvent.click(screen.getByRole('checkbox', { name: '1º GM B' }));

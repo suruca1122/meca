@@ -40,7 +40,7 @@ export default function LiveCard({ student, status, state, now, best, config, ex
             <div><dt>Precisión</dt><dd>{live.accuracy === null || status.keystrokes === 0 ? '—' : `${Math.round(live.accuracy * 100)} %`}</dd></div>
             <div><dt>Nota estimada</dt><dd>{ppm === null ? '—' : formatGrade(gradeExercise(ppm, status.errors, config).grade)}</dd></div>
           </dl>
-          <p className="muted small">{`${formatDuration(now - status.sessionStartedAt)} conectado · ${formatDuration(status.activeMs)} escribiendo · ${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} hoy`}</p>
+          <p className="muted small">{`${formatDuration(now - status.sessionStartedAt)} en línea · ${formatDuration(status.activeMs)} escribiendo · ${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} hoy`}</p>
         </>
       ) : (
         <p className="muted small">{`Últ. conexión: ${lastSeenLabel(student.lastSeenAt ?? null, now)} · ${n} ${n === 1 ? 'ejercicio' : 'ejercicios'} hoy`}</p>

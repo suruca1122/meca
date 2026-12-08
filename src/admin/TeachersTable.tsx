@@ -5,11 +5,11 @@ import GroupChip from '../ui/GroupChip';
 type Teacher = Person & { groups: Group[] };
 
 export default function TeachersTable({ teachers, selectedId, onSelect }: { teachers: Teacher[]; selectedId?: string; onSelect: (id: string) => void }) {
-  if (teachers.length === 0) return <p className="muted">Todavía no hay profesores. Da de alta al primero.</p>;
+  if (teachers.length === 0) return <p className="muted">Todavía no hay docentes. Da de alta la primera cuenta.</p>;
   return (
     <div className="table-wrap">
       <table>
-        <thead><tr><th>Profesor</th><th>Grupos</th><th>Alumnos</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Docente</th><th>Grupos</th><th>Estudiantes</th><th>Estado</th></tr></thead>
         <tbody>
           {teachers.map((t) => (
             <tr key={t.id} className={t.id === selectedId ? 'selected' : undefined} onClick={() => onSelect(t.id)} style={{ cursor: 'pointer' }}>

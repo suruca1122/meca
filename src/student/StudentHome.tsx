@@ -67,7 +67,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
             next={`/alumno/leccion/${current}/${firstOpen}`} nextLabel={`Seguir practicando · Lección ${current}`} />
         ) : (
           <section className="card stack">
-            <p className="muted">Todavía no estás en ningún grupo este curso. Habla con tu profesor.</p>
+            <p className="muted">Todavía no estás en ningún grupo este curso. Habla con tu profesor/a.</p>
           </section>
         )}
       </div>

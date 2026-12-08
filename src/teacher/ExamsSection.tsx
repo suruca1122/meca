@@ -45,7 +45,7 @@ export default function ExamsSection({ group, evaluation, method }: ExtrasProps)
           <h2>{`Exámenes de la ${evaluation.name}`}</h2>
           <button type="button" className="btn btn-primary" onClick={() => setCreating(true)} disabled={!data}>+ Nuevo examen</button>
         </div>
-        <p className="muted small">Un intento por alumno · se bloquea copiar y pegar · el profesor puede reabrir un examen.</p>
+        <p className="muted small">Un intento por estudiante · se bloquea copiar y pegar · el profesorado puede reabrir un examen.</p>
         {error && <p role="alert" className="error">{error}</p>}
         {!data ? (!error && <p className="loading">Cargando…</p>) : data.exams.length === 0 ? (
           <p className="muted">Todavía no hay exámenes en esta evaluación.</p>

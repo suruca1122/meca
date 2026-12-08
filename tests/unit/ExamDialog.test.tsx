@@ -37,7 +37,7 @@ test('con media ponderada pide el peso', async () => {
   const create = setup('weighted');
   await fillWindow('10:00', '11:00');
   await userEvent.type(screen.getByLabelText('Peso (%)'), '30');
-  await userEvent.click(screen.getByLabelText('Los alumnos ven su nota'));
+  await userEvent.click(screen.getByLabelText('El alumnado ve su nota'));
   await userEvent.click(screen.getByRole('button', { name: 'Crear examen' }));
   expect(create.mock.calls[0][0]).toMatchObject({ weight: 30, showGrade: true });
 });

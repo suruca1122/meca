@@ -117,7 +117,7 @@ export async function createExam(e: NewExam, db: SupabaseClient = supabase): Pro
 export async function deleteExam(id: string, db: SupabaseClient = supabase): Promise<void> {
   const { data, error } = await db.from('exams').delete().eq('id', id).select('id');
   if (error) throw error;
-  if (!data?.length) throw new Error('No se puede borrar un examen que ya ha empezado algún alumno');
+  if (!data?.length) throw new Error('No se puede borrar un examen que ya ha empezado alguien');
 }
 
 export async function setShowGrade(examId: string, show: boolean, db: SupabaseClient = supabase): Promise<void> {

@@ -4,7 +4,7 @@ import { NavLink } from 'react-router';
 export default function GroupNav({ groupId, suffix = '', showTexts = true }: { groupId: string; suffix?: string; showTexts?: boolean }) {
   const links: [string, string][] = [
     [`/profesor/grupo/${groupId}/en-clase${suffix}`, 'En clase ahora'],
-    [`/profesor/${groupId}${suffix}`, 'Alumnos y progreso'],
+    [`/profesor/${groupId}${suffix}`, 'Estudiantes y progreso'],
     [`/profesor/grupo/${groupId}/nota${suffix}#examenes`, 'Exámenes'],
     [`/profesor/grupo/${groupId}/nota${suffix}`, 'Configuración de la nota'],
     [`/profesor/grupo/${groupId}/objetivos${suffix}`, 'Objetivos y premios'],

@@ -105,10 +105,10 @@ export default function ExamResultsPage({ load = defaultLoad, reopen = reopenExa
               </p>
             </div>
             <div className="stack" style={{ alignItems: 'flex-end' }}>
-              <span className={`tag ${data.exam.showGrade ? 'ok' : ''}`}>{data.exam.showGrade ? 'Los alumnos ven su nota' : 'Solo tú ves la nota'}</span>
+              <span className={`tag ${data.exam.showGrade ? 'ok' : ''}`}>{data.exam.showGrade ? 'El alumnado ve su nota' : 'Solo tú ves la nota'}</span>
               <div className="row" style={{ gap: 8 }}>
                 <button type="button" className="btn" disabled={busy} onClick={toggleShow}>
-                  {data.exam.showGrade ? 'Ocultar la nota a los alumnos' : 'Mostrar la nota a los alumnos'}
+                  {data.exam.showGrade ? 'Ocultar la nota al alumnado' : 'Mostrar la nota al alumnado'}
                 </button>
                 {!started && <button type="button" className="btn btn-danger" onClick={() => open({ kind: 'delete' })}>Borrar examen</button>}
               </div>
@@ -116,10 +116,10 @@ export default function ExamResultsPage({ load = defaultLoad, reopen = reopenExa
           </div>
 
           <section className="card">
-            {data.rows.length === 0 ? <p className="muted">Este grupo aún no tiene alumnos.</p> : (
+            {data.rows.length === 0 ? <p className="muted">Este grupo aún no tiene estudiantes.</p> : (
               <div className="table-wrap">
                 <table>
-                  <thead><tr><th>Alumno</th><th>Estado</th><th>PPM</th><th>Errores</th><th>Salidas de la ventana</th><th>Nota</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+                  <thead><tr><th>Estudiante</th><th>Estado</th><th>PPM</th><th>Errores</th><th>Salidas de la ventana</th><th>Nota</th><th><span className="sr-only">Acciones</span></th></tr></thead>
                   <tbody>
                     {data.rows.map((r) => {
                       const measured = r.attempt && r.status !== 'pending';

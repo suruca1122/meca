@@ -38,7 +38,7 @@ export default function UnlockDialog({ studentId, studentName, current, setUnloc
           {LESSONS.slice(1).map((l) => <option key={l.number} value={l.number}>{`${l.number} · ${l.title}`}</option>)}
         </select>
       </label>
-      <p className="muted small">El alumno podrá practicar esas lecciones. No cuenta como superadas.</p>
+      <p className="muted small">Podrá practicar esas lecciones. No cuenta como superadas.</p>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="dialog-actions">
         <button type="button" className="btn" onClick={onClose}>Cancelar</button>

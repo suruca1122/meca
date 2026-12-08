@@ -1,6 +1,6 @@
 const KNOWN: [RegExp, string][] = [
   [/invalid login credentials/i, 'Usuario o clave incorrectos'],
-  [/banned/i, 'Esta cuenta está dada de baja. Habla con el administrador.'],
+  [/banned/i, 'Esta cuenta está dada de baja. Habla con Administración.'],
   [/failed to fetch|network|load failed/i, 'No hay conexión con el servidor. Inténtalo de nuevo.'],
 ];
 

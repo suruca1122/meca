@@ -12,11 +12,11 @@ export default function EvaluationGrades({ title, students, exams, results, meth
       <h2>{title}</h2>
       <p className="muted small">{`Nota final: ${METHOD_NAMES[method].toLowerCase()} de los exámenes hechos. Los no presentados no cuentan.`}</p>
       {students.length === 0 || exams.length === 0 ? (
-        <p className="muted">{exams.length === 0 ? 'Todavía no hay exámenes en esta evaluación.' : 'Este grupo aún no tiene alumnos.'}</p>
+        <p className="muted">{exams.length === 0 ? 'Todavía no hay exámenes en esta evaluación.' : 'Este grupo aún no tiene estudiantes.'}</p>
       ) : (
         <div className="table-wrap">
           <table>
-            <thead><tr><th>Alumno</th>{exams.map((e) => <th key={e.id}>{e.title}</th>)}<th>Nota final</th></tr></thead>
+            <thead><tr><th>Estudiante</th>{exams.map((e) => <th key={e.id}>{e.title}</th>)}<th>Nota final</th></tr></thead>
             <tbody>
               {students.map((s) => {
                 const cells = exams.map((e) => results[e.id]?.find((r) => r.student.id === s.id) ?? null);

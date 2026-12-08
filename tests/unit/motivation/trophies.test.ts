@@ -70,5 +70,5 @@ test('PPM netas: 75, 100, 125 y 150', () => {
   const got = earnedTrophies(ctx({ results: [pr('2026-12-01T10:00:00Z', { keystrokes: 260, errors: 4, ppm: 130 })] }));
   expect(['net75', 'net100'].every((id) => got.has(id))).toBe(true);
   expect(got.has('net125')).toBe(false);
-  expect(TROPHIES.find((t) => t.id === 'net150')).toMatchObject({ name: 'Limpio 150', description: 'Llega a 150 PPM netas' });
+  expect(TROPHIES.find((t) => t.id === 'net150')).toMatchObject({ name: '150 netas', description: 'Llega a 150 PPM netas' });
 });

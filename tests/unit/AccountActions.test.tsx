@@ -11,7 +11,7 @@ test('cambiar nombre: recuerda la protección de datos y guarda el nombre nuevo'
   render(<AccountActions person={person} onChanged={onChanged} rename={rename} />);
   await userEvent.click(screen.getByRole('button', { name: 'Cambiar nombre' }));
   const dialog = screen.getByRole('dialog', { name: 'Cambiar nombre' });
-  expect(dialog).toHaveTextContent('Por protección de datos, escribe solo el nombre del alumno');
+  expect(dialog).toHaveTextContent('Por protección de datos, escribe solo el nombre, sin apellidos');
   expect(dialog).toHaveTextContent('El usuario para entrar (lucia) no cambia.');
   const input = screen.getByLabelText('Nombre');
   expect(input).toHaveValue('Lucía García López');

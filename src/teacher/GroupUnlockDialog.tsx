@@ -46,7 +46,7 @@ export default function GroupUnlockDialog({ group, current, setGroupUnlock = set
               {options.map((l) => <option key={l.number} value={l.number}>{`${l.number} · ${l.title}`}</option>)}
             </select>
           </label>
-          <p className="muted small">Todos los alumnos del grupo, también los que se den de alta después, podrán practicar esos bloques sin superar los anteriores. No cuentan como superados.</p>
+          <p className="muted small">Todo el alumnado del grupo, también quien se dé de alta después, podrán practicar esos bloques sin superar los anteriores. No cuentan como superados.</p>
         </>
       )}
       {error && <p role="alert" className="error">{error}</p>}

@@ -30,7 +30,7 @@ function CreateYearCard({ onCreated }: { onCreated: () => void }) {
   return (
     <form className="card stack" onSubmit={submit} style={{ maxWidth: 480 }}>
       <h2>Crea el curso escolar para empezar</h2>
-      <p className="muted">Los grupos y los alumnos se organizan por curso escolar.</p>
+      <p className="muted">Los grupos y el alumnado se organizan por curso escolar.</p>
       <label className="field"><span>Curso</span><input value={name} onChange={(e) => setName(e.target.value)} required maxLength={20} /></label>
       {error && <p role="alert" className="error">{error}</p>}
       <button type="submit" className="btn btn-primary">Crear curso</button>
@@ -82,14 +82,14 @@ export default function AdminPage() {
           <div className="kpis">
             <div className="card"><div className="kpi-label">Profesores</div><div className="kpi-value">{teachers.length}</div><div className="muted small">{teachers.filter((t) => t.active).length} activos</div></div>
             <div className="card"><div className="kpi-label">Grupos</div><div className="kpi-value">{groups.length}</div><div className="muted small">{byLevel}</div></div>
-            <div className="card"><div className="kpi-label">Alumnos</div><div className="kpi-value">{students}</div><div className="muted small">Curso {year.name}</div></div>
+            <div className="card"><div className="kpi-label">Estudiantes</div><div className="kpi-value">{students}</div><div className="muted small">Curso {year.name}</div></div>
           </div>
 
           <div className="row">
             <section className="card grow" aria-labelledby="teachers-h">
               <div className="section-head">
                 <h2 id="teachers-h">Profesores</h2>
-                <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>+ Dar de alta profesor</button>
+                <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>+ Dar de alta docente</button>
               </div>
               <TeachersTable teachers={teachers} selectedId={selectedId} onSelect={setSelectedId} />
             </section>
@@ -98,20 +98,20 @@ export default function AdminPage() {
               <aside className="card side" aria-label={`Ficha de ${selected.fullName}`}>
                 <div>
                   <h2>{selected.fullName}</h2>
-                  <div className="muted small">{selected.groups.reduce((a, g) => a + g.studentCount, 0)} alumnos en {selected.groups.length} grupos</div>
+                  <div className="muted small">{selected.groups.reduce((a, g) => a + g.studentCount, 0)} estudiantes en {selected.groups.length} grupos</div>
                 </div>
                 {selected.groups.map((g) => (
                   <Link key={g.id} to={`/profesor/${g.id}?como=${selected.id}`} className="card" style={{ display: 'flex', gap: 12, alignItems: 'center', textDecoration: 'none', color: 'inherit', padding: 12, background: 'var(--surface2)' }}>
                     <GroupChip level={g.level} number={g.number} />
                     <span style={{ flex: 1 }}>
                       <strong style={{ display: 'block' }}>{g.name}</strong>
-                      <span className="muted small">{g.studentCount} alumnos · Creado el {formatDate(g.createdAt)}</span>
+                      <span className="muted small">{g.studentCount} estudiantes · Creado el {formatDate(g.createdAt)}</span>
                     </span>
                     <span style={{ color: 'var(--accent)', fontWeight: 600 }}>Ver →</span>
                   </Link>
                 ))}
                 <Link className="btn btn-primary" style={{ textAlign: 'center', textDecoration: 'none' }} to={`/profesor?como=${selected.id}`}>Ver su panel completo</Link>
-                <p className="muted small">Como administrador ves exactamente lo mismo que el profesor.</p>
+                <p className="muted small">Desde Administración ves exactamente lo mismo que el o la docente.</p>
                 <AccountActions person={selected} onChanged={load} kind="teacher" />
               </aside>
             )}

@@ -102,7 +102,7 @@ export default function ExamDialog({ evaluation, method, texts, create = createE
           <label className="field half"><span>Desde</span><input type="time" value={from} onChange={(e) => setFrom(e.target.value)} required /></label>
           <label className="field half"><span>Hasta</span><input type="time" value={to} onChange={(e) => setTo(e.target.value)} required /></label>
         </div>
-        <p className="hint">Hora de Madrid. El alumno puede empezar dentro de la franja y tiene el tiempo máximo completo desde que empieza.</p>
+        <p className="hint">Hora de Madrid. Se puede empezar dentro de la franja y tiene el tiempo máximo completo desde que empieza.</p>
         {badWindow && <p className="error">La hora de cierre debe ser posterior a la de apertura</p>}
         {weighted && (
           <label className="field"><span>Peso (%)</span>
@@ -110,8 +110,8 @@ export default function ExamDialog({ evaluation, method, texts, create = createE
           </label>
         )}
         <label><input type="checkbox" checked={allowBackspace} onChange={(e) => setAllowBackspace(e.target.checked)} /> Permitir borrar</label>
-        <label><input type="checkbox" checked={showGrade} onChange={(e) => setShowGrade(e.target.checked)} /> Los alumnos ven su nota</label>
-        <p className="muted small">Un intento por alumno · se bloquea copiar y pegar · el profesor puede reabrir un examen.</p>
+        <label><input type="checkbox" checked={showGrade} onChange={(e) => setShowGrade(e.target.checked)} /> El alumnado ve su nota</label>
+        <p className="muted small">Un intento por estudiante · se bloquea copiar y pegar · el profesorado puede reabrir un examen.</p>
         {error && <p role="alert" className="error">{error}</p>}
         <div className="dialog-actions">
           <button type="button" className="btn" onClick={onClose}>Cancelar</button>

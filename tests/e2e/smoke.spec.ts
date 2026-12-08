@@ -22,7 +22,7 @@ test('admin → profesor → alumno', async ({ page }) => {
   await expect(page.getByText('Crea el curso escolar para empezar')).toBeVisible();
   await page.getByRole('button', { name: 'Crear curso' }).click();
   await expect(page.getByText('Todos los grupos · curso 2026-27')).toBeVisible();
-  await page.getByRole('button', { name: '+ Dar de alta profesor' }).click();
+  await page.getByRole('button', { name: '+ Dar de alta docente' }).click();
   await page.getByRole('dialog').getByLabel('Nombre y apellidos').fill('Carmen Navarro');
   await expect(page.getByRole('dialog').getByLabel('Usuario')).toHaveValue('cnavarro');
   await page.getByRole('dialog').getByRole('button', { name: 'Dar de alta' }).click();
@@ -40,7 +40,7 @@ test('admin → profesor → alumno', async ({ page }) => {
   await expect(page.getByText('Se ha creado el grupo Medio 1')).toBeVisible();
   const today = formatDate(new Date().toISOString());
   await expect(page.getByText(`Grupo Medio 1 · Grado Medio · Profesor/a: Carmen Navarro · creado el ${today}`)).toBeVisible();
-  await page.getByRole('button', { name: '+ Añadir alumno' }).click();
+  await page.getByRole('button', { name: '+ Añadir estudiante' }).click();
   await expect(page.getByRole('dialog')).toContainText('Por protección de datos, escribe solo el nombre');
   await page.getByRole('dialog').getByLabel('Nombre', { exact: true }).fill('Lucía G.');
   await page.getByRole('dialog').getByRole('button', { name: 'Dar de alta' }).click();

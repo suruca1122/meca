@@ -93,8 +93,8 @@ test('la profesora configura la nota y pone un examen; el alumno lo hace; el adm
   await page.getByRole('dialog').getByLabel('Motivo').fill('Revisado en clase');
   await page.getByRole('dialog').getByRole('button', { name: 'Guardar nota' }).click();
   await expect(row.getByText('8 (a mano)')).toBeVisible();
-  await page.getByRole('button', { name: 'Mostrar la nota a los alumnos' }).click();
-  await expect(page.getByText('Los alumnos ven su nota')).toBeVisible();
+  await page.getByRole('button', { name: 'Mostrar la nota al alumnado' }).click();
+  await expect(page.getByText('El alumnado ve su nota')).toBeVisible();
   await page.getByRole('button', { name: 'Salir' }).click();
 
   // 5. El alumno ve la nota en su inicio
@@ -108,5 +108,5 @@ test('la profesora configura la nota y pone un examen; el alumno lo hace; el adm
   await login(page, a.username, a.password);
   await page.getByRole('link', { name: 'Valores de la nota' }).click();
   await page.getByRole('tab', { name: 'Grado Medio' }).click();
-  await expect(page.getByRole('row', { name: /Exámenes e2e/ })).toContainText('Cambiado por el profesor');
+  await expect(page.getByRole('row', { name: /Exámenes e2e/ })).toContainText('Cambiado por docente');
 });

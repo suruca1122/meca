@@ -21,7 +21,7 @@ export default function PasswordReveal({ username, password, fullName }: { usern
       <body style="font-family:system-ui;padding:32px"><h1 style="margin:0">Meca-Rey</h1><p>${BRAND_SUBTITLE}</p>
       ${fullName ? `<p><strong>${escapeHtml(fullName)}</strong></p>` : ''}
       <p style="font-size:20px">Usuario: <strong>${escapeHtml(username)}</strong><br>Clave: <strong>${escapeHtml(password)}</strong></p>
-      <p>Guarda esta ficha. Si olvidas la clave, pídele a tu profesor una nueva.</p></body>`);
+      <p>Guarda esta ficha. Si olvidas la clave, pídele a tu profesor/a una nueva.</p></body>`);
     w.document.close();
     w.print();
   }

@@ -85,7 +85,7 @@ test('panel del grupo, en clase ahora y exportar a Excel', async ({ browser }) =
   await expect(prof.getByRole('group', { name: 'Conectados' })).toContainText('1 / 1');
 
   // 4. Exporta a Excel y el archivo trae al alumno en la hoja «Práctica»
-  await prof.getByRole('link', { name: '← Alumnos y progreso' }).click();
+  await prof.getByRole('link', { name: '← Estudiantes y progreso' }).click();
   await prof.getByRole('button', { name: 'Exportar a Excel' }).click();
   const [download] = await Promise.all([
     prof.waitForEvent('download'),

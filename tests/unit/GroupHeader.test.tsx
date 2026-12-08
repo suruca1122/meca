@@ -8,10 +8,10 @@ test('cabecera con código, nivel, profesor y fecha de creación', () => {
   render(<GroupHeader group={g} />);
   expect(screen.getByText('Grupo Medio 1 · Grado Medio · Profesor/a: Carmen Navarro · creado el 15/09/2026')).toBeInTheDocument();
   expect(screen.getByRole('heading', { level: 1, name: '1º GM Gestión Administrativa' })).toBeInTheDocument();
-  expect(screen.getByText('24 alumnos')).toBeInTheDocument();
+  expect(screen.getByText('24 estudiantes')).toBeInTheDocument();
 });
 
 test('sin el número de alumnos cuando el panel ya lo muestra', () => {
   render(<GroupHeader group={g} showCount={false} />);
-  expect(screen.queryByText('24 alumnos')).not.toBeInTheDocument();
+  expect(screen.queryByText('24 estudiantes')).not.toBeInTheDocument();
 });

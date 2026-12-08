@@ -143,7 +143,7 @@ export default function LivePage({ load = loadLive, open = openWatch, refreshSav
   return (
     <AppShell>
       <div className="stack" style={{ gap: 20 }}>
-        <p><Link to={back}>← Alumnos y progreso</Link></p>
+        <p><Link to={back}>← Estudiantes y progreso</Link></p>
         <div className="section-head">
           <div>
             <h1>En clase ahora</h1>
@@ -151,7 +151,7 @@ export default function LivePage({ load = loadLive, open = openWatch, refreshSav
           </div>
           <p className="live-badge" aria-live="off">
             <span className="live-dot" aria-hidden="true" />
-            {ago === null ? 'EN VIVO · esperando a los alumnos' : `EN VIVO · actualizado hace ${ago} s`}
+            {ago === null ? 'EN VIVO · esperando al alumnado' : `EN VIVO · actualizado hace ${ago} s`}
           </p>
         </div>
         <div className="row" role="group" aria-label="Filtro" style={{ gap: 8 }}>
@@ -179,7 +179,7 @@ export default function LivePage({ load = loadLive, open = openWatch, refreshSav
             <span key={`${a.who}-${a.text}`} className={a.tone === 'good' ? 'ok' : a.tone === 'bad' ? 'error alert-bad' : 'error'}>{`${i ? ' · ' : ''}${a.who}: ${a.text}`}</span>
           ))}
         </div>
-        {shown.length === 0 ? <p className="muted">Ningún alumno en este filtro.</p> : (
+        {shown.length === 0 ? <p className="muted">Nadie en este filtro.</p> : (
           <div className="live-grid">
             {shown.map((v) => (
               <LiveCard key={v.student.id} student={v.student} status={v.status} state={v.state} now={now} best={v.best}

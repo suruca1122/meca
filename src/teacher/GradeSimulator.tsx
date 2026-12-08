@@ -35,7 +35,7 @@ export default function GradeSimulator({ config, onStep }: { config: GradeConfig
             </div>
             <div className="sim-final"><dt>Nota final</dt><dd data-testid="nota-final" className={r.grade >= 5 ? 'ok' : 'error'}>{formatGrade(r.grade)}</dd></div>
           </dl>
-          <p className="muted small">{`Con este resultado, el alumno ${r.grade >= 5 ? 'aprobaría' : 'no aprobaría'} el examen.`}</p>
+          <p className="muted small">{`Con este resultado, ${r.grade >= 5 ? 'aprobaría' : 'no aprobaría'} el examen.`}</p>
         </>
       ) : (
         <p className="muted small">Escribe unas PPM y unos errores.</p>

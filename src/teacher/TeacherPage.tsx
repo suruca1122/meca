@@ -53,7 +53,7 @@ export default function TeacherPage() {
 
   return (
     <AppShell>
-      {como && <p className="banner">Estás viendo el panel de {viewedName || 'este profesor'} como administrador.</p>}
+      {como && <p className="banner">Estás viendo el panel de {viewedName || 'este docente'} desde Administración.</p>}
       {error && <p role="alert" className="error">{error}</p>}
       {groups === null ? (
         <p className="loading">Cargando…</p>
@@ -67,7 +67,7 @@ export default function TeacherPage() {
           <section className="grow stack" style={{ gap: 20 }}>
             {notice && <p className="ok" role="status">{notice}</p>}
             {groups.length === 0 ? (
-              <div className="card"><p>Todavía no tienes grupos. Crea el primero para dar de alta a tus alumnos.</p></div>
+              <div className="card"><p>Todavía no tienes grupos. Crea el primero para dar de alta a tu alumnado.</p></div>
             ) : !active ? (
               <div className="card"><p>Ese grupo no existe o no es tuyo.</p></div>
             ) : (

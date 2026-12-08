@@ -14,9 +14,9 @@ async function defaultLoad(groupId: string): Promise<Loaded> {
 }
 
 const OPTIONS: [Comparison, string, string][] = [
-  ['none', 'Sin comparación', 'Cada alumno solo ve lo suyo.'],
+  ['none', 'Sin comparación', 'Cada estudiante solo ve lo suyo.'],
   ['ppm', 'Ranking de PPM', 'Ordena por la mejor marca de la evaluación: premia a los más rápidos.'],
-  ['improvement', 'Ranking de mejora semanal (recomendado)', 'Ordena por cuánto ha mejorado cada uno esta semana: todos pueden ganar.'],
+  ['improvement', 'Ranking de mejora semanal (recomendado)', 'Ordena por cuánto ha mejorado cada uno esta semana: cualquiera puede ganar.'],
 ];
 
 /** Ajustes del grupo: tipo de comparación entre alumnos y coches de compañeros en la carrera. */
@@ -63,7 +63,7 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
           </div>
           <section className="card stack">
             <fieldset className="stack" style={{ border: 0, padding: 0, gap: 10 }}>
-              <legend><h2>Comparación entre alumnos</h2></legend>
+              <legend><h2>Comparación en la clase</h2></legend>
               {OPTIONS.map(([value, label, help]) => (
                 <label key={value} className="radio-row">
                   <input type="radio" name="comparison" value={value} aria-label={label} checked={draft.comparison === value}
@@ -74,9 +74,9 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
             </fieldset>
             <label className="radio-row">
               <input type="checkbox" checked={draft.showCars} onChange={(e) => setDraft({ ...draft, showCars: e.target.checked })} />
-              <span>Mostrar los coches de los compañeros en la carrera</span>
+              <span>Mostrar los coches del resto de la clase en la carrera</span>
             </label>
-            <p className="muted small">Los compañeros aparecen con su nombre y la inicial del apellido. Nada de esto cuenta para la nota.</p>
+            <p className="muted small">El resto de la clase aparece con su nombre y la inicial del apellido. Nada de esto cuenta para la nota.</p>
           </section>
           <section className="card stack">
             <h2>Precisión mínima</h2>
@@ -86,7 +86,7 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
             </label>
             <p className="muted small">
               Con menos precisión, la práctica no supera el ejercicio y no cuenta para las PPM, la carrera, el ranking, los trofeos,
-              la XP ni los objetivos. El profesor la sigue viendo en el historial. Por defecto, 90 %.
+              la XP ni los objetivos. El profesorado la sigue viendo en el historial. Por defecto, 90 %.
             </p>
             <p className="small warn-text">Subir el mínimo puede quitar trofeos y récords ya conseguidos, porque se vuelven a calcular con el nuevo valor.</p>
             {notice && <p role="status" className="ok">{notice}</p>}

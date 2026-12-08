@@ -133,7 +133,7 @@ export default function GradeDefaultsPage({ loadDefaults = listDefaults, loadGro
         <div>
           <Link to="/admin" className="small">← Administración</Link>
           <h1 style={{ marginTop: 4 }}>Valores de la nota del centro</h1>
-          <p className="muted">Son los valores con los que empieza cada grupo nuevo. El profesor puede cambiarlos para su grupo.</p>
+          <p className="muted">Son los valores con los que empieza cada grupo nuevo. Cada docente puede cambiarlos para su grupo.</p>
         </div>
         <div className="segmented" role="tablist">
           {LEVELS.map((l) => (
@@ -199,7 +199,7 @@ export default function GradeDefaultsPage({ loadDefaults = listDefaults, loadGro
                       </label>
                     </td>
                     <td className="muted small">{g.teacherName}</td>
-                    <td><span className={`tag ${g.customized ? 'warn' : 'ok'}`}>{g.customized ? 'Cambiado por el profesor' : 'Con los valores del centro'}</span></td>
+                    <td><span className={`tag ${g.customized ? 'warn' : 'ok'}`}>{g.customized ? 'Cambiado por docente' : 'Con los valores del centro'}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -216,7 +216,7 @@ export default function GradeDefaultsPage({ loadDefaults = listDefaults, loadGro
 
       {confirming && (
         <Dialog title="Aplicar los valores del centro" onClose={() => setConfirming(false)}>
-          <p>{`Se sustituirá la nota de las tres evaluaciones de: ${selected.map((g) => g.name).join(', ')}. Los cambios de sus profesores se perderán.`}</p>
+          <p>{`Se sustituirá la nota de las tres evaluaciones de: ${selected.map((g) => g.name).join(', ')}. Los cambios de su profesorado se perderán.`}</p>
           {error && <p role="alert" className="error">{error}</p>}
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={() => setConfirming(false)}>Cancelar</button>

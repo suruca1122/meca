@@ -39,7 +39,7 @@ export default function CreateTeacherDialog({ onClose, onCreated, freeUsername =
   }
 
   return (
-    <Dialog title={done ? 'Profesor dado de alta' : 'Dar de alta profesor'} onClose={onClose}>
+    <Dialog title={done ? 'Alta completada' : 'Dar de alta docente'} onClose={onClose}>
       {done ? (
         <>
           <PasswordReveal username={done.username} password={done.password} fullName={fullName} />

@@ -87,7 +87,7 @@ export default function ExamPage({ load = defaultLoad, start = startExam, submit
             <ul>
               <li>Tienes un solo intento.</li>
               <li>No se puede copiar ni pegar.</li>
-              <li>Si sales de esta ventana, tu profesor lo verá.</li>
+              <li>Si sales de esta ventana, tu profesor/a lo verá.</li>
             </ul>
             <p className="muted small">El tiempo empieza a contar al pulsar «Empezar».</p>
           </>

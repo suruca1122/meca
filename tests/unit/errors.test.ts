@@ -2,7 +2,7 @@ import { toSpanishError } from '../../src/lib/errors';
 
 test('traduce los errores de entrada y de red', () => {
   expect(toSpanishError({ message: 'Invalid login credentials' })).toBe('Usuario o clave incorrectos');
-  expect(toSpanishError({ message: 'User is banned' })).toBe('Esta cuenta está dada de baja. Habla con el administrador.');
+  expect(toSpanishError({ message: 'User is banned' })).toBe('Esta cuenta está dada de baja. Habla con Administración.');
   expect(toSpanishError({ message: 'Failed to fetch' })).toBe('No hay conexión con el servidor. Inténtalo de nuevo.');
   expect(toSpanishError({ message: 'cualquier otra cosa' })).toBe('Ha ocurrido un error. Inténtalo de nuevo.');
 });

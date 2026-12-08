@@ -20,8 +20,8 @@ test('145 PPM y 9 errores con la 2ª de Grado Medio dan 5,67', async () => {
 
 test('muestra si aprobaría', async () => {
   await simulate('145', '9');
-  expect(screen.getByText('Con este resultado, el alumno aprobaría el examen.')).toBeInTheDocument();
+  expect(screen.getByText('Con este resultado, aprobaría el examen.')).toBeInTheDocument();
   await userEvent.clear(screen.getByLabelText('PPM'));
   await userEvent.type(screen.getByLabelText('PPM'), '80');
-  expect(screen.getByText('Con este resultado, el alumno no aprobaría el examen.')).toBeInTheDocument();
+  expect(screen.getByText('Con este resultado, no aprobaría el examen.')).toBeInTheDocument();
 });

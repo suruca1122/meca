@@ -98,7 +98,7 @@ test('motivación: partidas y tiempo jugando en la evaluación', async () => {
 
 test('alumno ajeno muestra aviso', async () => {
   renderPage(async () => null);
-  expect(await screen.findByText('Ese alumno no existe o no es de tus grupos')).toBeInTheDocument();
+  expect(await screen.findByText('Ese estudiante no existe o no es de tus grupos')).toBeInTheDocument();
 });
 
 test('motivación: avatar, nivel, trofeos y objetivos cumplidos', async () => {

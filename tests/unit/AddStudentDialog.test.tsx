@@ -31,7 +31,7 @@ test('un usuario repetido muestra el error y deja el diálogo abierto', async ()
 
 test('avisa de la protección de datos y deja seguir si escriben apellidos', async () => {
   const create = setup(['Pablo']);
-  expect(screen.getByText(/Por protección de datos, escribe solo el nombre del alumno, sin apellidos/)).toBeInTheDocument();
+  expect(screen.getByText(/Por protección de datos, escribe solo el nombre, sin apellidos/)).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText('Nombre'), 'Lucía García López');
   expect(screen.getByRole('status')).toHaveTextContent('Parece que has escrito apellidos');
   await waitFor(() => expect(screen.getByLabelText('Usuario')).toHaveValue('lgarcia2'));
@@ -42,5 +42,5 @@ test('avisa de la protección de datos y deja seguir si escriben apellidos', asy
 test('avisa si ya hay un alumno con el mismo nombre', async () => {
   setup(['Lucía']);
   await userEvent.type(screen.getByLabelText('Nombre'), 'Lucía');
-  expect(screen.getByRole('status')).toHaveTextContent('Ya hay un alumno «Lucía» en el grupo');
+  expect(screen.getByRole('status')).toHaveTextContent('Ya hay alguien llamado «Lucía» en el grupo');
 });

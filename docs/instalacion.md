@@ -5,7 +5,7 @@ Esta guía es para la persona que instala el programa en el centro. No hace falt
 Meca-Rey usa dos servicios gratuitos:
 
 - **Supabase**: guarda los datos y las cuentas. El servidor está en Frankfurt (Unión Europea).
-- **Cloudflare Pages**: publica la página web a la que entran profesores y alumnos.
+- **Cloudflare Pages**: publica la página web a la que entran el profesorado y el alumnado.
 
 Necesitas:
 
@@ -38,7 +38,7 @@ npm install
    - la clave **anon / public**;
    - la clave **service_role**. Es la clave maestra: **no la compartas con nadie ni la pegues en ningún sitio público.**
 5. Apunta también el **Reference ID** del proyecto, que está en **Project Settings → General**.
-6. **Desactiva el registro público:** en **Authentication → Sign In / Providers**, apaga **Allow new users to sign up** y guarda. En Meca-Rey nadie se registra por su cuenta: las cuentas las crean el administrador y los profesores.
+6. **Desactiva el registro público:** en **Authentication → Sign In / Providers**, apaga **Allow new users to sign up** y guarda. En Meca-Rey nadie se registra por su cuenta: las cuentas las crean Administración y el profesorado.
 
 ## 3. Preparar la base de datos y las funciones
 
@@ -60,7 +60,7 @@ npx supabase functions deploy exam-submit
 - `db push` crea las tablas y los permisos.
 - Las órdenes `functions deploy` suben las funciones del servidor: las tres primeras crean cuentas y cambian claves; `exam-start` y `exam-submit` empiezan y corrigen los exámenes con el reloj del servidor.
 
-## 4. Crear el primer administrador
+## 4. Crear la primera cuenta de administración
 
 Cambia `admin` y el nombre por los que quieras usar:
 
@@ -74,32 +74,32 @@ En Windows (PowerShell):
 $env:SUPABASE_URL="<PROJECT_URL>"; $env:SUPABASE_SERVICE_ROLE_KEY="<SERVICE_ROLE>"; npx tsx scripts/create-admin.ts admin "Nombre Apellidos"
 ```
 
-La orden muestra el usuario y la clave del administrador. **Apúntala: no se vuelve a mostrar.** Puedes repetir esta orden para crear más administradores.
+La orden muestra el usuario y la clave de la cuenta de administración. **Apúntala: no se vuelve a mostrar.** Puedes repetir esta orden para crear más cuentas de administración.
 
 ### 4 bis. Antes de los primeros exámenes, revisa los valores de la nota del centro
 
-Entra como administrador y pulsa **Valores de la nota**. Para cada nivel (FP Básica, Grado Medio y Grado Superior) verás, en cada evaluación, las pulsaciones por minuto que se piden para cada nota y los errores que no restan, además de lo que resta cada error de más.
+Entra con la cuenta de administración y pulsa **Valores de la nota**. Para cada nivel (FP Básica, Grado Medio y Grado Superior) verás, en cada evaluación, las pulsaciones por minuto que se piden para cada nota y los errores que no restan, además de lo que resta cada error de más.
 
 - Vienen con los valores del programa. Cámbialos si el departamento usa otros y pulsa **Guardar para todo el centro**.
 - La tarjeta **Progresividad** avisa si una nota pide menos que la anterior, o una evaluación o un nivel menos que el anterior.
-- Los grupos nuevos empiezan con estos valores. Cada profesor puede cambiarlos para su grupo en **Configuración de la nota**.
-- Para llevar los valores nuevos a grupos que ya existen, usa **Aplicar a grupos que ya existen**. Los grupos que su profesor ha cambiado aparecen como «Cambiado por el profesor» y no se marcan solos.
-- La nota de un examen solo la ve el profesor, salvo que él decida mostrarla a los alumnos en ese examen.
+- Los grupos nuevos empiezan con estos valores. Cada docente puede cambiarlos para su grupo en **Configuración de la nota**.
+- Para llevar los valores nuevos a grupos que ya existen, usa **Aplicar a grupos que ya existen**. Los grupos cuyo docente los ha cambiado aparecen como «Cambiado por docente» y no se marcan solos.
+- La nota de un examen solo la ve el profesorado, salvo que decida mostrarla al alumnado en ese examen.
 
 ### 4 ter. Al empezar el curso: fechas de las evaluaciones
 
-Cada profesor, en su grupo, abre **Configuración de la nota** y, en cada evaluación, rellena **Empieza** y **Termina** en el apartado «Fechas de la Nª evaluación». Con las fechas, el programa sabe qué evaluación está en curso: la usa el panel del grupo, la nota estimada y la exportación a Excel. Si dos evaluaciones se pisan, avisa, pero deja guardar.
+Cada docente, en su grupo, abre **Configuración de la nota** y, en cada evaluación, rellena **Empieza** y **Termina** en el apartado «Fechas de la Nª evaluación». Con las fechas, el programa sabe qué evaluación está en curso: la usa el panel del grupo, la nota estimada y la exportación a Excel. Si dos evaluaciones se pisan, avisa, pero deja guardar.
 
 Sin fechas, el programa toma la 1ª evaluación como la actual.
 
 ### 4 quater. Panel del grupo, «En clase ahora» y Excel
 
-- **Alumnos y progreso** (al entrar en un grupo): resumen del grupo (media del último examen, aprobados, PPM media y quién lleva 7 días sin practicar) y una fila por alumno con su estado: «Al día», «Estancado», «No practica» o «Falta examen». Al pulsar el nombre se abre su ficha; desde ella, **Ver examen corregido e historial completo** lleva a la ficha completa.
-- **En clase ahora**: lo que hace cada alumno en este momento (lección y ejercicio, PPM, precisión, avisos como «sin escribir desde hace 4 minutos» o «¡Nuevo récord personal!»). Sirve en el aula y cuando practican en casa.
-- **Abrir bloques al grupo** (botón del panel): abre a todos los alumnos del grupo las lecciones hasta el bloque que elijas, aunque no hayan superado las anteriores. Vale también para los alumnos que se den de alta después. Solo deja abrir más, nunca cerrar. Para adelantar a un alumno suelto sigue estando **Abrir lecciones** en su fila; cada alumno tiene abierto lo que llegue más lejos.
+- **Estudiantes y progreso** (al entrar en un grupo): resumen del grupo (media del último examen, aprobados, PPM media y quién lleva 7 días sin practicar) y una fila por estudiante con su estado: «Al día», «Estancado», «No practica» o «Falta examen». Al pulsar el nombre se abre su ficha; desde ella, **Ver examen corregido e historial completo** lleva a la ficha completa.
+- **En clase ahora**: lo que hace cada estudiante en este momento (lección y ejercicio, PPM, precisión, avisos como «sin escribir desde hace 4 minutos» o «¡Nuevo récord personal!»). Sirve en el aula y cuando practican en casa.
+- **Abrir bloques al grupo** (botón del panel): abre a todo el alumnado del grupo las lecciones hasta el bloque que elijas, aunque no hayan superado las anteriores. Vale también para quien se dé de alta después. Solo deja abrir más, nunca cerrar. Para adelantar a un solo estudiante sigue estando **Abrir lecciones** en su fila; cada estudiante tiene abierto lo que llegue más lejos.
 - **Exportar a Excel** (botón del panel): eliges la evaluación y baja un archivo con dos hojas, «Notas» y «Práctica». Las notas van como números, para poder calcular con ellas.
 
-**Cuánto gasta «En clase ahora» del plan gratuito.** Los alumnos solo envían su estado mientras un profesor o el administrador tiene abierta esa vista del grupo: un mensaje pequeño cada 10 segundos por alumno, y otro al empezar o terminar un ejercicio. Una clase de 25 alumnos mirada durante una hora son unos 20.000 mensajes (Supabase cuenta cada mensaje al enviarse y al recibirse). El plan gratuito incluye 2 millones de mensajes al mes y 200 conexiones a la vez: unas 100 horas de clase mirada al mes, o unas 5 al día lectivo. Si el centro se acerca al límite, basta con cerrar «En clase ahora» cuando no se use. Si nadie mira, no se gasta nada. Los mensajes en vivo no se guardan.
+**Cuánto gasta «En clase ahora» del plan gratuito.** El alumnado solo envía su estado mientras alguien del profesorado o de Administración tiene abierta esa vista del grupo: un mensaje pequeño cada 10 segundos por estudiante, y otro al empezar o terminar un ejercicio. Una clase de 25 estudiantes mirada durante una hora son unos 20.000 mensajes (Supabase cuenta cada mensaje al enviarse y al recibirse). El plan gratuito incluye 2 millones de mensajes al mes y 200 conexiones a la vez: unas 100 horas de clase mirada al mes, o unas 5 al día lectivo. Si el centro se acerca al límite, basta con cerrar «En clase ahora» cuando no se use. Si nadie mira, no se gasta nada. Los mensajes en vivo no se guardan.
 
 **Opcional, más seguridad en Realtime.** En Supabase, en **Project Settings → Realtime**, desactiva **Allow public access** (canales solo privados). Meca-Rey solo usa canales privados, protegidos con los permisos de cada grupo, así que no se pierde nada. Aun sin activarlo, un canal público con el mismo nombre no recibe los mensajes de la clase.
 
@@ -107,55 +107,55 @@ Sin fechas, el programa toma la 1ª evaluación como la actual.
 
 Nada de esto cuenta para la nota: solo anima a practicar.
 
-- **Piloto y experiencia (XP).** Cada práctica da XP según los minutos (hasta 30 por práctica) y la precisión, y 50 XP más si el alumno bate su marca. Con los XP sube de nivel. La **racha** cuenta los días seguidos practicando.
-- **La carrera.** El coche del alumno avanza del 0 al 10 según la nota estimada de su mejor práctica en la evaluación actual, con la configuración de la nota del grupo. La pantalla recuerda que la nota la ponen los exámenes.
-- **Trofeos.** 37 automáticos (3 de minijuegos y 4 de PPM netas: 75, 100, 125 y 150); los demás son de lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible… Además, los que el profesor pone como premio.
+- **Piloto y experiencia (XP).** Cada práctica da XP según los minutos (hasta 30 por práctica) y la precisión, y 50 XP más si se bate la propia marca. Con los XP sube de nivel. La **racha** cuenta los días seguidos practicando.
+- **La carrera.** El coche de cada estudiante avanza del 0 al 10 según la nota estimada de su mejor práctica en la evaluación actual, con la configuración de la nota del grupo. La pantalla recuerda que la nota la ponen los exámenes.
+- **Trofeos.** 37 automáticos (3 de minijuegos y 4 de PPM netas: 75, 100, 125 y 150); los demás son de lecciones, velocidad, rachas, horas, precisión, aprobar un examen con la nota visible… Además, los que el profesorado pone como premio.
 - **Avatar por fases.** Según el nivel de piloto: peatón (niveles 1–4), coche utilitario (5–11) y fórmula uno (12 en
   adelante); al cambiar de fase sale una presentación especial. Cada nivel del 1 al 20 abre un color (el dorado, en el
   20) y se puede elegir cualquiera ya abierto. Además: casco o gorra, mejoras del vehículo (llantas, faros, escape,
   dorsal; alerón, halo, neumáticos de lluvia), pegatinas («Crack», «Pro», «Líder», «Imparable», «Campeón», «Leyenda»…),
   accesorios, visera y estela. Las piezas se abren con el nivel, con trofeos o como premio de un objetivo. En el inicio,
   la tarjeta del piloto dice cuál es la siguiente mejora y cuánta XP falta.
-- **Objetivos y premios** (menú del grupo): el profesor crea objetivos con fecha (practicar N minutos, llegar a N PPM o terminar hasta la lección N) y elige el premio: XP, un trofeo con nombre o una pieza de avatar. Ve quién los ha conseguido.
-- **Ajustes del grupo** (menú del grupo): comparación entre alumnos (sin comparación, ranking de PPM o ranking de mejora semanal, que es el recomendado) y si se ven los coches de los compañeros. Los compañeros aparecen con nombre e inicial del apellido.
-- **Celebraciones.** Al conseguir algo sale confeti y suenan aplausos. Cada alumno puede quitar el sonido; si el ordenador tiene activado «reducir movimiento», no hay confeti.
+- **Objetivos y premios** (menú del grupo): el profesorado crea objetivos con fecha (practicar N minutos, llegar a N PPM o terminar hasta la lección N) y elige el premio: XP, un trofeo con nombre o una pieza de avatar. Ve quién los ha conseguido.
+- **Ajustes del grupo** (menú del grupo): comparación en la clase (sin comparación, ranking de PPM o ranking de mejora semanal, que es el recomendado) y si se ven los coches de los compañeros. Los compañeros aparecen con nombre e inicial del apellido.
+- **Celebraciones.** Al conseguir algo sale confeti y suenan aplausos. Cada estudiante puede quitar el sonido; si el ordenador tiene activado «reducir movimiento», no hay confeti.
 
 ### 4 sexies. Minijuegos
 
-Menú del alumno → **Juegos**. Usan solo las teclas de las lecciones que el alumno tiene abiertas (también las abiertas al grupo). No cuentan para la nota, la carrera ni el tiempo practicado.
+Menú del estudiante → **Juegos**. Usan solo las teclas de las lecciones que tiene abiertas (también las abiertas al grupo). No cuentan para la nota, la carrera ni el tiempo practicado.
 
 - **Letra a letra:** sale una tecla en grande y hay que pulsarla; cada vez hay menos tiempo. Tres fallos y se acaba.
 - **Lluvia de palabras:** las palabras caen cada vez más deprisa; tres vidas.
 - **Defiende la base:** oleadas de invasores con palabras; la base tiene tres escudos.
-- **Duelo contra el fantasma:** una frase contra un coche que va a la velocidad del récord del alumno en este juego (la primera vez, a su mejor PPM de práctica).
+- **Duelo contra el fantasma:** una frase contra un coche que va a la velocidad del récord de quien juega en este juego (la primera vez, a su mejor PPM de práctica).
 - **La oficina:** documentos de oficina («Factura 245 de mayo»…) que se amontonan; se abre con la lección 8 (números) y los símbolos @ € % / aparecen con la 9.
 
-Cada partida de 5 segundos o más se guarda y da 5 XP por minuto (hasta 25) y 20 más si bate el récord de ese juego, con un **máximo de 100 XP al día** en juegos. En la tarjeta de cada juego el alumno ve su récord y, si el grupo no tiene «Sin comparación», el top 5 del grupo en la evaluación. «Esc» pausa la partida.
+Cada partida de 5 segundos o más se guarda y da 5 XP por minuto (hasta 25) y 20 más si bate el récord de ese juego, con un **máximo de 100 XP al día** en juegos. En la tarjeta de cada juego se ve el récord propio y, si el grupo no tiene «Sin comparación», el top 5 del grupo en la evaluación. «Esc» pausa la partida.
 
-El profesor ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha del alumno, las partidas y el tiempo jugando en la evaluación.
+El profesorado ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha del estudiante, las partidas y el tiempo jugando en la evaluación.
 
 ### 4 septies. Precisión mínima, PPM netas y prácticas anómalas
 
 - **Precisión mínima** (por defecto 90 %): se cambia en «Ajustes del grupo», entre el 80 % y el 98 %. Sirve para
-  superar un ejercicio de lección y para que una práctica cuente. Una práctica por debajo se guarda y el profesor la
+  superar un ejercicio de lección y para que una práctica cuente. Una práctica por debajo se guarda y el profesorado la
   ve, pero **no cuenta** para la mejor marca, la carrera, el ranking, los trofeos, la XP, la racha, los objetivos ni
-  las estadísticas del panel. Al acabar, el alumno ve un mensaje que se lo explica.
+  las estadísticas del panel. Al acabar, sale un mensaje que se lo explica.
 - Como todo se vuelve a calcular, **cambiar el mínimo afecta también a las prácticas pasadas**: subirlo puede quitar
   trofeos y récords ya conseguidos.
 - **PPM netas** = (pulsaciones − 5 × errores) por minuto, nunca menos de 0. Combinan rapidez y precisión; se ven junto
-  a las PPM de siempre en la práctica, en el resultado, en las últimas prácticas del alumno y en su ficha.
+  a las PPM de siempre en la práctica, en el resultado, en las últimas prácticas del estudiante y en su ficha.
 - **Práctica anómala:** 250 PPM o más con menos del 70 % de precisión, o 600 PPM o más. Se avisa en rojo: etiqueta
-  «Revisar prácticas» en la tabla del grupo, recuadro y filas marcadas «Revisar» en la ficha del alumno y aviso en
+  «Revisar prácticas» en la tabla del grupo, recuadro y filas marcadas «Revisar» en la ficha del estudiante y aviso en
   «En clase ahora» mientras escribe así.
 - Los exámenes y los minijuegos no cambian.
 
-### 4 octies. Protección de datos: alumnos solo con su nombre
+### 4 octies. Protección de datos: estudiantes solo con su nombre
 
-- Al dar de alta un alumno, el campo es «Nombre»: escribe **solo el nombre, sin apellidos**. Si hay dos con el mismo
+- Al dar de alta a un estudiante, el campo es «Nombre»: escribe **solo el nombre, sin apellidos**. Si hay dos con el mismo
   nombre en el grupo, añade la inicial del apellido («Lucía G.»). La aplicación avisa (sin impedirlo) si parece que se
   han escrito apellidos o si el nombre ya está en el grupo.
-- Para los alumnos dados de alta antes con nombre y apellidos: botón **«Cambiar nombre»** en la tabla del grupo o en su
-  ficha. El usuario para entrar no cambia. El profesor cambia los de sus alumnos; el administrador, cualquiera.
+- Para el alumnado dado de alta antes con nombre y apellidos: botón **«Cambiar nombre»** en la tabla del grupo o en su
+  ficha. El usuario para entrar no cambia. Cada docente cambia los de su alumnado; Administración, cualquiera.
 
 ## 5. Publicar la web en Cloudflare Pages
 
@@ -171,7 +171,7 @@ El profesor ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha del a
 
    **Nunca** pongas aquí la clave service_role.
 5. Pulsa **Save and Deploy**. Al terminar, Cloudflare te da la dirección de la web (algo como `https://meca-rey.pages.dev`).
-6. Entra con el usuario del administrador, crea el curso escolar y da de alta a los profesores.
+6. Entra con la cuenta de administración, crea el curso escolar y da de alta al profesorado.
 
 Cada vez que se suban cambios al repositorio, Cloudflare vuelve a publicar la web sola.
 
@@ -221,7 +221,7 @@ En el plan gratuito, si nadie entra en Meca-Rey durante 7 días (por ejemplo en 
 
 ## 7. Copias de seguridad
 
-El plan gratuito no guarda copias que se puedan descargar. Más adelante el administrador tendrá un botón «Exportar todo». Úsalo al final de cada evaluación.
+El plan gratuito no guarda copias que se puedan descargar. Más adelante Administración tendrá un botón «Exportar todo». Úsalo al final de cada evaluación.
 
 ---
 

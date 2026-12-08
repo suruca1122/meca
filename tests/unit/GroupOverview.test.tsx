@@ -45,7 +45,7 @@ function setup(data: Partial<OverviewData> = {}, extra: Partial<React.ComponentP
 
 test('muestra tarjetas y estados del boceto', async () => {
   setup();
-  expect(await screen.findByText('3 alumnos · 2ª evaluación (hasta el 20 de marzo)')).toBeInTheDocument();
+  expect(await screen.findByText('3 estudiantes · 2ª evaluación (hasta el 20 de marzo)')).toBeInTheDocument();
   const media = screen.getByRole('group', { name: 'Media del examen' });
   expect(media).toHaveTextContent('5,5');
   expect(media).toHaveTextContent('Examen 1 · 2 presentados');
@@ -104,7 +104,7 @@ test('exportar a Excel: elige la evaluación y descarga notas y práctica', asyn
   expect(loadExams).not.toHaveBeenCalled();
   const [name, sheets] = download.mock.calls[0];
   expect(name).toBe('Meca-Rey Medio 1 - 2a evaluacion.xlsx');
-  expect(sheets[0].rows[0]).toEqual(['Alumno', 'Usuario', 'Examen 1', 'Nota final']);
+  expect(sheets[0].rows[0]).toEqual(['Estudiante', 'Usuario', 'Examen 1', 'Nota final']);
   expect(sheets[0].rows[1]).toEqual(['Lucía García', 'lucia', 6.5, 6.5]);
   expect(sheets[1].rows[1].slice(0, 4)).toEqual(['Lucía García', 'lucia', 1, 138]);
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

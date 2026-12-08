@@ -13,7 +13,7 @@ test('nombre y apellidos: aviso de protección de datos', () => {
 });
 
 test('mismo nombre que otro alumno del grupo: pide la inicial', () => {
-  expect(nameWarning('lucia', ['Lucía', 'Pablo'])).toBe('Ya hay un alumno «Lucía» en el grupo. Añade la inicial del apellido a los dos, por ejemplo «Lucía G.».');
+  expect(nameWarning('lucia', ['Lucía', 'Pablo'])).toBe('Ya hay alguien llamado «Lucía» en el grupo. Añade la inicial del apellido a los dos, por ejemplo «Lucía G.».');
   expect(nameWarning('Lucía G.', ['Lucía', 'Pablo'])).toBeNull();
-  expect(nameWarning('Lucía G.', ['Lucía G.'])).toMatch(/^Ya hay un alumno «Lucía G\.»/);
+  expect(nameWarning('Lucía G.', ['Lucía G.'])).toMatch(/^Ya hay alguien llamado «Lucía G\.»/);
 });

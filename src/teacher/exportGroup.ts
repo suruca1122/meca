@@ -13,13 +13,13 @@ type Input = { evaluation: EvaluationConfig; students: Person[]; exams: Exam[]; 
 
 /** Hojas «Notas» y «Práctica» (decisión 7). Las notas van como números: Excel pone la coma al mostrarlas. */
 export function groupWorkbook({ evaluation, students, exams, examRows, practice }: Input): Sheet[] {
-  const notas: Cell[][] = [['Alumno', 'Usuario', ...exams.map((e) => e.title), 'Nota final']];
+  const notas: Cell[][] = [['Estudiante', 'Usuario', ...exams.map((e) => e.title), 'Nota final']];
   for (const s of students) {
     const cells = exams.map((e) => examRows[e.id]?.find((r) => r.student.id === s.id) ?? null);
     const final = evaluationGrade(exams.map((e, i) => ({ grade: cells[i]?.grade ?? null, weight: e.weight, opensAt: e.opensAt })), evaluation.method);
     notas.push([s.fullName, s.username, ...cells.map((c): Cell => (c?.grade != null ? c.grade : c?.status === 'absent' ? 'No presentado' : null)), final]);
   }
-  const practica: Cell[][] = [['Alumno', 'Usuario', 'Lección', 'Mejor PPM', '% de errores', 'Minutos practicados', 'Ejercicios', 'Última práctica', 'Estado']];
+  const practica: Cell[][] = [['Estudiante', 'Usuario', 'Lección', 'Mejor PPM', '% de errores', 'Minutos practicados', 'Ejercicios', 'Última práctica', 'Estado']];
   for (const p of practice) {
     const st = p.stats;
     practica.push([

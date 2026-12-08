@@ -40,7 +40,7 @@ test('objetivos, celebración, inicio del piloto, avatar y ficha del profesor', 
   await login(page, tUser, 'clave-segura');
   await page.getByRole('link', { name: 'Ajustes del grupo' }).click();
   await expect(page.getByLabel('Ranking de mejora semanal (recomendado)')).toBeChecked();
-  await page.getByLabel('Mostrar los coches de los compañeros en la carrera').check();
+  await page.getByLabel('Mostrar los coches del resto de la clase en la carrera').check();
   await page.getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByText('Ajustes guardados.')).toBeVisible();
   await page.getByRole('link', { name: '← Motivación e2e' }).click();

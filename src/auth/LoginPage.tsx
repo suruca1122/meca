@@ -42,7 +42,7 @@ export default function LoginPage() {
         </label>
         {error && <p role="alert" className="error">{error}</p>}
         <button type="submit" className="btn btn-primary" disabled={busy}>Entrar</button>
-        <p className="muted small">¿No tienes usuario? Pídeselo a tu profesor.</p>
+        <p className="muted small">¿No tienes usuario? Pídeselo a tu profesor/a.</p>
       </form>
       <ThemeSwitcher />
     </div>

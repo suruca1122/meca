@@ -161,11 +161,11 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
     <div className="stack" style={{ gap: 20 }}>
       {error && <p role="alert" className="error">{error}</p>}
       <div className="section-head">
-        <p className="muted">{`${n} ${n === 1 ? 'alumno' : 'alumnos'} · ${ev.name}${ev.endsOn ? ` (hasta el ${formatDayMonth(ev.endsOn)})` : ''}`}</p>
+        <p className="muted">{`${n} ${n === 1 ? 'estudiante' : 'estudiantes'} · ${ev.name}${ev.endsOn ? ` (hasta el ${formatDayMonth(ev.endsOn)})` : ''}`}</p>
         <div className="row" style={{ gap: 8 }}>
           <button type="button" className="btn" onClick={() => setUnlocking(true)}>Abrir bloques al grupo</button>
           <button type="button" className="btn" onClick={() => setExporting(ev.id)}>Exportar a Excel</button>
-          <button type="button" className="btn btn-primary" onClick={onAdd}>+ Añadir alumno</button>
+          <button type="button" className="btn btn-primary" onClick={onAdd}>+ Añadir estudiante</button>
         </div>
       </div>
       <div className="kpis">
@@ -174,7 +174,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         <Kpi label="Aprobados" value={last ? `${summary.passed} / ${summary.presented}` : '—'} tone="ok"
           note={summary.presented ? `${Math.round((summary.passed / summary.presented) * 100)} % de los presentados` : 'Nadie presentado todavía'} />
         <Kpi label="PPM media" value={summary.ppmMean === null ? '—' : String(summary.ppmMean)}
-          note={summary.ppmDelta === null || !prevEv ? 'Mejor marca de cada alumno en la evaluación'
+          note={summary.ppmDelta === null || !prevEv ? 'Mejor marca de cada estudiante en la evaluación'
             : `${summary.ppmDelta >= 0 ? '+' : '−'}${Math.abs(summary.ppmDelta)} respecto a la ${prevEv.name}`} />
         <Kpi label="Sin practicar 7 días" value={String(summary.idle7)} tone={summary.idle7 ? 'bad' : ''}
           note={summary.idle7 ? 'Revisa su estado en la tabla' : 'Todos han practicado'} />

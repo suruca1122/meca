@@ -20,13 +20,13 @@ type Props = { rows: OverviewRow[]; selectedId?: string; onSelect: (id: string) 
 
 export default function StudentsTable({ rows, selectedId, onSelect, onChanged }: Props) {
   const [unlocking, setUnlocking] = useState<OverviewRow | null>(null);
-  if (rows.length === 0) return <p className="muted">Este grupo aún no tiene alumnos. Pulsa «+ Añadir alumno».</p>;
+  if (rows.length === 0) return <p className="muted">Este grupo aún no tiene estudiantes. Pulsa «+ Añadir estudiante».</p>;
   return (
     <div className="table-wrap">
       <table>
         <thead>
           <tr>
-            <th>Alumno</th><th>Examen</th><th>Mejor PPM</th><th>Errores</th><th>Práctica</th><th>Lección</th><th>Estado</th>
+            <th>Estudiante</th><th>Examen</th><th>Mejor PPM</th><th>Errores</th><th>Práctica</th><th>Lección</th><th>Estado</th>
             <th><span className="sr-only">Acciones</span></th>
           </tr>
         </thead>
