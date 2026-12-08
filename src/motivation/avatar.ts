@@ -10,7 +10,7 @@ export type Piece = { id: string; part: Part; name: string; value: string; unloc
 
 /** Fases del avatar según el nivel de piloto. */
 export const PHASES: { id: Phase; name: string; from: number }[] = [
-  { id: 'walker', name: 'Peatón', from: 1 }, { id: 'car', name: 'Utilitario', from: 5 }, { id: 'f1', name: 'Fórmula uno', from: 12 },
+  { id: 'walker', name: 'A pie', from: 1 }, { id: 'car', name: 'Utilitario', from: 5 }, { id: 'f1', name: 'Fórmula uno', from: 12 },
 ];
 export function phaseOf(level: number): Phase {
   return [...PHASES].reverse().find((p) => level >= p.from)!.id;
@@ -21,10 +21,18 @@ const T = (trophy: string): Unlock => ({ trophy });
 const G: Unlock = { goal: true };
 
 export const PART_LABELS: Record<Part, string> = {
-  car: 'Color', helmet: 'Casco / gorra', upgrade: 'Mejoras', sticker: 'Pegatina', accessory: 'Accesorio', visor: 'Visera', trail: 'Estela',
+  body: 'Chica o chico', skin: 'Color de piel', car: 'Color', helmet: 'Casco / gorra', upgrade: 'Mejoras', sticker: 'Pegatina', accessory: 'Accesorio', visor: 'Visera', trail: 'Estela',
 };
 
 export const PIECES: Piece[] = [
+  { id: 'b-neutro', part: 'body', name: 'Sin indicar', value: 'neutro', unlock: L(1) },
+  { id: 'b-chica', part: 'body', name: 'Chica', value: 'chica', unlock: L(1) },
+  { id: 'b-chico', part: 'body', name: 'Chico', value: 'chico', unlock: L(1) },
+  { id: 'k-muy-clara', part: 'skin', name: 'Piel muy clara', value: '#F6D7BF', unlock: L(1) },
+  { id: 'k-clara', part: 'skin', name: 'Piel clara', value: '#F1C27D', unlock: L(1) },
+  { id: 'k-media', part: 'skin', name: 'Piel media', value: '#D29A6B', unlock: L(1) },
+  { id: 'k-morena', part: 'skin', name: 'Piel morena', value: '#A86B42', unlock: L(1) },
+  { id: 'k-oscura', part: 'skin', name: 'Piel oscura', value: '#6B4226', unlock: L(1) },
   { id: 'h-azul', part: 'helmet', name: 'Casco azul', value: '#3B5BDB', unlock: L(1) },
   { id: 'h-rojo', part: 'helmet', name: 'Casco rojo', value: '#E03131', unlock: L(1) },
   { id: 'h-verde', part: 'helmet', name: 'Casco verde', value: '#2F9E44', unlock: L(2) },
@@ -66,7 +74,7 @@ export const PIECES: Piece[] = [
   { id: 's-pro', part: 'sticker', name: 'Pegatina «Pro»', value: 'PRO', unlock: L(7) },
   { id: 's-lider', part: 'sticker', name: 'Pegatina «Líder»', value: 'LÍDER', unlock: T('p150') },
   { id: 's-imparable', part: 'sticker', name: 'Pegatina «Imparable»', value: 'IMPARABLE', unlock: T('s20') },
-  { id: 's-campeon', part: 'sticker', name: 'Pegatina «Campeón»', value: 'CAMPEÓN', unlock: T('l20') },
+  { id: 's-campeon', part: 'sticker', name: 'Pegatina «Victoria»', value: 'VICTORIA', unlock: T('l20') },
   { id: 's-leyenda', part: 'sticker', name: 'Pegatina «Leyenda»', value: 'LEYENDA', unlock: L(20) },
   { id: 's-corona', part: 'sticker', name: 'Corona', value: '👑', unlock: G },
   { id: 'a-ninguno', part: 'accessory', name: 'Sin accesorio', value: '', unlock: L(1) },
@@ -89,7 +97,7 @@ export const PIECES: Piece[] = [
 ];
 
 export const DEFAULT_AVATAR: AvatarConfig = {
-  helmet: 'h-azul', car: 'c-azul', visor: 'v-clara', sticker: 's-ninguna', accessory: 'a-ninguno', trail: 't-ninguna', upgrade: 'u-ninguna',
+  body: 'b-neutro', skin: 'k-clara', helmet: 'h-azul', car: 'c-azul', visor: 'v-clara', sticker: 's-ninguna', accessory: 'a-ninguno', trail: 't-ninguna', upgrade: 'u-ninguna',
 };
 
 export const pieceById = (id: string) => PIECES.find((p) => p.id === id);
@@ -133,7 +141,7 @@ export function sortPieces(pieces: Piece[], unlocked: Set<string>): Piece[] {
   return [...open, ...closed];
 }
 
-const PART_ORDER: Part[] = ['car', 'helmet', 'upgrade', 'sticker', 'accessory', 'visor', 'trail'];
+const PART_ORDER: Part[] = ['body', 'skin', 'car', 'helmet', 'upgrade', 'sticker', 'accessory', 'visor', 'trail'];
 
 /** Lo próximo que se abre por nivel: una fase nueva o, si no, la pieza más importante de ese nivel. */
 export function nextUnlock(level: number): { text: string; level: number } | null {

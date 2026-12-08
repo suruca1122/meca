@@ -2,16 +2,26 @@ import type { AvatarConfig } from '../data/motivation';
 import { PHASES, phaseOf, pieceById, resolveAvatar, type Phase } from '../motivation/avatar';
 
 const val = (id: string) => pieceById(id)?.value ?? '';
-const SKIN = '#F1C27D';
 const DARK = '#212529';
-const SKIN_SHADE = '#E0AC69';
-const HAIR = '#5C3B1E';
 const PANTS = '#364FC7';
 
+/** Tono de piel elegido y uno algo más oscuro para orejas y cuello. */
+function skinOf(c: AvatarConfig) {
+  const skin = val(c.skin);
+  return { skin, shade: shade(skin, 0.88) };
+}
+function shade(hex: string, k: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  const ch = (v: number) => Math.round(v * k).toString(16).padStart(2, '0');
+  return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+}
+/** Pelo: castaño, más oscuro con las pieles oscuras. */
+const hairOf = (c: AvatarConfig) => (c.skin === 'k-morena' || c.skin === 'k-oscura' ? '#2B1B10' : '#5C3B1E');
+const bodyOf = (c: AvatarConfig) => val(c.body) as 'neutro' | 'chica' | 'chico';
 export function avatarLabel(cfg: AvatarConfig, level = 1): string {
   const c = resolveAvatar(cfg);
   const phase = PHASES.find((p) => p.id === phaseOf(level))!.name.toLowerCase();
-  return `Avatar: ${phase}, ${Object.values(c).map((id) => (pieceById(id)?.name ?? '').toLowerCase()).join(', ')}`;
+  return `Avatar: ${phase}, ${Object.values(c).filter((id) => id !== 'b-neutro').map((id) => (pieceById(id)?.name ?? '').toLowerCase()).join(', ')}`;
 }
 
 function Trail({ id, x, y }: { id: string; x: number; y: number }) {
@@ -43,10 +53,11 @@ function Wheel({ cx, cy, r, rim }: { cx: number; cy: number; r: number; rim?: st
   );
 }
 
-/** Peatón corriendo, de lado (64×32): camiseta del color elegido y gorra del color del casco. */
+/** Avatar a pie corriendo, de lado (64×32): camiseta del color elegido y gorra del color del casco. */
 function Walker({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
   const cap = val(c.helmet);
+  const { skin } = skinOf(c);
   return (
     <g className="vehicle-walker">
       <Trail id={c.trail} x={24} y={20} />
@@ -60,10 +71,11 @@ function Walker({ c }: { c: AvatarConfig }) {
       <path d="M35 21 L39 25 L37 30" fill="none" stroke={PANTS} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
       <path d="M36 30.2 L41 30.2" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
       <path d="M37 13 L41 17 L44.5 14" fill="none" stroke={shirt} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={45} cy={13.5} r={1.4} fill={SKIN} />
-      {/* cabeza con gorra */}
-      <rect x={33} y={8.5} width={2.4} height={2.5} fill={SKIN} />
-      <circle cx={34} cy={5.5} r={4} fill={SKIN} />
+      <circle className="avatar-skin" cx={45} cy={13.5} r={1.4} fill={skin} />
+      {/* cabeza con gorra; coleta por detrás si es chica */}
+      {bodyOf(c) === 'chica' && <path className="hair-ponytail" d="M30.5 4.5 Q26 5.5 26.5 10 Q28.5 7.5 31 7 Z" fill={hairOf(c)} />}
+      <rect className="avatar-skin" x={33} y={8.5} width={2.4} height={2.5} fill={skin} />
+      <circle className="avatar-skin" cx={34} cy={5.5} r={4} fill={skin} />
       <circle cx={36.3} cy={5.2} r={0.6} fill={DARK} />
       <path d="M29.8 4.6 A4.3 4.3 0 0 1 38.4 4.6 Z" fill={cap} />
       <path d="M37.5 4.2 L42 4.9 L37.5 5.4 Z" fill={cap} />
@@ -71,16 +83,17 @@ function Walker({ c }: { c: AvatarConfig }) {
   );
 }
 
-/** Cuerpo del peatón bajo la cabeza grande (avatar completo, 64×80): camiseta del color elegido. */
+/** Cuerpo a pie bajo la cabeza grande (avatar completo, 64×80): camiseta del color elegido. */
 function WalkerBody({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
+  const { skin, shade: skinShade } = skinOf(c);
   return (
     <g className="walker-body">
       <Trail id={c.trail} x={22} y={72} />
-      <rect x={28} y={50} width={8} height={7} fill={SKIN_SHADE} />
+      <rect x={28} y={50} width={8} height={7} fill={skinShade} />
       {/* manos */}
-      <circle cx={12.5} cy={69} r={3} fill={SKIN} />
-      <circle cx={51.5} cy={69} r={3} fill={SKIN} />
+      <circle className="avatar-skin" cx={12.5} cy={69} r={3} fill={skin} />
+      <circle className="avatar-skin" cx={51.5} cy={69} r={3} fill={skin} />
       {/* camiseta con mangas */}
       <path d="M19 57 Q32 52 45 57 L53 66 L48 69 L45 65.5 L45 73 L19 73 L19 65.5 L16 69 L11 66 Z"
         fill={shirt} stroke="rgba(0,0,0,.3)" strokeWidth={0.8} strokeLinejoin="round" />
@@ -155,20 +168,34 @@ export function VehicleShape({ config, level = 1, x = 0, y = 0 }: { config: Avat
   );
 }
 
-/** Cabeza de frente (64×64): gorra para el peatón, casco con visera para los que tienen coche. */
+/** Pelo según «chica o chico»: melena hasta los hombros, corto, o media melena si no se indica. */
+function Hair({ c, color }: { c: AvatarConfig; color: string }) {
+  const body = bodyOf(c);
+  if (body === 'chica') {
+    return <path className="hair-long" d="M13.5 29 Q11 44 12.5 56 Q16 58 20 55.5 Q17 46 18.5 31 Z M50.5 29 Q53 44 51.5 56 Q48 58 44 55.5 Q47 46 45.5 31 Z" fill={color} />;
+  }
+  if (body === 'chico') return <path className="hair-short" d="M14.5 30 Q15 34 16.5 36 L17.5 31 Z M49.5 30 Q49 34 47.5 36 L46.5 31 Z" fill={color} />;
+  return <path className="hair-mid" d="M14.5 30 Q15 37 18 40 L18.5 31 Z M49.5 30 Q49 37 46 40 L45.5 31 Z" fill={color} />;
+}
+
+/** Cabeza de frente (64×64): gorra a pie, casco con visera para los que tienen coche. */
 export function HeadShape({ config, phase }: { config: AvatarConfig; phase: Phase }) {
   const c = resolveAvatar(config);
   const sticker = val(c.sticker);
   const glasses = val(c.accessory) === 'gafas';
+  const hair = hairOf(c);
   if (phase === 'walker') {
     const cap = val(c.helmet);
+    const { skin, shade: skinShade } = skinOf(c);
+    const lashes = bodyOf(c) === 'chica' && !glasses;
     return (
       <g>
         {/* orejas, pelo y cara */}
-        <circle cx={14.5} cy={36} r={3.2} fill={SKIN_SHADE} />
-        <circle cx={49.5} cy={36} r={3.2} fill={SKIN_SHADE} />
-        <circle cx={32} cy={34} r={18} fill={SKIN} stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
-        <path d="M14.5 30 Q15 37 18 40 L18.5 31 Z M49.5 30 Q49 37 46 40 L45.5 31 Z" fill={HAIR} />
+        <circle cx={14.5} cy={36} r={3.2} fill={skinShade} />
+        <circle cx={49.5} cy={36} r={3.2} fill={skinShade} />
+        <circle className="avatar-skin" cx={32} cy={34} r={18} fill={skin} stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
+        <Hair c={c} color={hair} />
+        {lashes && <path d="M21.6 37.4 L20.6 36.3 M28.4 37.4 L29.4 36.3 M35.6 37.4 L34.6 36.3 M42.4 37.4 L43.4 36.3" stroke={DARK} strokeWidth={0.8} strokeLinecap="round" />}
         {glasses ? <rect x={19} y={36.5} width={26} height={6.5} rx={3} fill="#343A40" /> : (
           <g>
             <ellipse cx={25} cy={39.5} rx={2.6} ry={3} fill="#fff" /><circle cx={25.6} cy={39.9} r={1.7} fill={DARK} /><circle cx={26.2} cy={39.2} r={0.5} fill="#fff" />
@@ -193,6 +220,7 @@ export function HeadShape({ config, phase }: { config: AvatarConfig; phase: Phas
   }
   return (
     <g>
+      {bodyOf(c) === 'chica' && <path className="hair-ponytail" d="M10 30 Q1 33 3 46 Q6 40 11 39 Z" fill={hair} />}
       <path d="M8 40 C8 18 22 6 34 6 C48 6 58 18 58 34 L58 50 L14 54 C10 52 8 46 8 40 Z" fill={val(c.helmet)} stroke="rgba(0,0,0,.35)" strokeWidth={1.5} />
       <path className="head-visor" d="M20 26 L56 26 L56 40 L24 40 C20 40 18 36 18 32 Z" fill={val(c.visor)} stroke="rgba(0,0,0,.3)" />
       <rect x={14} y={44} width={40} height={4} rx={2} fill="#F08C00" />

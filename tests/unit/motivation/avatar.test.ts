@@ -23,7 +23,7 @@ test('piezas por trofeo y por premio de objetivo', () => {
 
 test('catálogo: ids únicos, todas las partes y etiquetas de desbloqueo', () => {
   expect(new Set(PIECES.map((p) => p.id)).size).toBe(PIECES.length);
-  expect(new Set(PIECES.map((p) => p.part))).toEqual(new Set(['helmet', 'car', 'visor', 'sticker', 'accessory', 'trail', 'upgrade']));
+  expect(new Set(PIECES.map((p) => p.part))).toEqual(new Set(['body', 'skin', 'helmet', 'car', 'visor', 'sticker', 'accessory', 'trail', 'upgrade']));
   expect(pieceLabel(by('h-negro'))).toBe('Nivel 6');
   expect(pieceLabel(by('s-llama'))).toBe('Trofeo «Racha de 5»');
   expect(pieceLabel(by('t-fuego'))).toBe('Premio de tu profesor/a');
@@ -56,7 +56,7 @@ test('pegatinas de texto sin el nombre del centro', () => {
   expect(t('Pro').unlock).toEqual({ level: 7 });
   expect(t('Líder').unlock).toEqual({ trophy: 'p150' });
   expect(t('Imparable').unlock).toEqual({ trophy: 's20' });
-  expect(t('Campeón').unlock).toEqual({ trophy: 'l20' });
+  expect(t('Victoria').unlock).toEqual({ trophy: 'l20' });
   expect(t('Leyenda').unlock).toEqual({ level: 20 });
   expect(PIECES.some((p) => /rey don garc|ies/i.test(p.name + p.value))).toBe(false);
 });
@@ -95,4 +95,20 @@ test('siguiente mejora', () => {
   expect(nextUnlock(5)).toEqual({ text: 'Siguiente: color morado en el nivel 6', level: 6 });
   expect(nextUnlock(11)).toEqual({ text: 'Siguiente: fórmula uno en el nivel 12', level: 12 });
   expect(nextUnlock(20)).toBeNull();
+});
+
+test('chica o chico y color de piel: libres desde el nivel 1, sin elegir sexo por defecto', () => {
+  const free = unlockedPieces(1, new Set(), []);
+  const body = PIECES.filter((p) => p.part === 'body');
+  const skin = PIECES.filter((p) => p.part === 'skin');
+  expect(body.map((p) => p.name)).toEqual(['Sin indicar', 'Chica', 'Chico']);
+  expect(skin.map((p) => p.name)).toEqual(['Piel muy clara', 'Piel clara', 'Piel media', 'Piel morena', 'Piel oscura']);
+  for (const p of [...body, ...skin]) expect(free.has(p.id)).toBe(true);
+  expect(DEFAULT_AVATAR.body).toBe('b-neutro');
+});
+
+test('un avatar guardado antes de existir sexo y piel recibe los valores por defecto', () => {
+  const old = { helmet: 'h-rojo', car: 'c-azul', visor: 'v-clara', sticker: 's-ninguna', accessory: 'a-ninguno', trail: 't-ninguna', upgrade: 'u-ninguna' } as unknown as AvatarConfig;
+  expect(resolveAvatar(old)).toMatchObject({ helmet: 'h-rojo', body: 'b-neutro', skin: DEFAULT_AVATAR.skin });
+  expect(resolveAvatar({ ...old, body: 'b-chica', skin: 'k-oscura' })).toMatchObject({ body: 'b-chica', skin: 'k-oscura' });
 });

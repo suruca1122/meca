@@ -41,11 +41,21 @@ test('galería: fases, piezas abiertas primero y mejoras de otras fases', async 
   setup();
   const phases = await screen.findByRole('list', { name: 'Fases' });
   const items = within(phases).getAllByRole('listitem');
-  expect(items.map((i) => i.textContent)).toEqual(['Peatón · Tu fase', 'Utilitario · Nivel 5', 'Fórmula uno · Nivel 12']);
+  expect(items.map((i) => i.textContent)).toEqual(['A pie · Tu fase', 'Utilitario · Nivel 5', 'Fórmula uno · Nivel 12']);
   const visor = screen.getByRole('group', { name: 'Visera' });
   const names = within(visor).getAllByRole('button').map((b) => b.textContent);
   expect(names[0]).toBe('Visera clara');
   const upgrades = screen.getByRole('group', { name: 'Mejoras' });
   expect(within(upgrades).getByRole('button', { name: /Llantas deportivas · Nivel 6 · Para el utilitario/ })).toBeDisabled();
   expect(within(upgrades).getByRole('button', { name: /Halo · Nivel 15 · Para el fórmula uno/ })).toBeDisabled();
+});
+
+test('elige chica o chico y color de piel', async () => {
+  const save = setup();
+  const body = await screen.findByRole('group', { name: 'Chica o chico' });
+  expect(within(body).getByRole('button', { name: 'Sin indicar' })).toHaveAttribute('aria-pressed', 'true');
+  await userEvent.click(within(body).getByRole('button', { name: 'Chica' }));
+  await userEvent.click(within(screen.getByRole('group', { name: 'Color de piel' })).getByRole('button', { name: 'Piel morena' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar avatar' }));
+  expect(save).toHaveBeenCalledWith(expect.objectContaining({ body: 'b-chica', skin: 'k-morena' }));
 });

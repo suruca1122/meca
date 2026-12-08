@@ -12,9 +12,9 @@ import StudentNav from './StudentNav';
 
 type Props = { load?: () => Promise<StudentContext>; save?: (c: AvatarConfig) => Promise<void>; today?: string };
 
-const FOR_PHASE = { walker: 'Para el peatón', car: 'Para el utilitario', f1: 'Para el fórmula uno' } as const;
+const FOR_PHASE = { walker: 'Para ir a pie', car: 'Para el utilitario', f1: 'Para el fórmula uno' } as const;
 
-/** «Personalizar avatar»: fases, color, casco, mejoras, pegatina, accesorio, visera y estela. */
+/** «Personalizar avatar»: fases, chica o chico, piel, color, casco, mejoras, pegatina, accesorio, visera y estela. */
 export default function AvatarPage({ load = loadStudentContext, save = saveAvatar, today = todayInMadrid() }: Props) {
   const [ctx, setCtx] = useState<StudentContext | null>(null);
   const [cfg, setCfg] = useState<AvatarConfig | null>(null);
@@ -74,7 +74,7 @@ export default function AvatarPage({ load = loadStudentContext, save = saveAvata
                       return (
                         <button key={p.id} type="button" className="btn piece" aria-pressed={cfg[part] === p.id} disabled={!open}
                           onClick={() => setCfg({ ...cfg, [part]: p.id })}>
-                          {p.part === 'helmet' || p.part === 'car' ? <span className="swatch" style={{ background: p.value }} aria-hidden="true" /> : null}
+                          {p.part === 'helmet' || p.part === 'car' || p.part === 'skin' ? <span className="swatch" style={{ background: p.value }} aria-hidden="true" /> : null}
                           {label}
                         </button>
                       );
