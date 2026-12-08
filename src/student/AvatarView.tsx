@@ -44,14 +44,23 @@ function Sticker({ value, x, y, width }: { value: string; x: number; y: number; 
     stroke={text ? 'rgba(0,0,0,.45)' : undefined} strokeWidth={text ? 0.6 : undefined} paintOrder="stroke">{value}</text>;
 }
 
-function Wheel({ cx, cy, r, rim }: { cx: number; cy: number; r: number; rim?: string }) {
+/** Rueda: neumático, banda lateral opcional, llanta y buje. `spokes` dibuja radios (llantas deportivas). */
+function Wheel({ cx, cy, r, rim = '#CED4DA', band, spokes = false }: { cx: number; cy: number; r: number; rim?: string; band?: string; spokes?: boolean }) {
   return (
     <g>
-      <circle cx={cx} cy={cy} r={r} fill={DARK} stroke="#ADB5BD" strokeWidth={1.5} />
-      {rim && <circle cx={cx} cy={cy} r={r * 0.5} fill={rim} />}
+      <circle cx={cx} cy={cy} r={r} fill="#1B1E21" />
+      {band && <circle cx={cx} cy={cy} r={r * 0.78} fill="none" stroke={band} strokeWidth={r * 0.14} />}
+      <circle cx={cx} cy={cy} r={r * 0.52} fill={rim} stroke="rgba(0,0,0,.35)" strokeWidth={0.4} />
+      {spokes && [0, 72, 144, 216, 288].map((deg) => {
+        const t = (deg * Math.PI) / 180;
+        return <line key={deg} x1={cx} y1={cy} x2={cx + Math.cos(t) * r * 0.5} y2={cy + Math.sin(t) * r * 0.5} stroke="rgba(0,0,0,.45)" strokeWidth={0.6} />;
+      })}
+      <circle cx={cx} cy={cy} r={r * 0.16} fill="#495057" />
     </g>
   );
 }
+
+const Shadow = ({ rx = 28 }: { rx?: number }) => <ellipse cx={32} cy={30.6} rx={rx} ry={1.4} fill="rgba(0,0,0,.18)" />;
 
 /** Avatar a pie corriendo, de lado (64×32): camiseta del color elegido y gorra del color del casco. */
 function Walker({ c }: { c: AvatarConfig }) {
@@ -105,52 +114,109 @@ function WalkerBody({ c }: { c: AvatarConfig }) {
   );
 }
 
-/** Coche utilitario, de lado (64×32). */
+/** Coche utilitario de lado, mirando a la derecha (64×32): carrocería del color elegido y cristales del color de la visera. */
 function CityCar({ c, level }: { c: AvatarConfig; level: number }) {
   const up = val(c.upgrade);
   const mine = pieceById(c.upgrade)?.phase === 'car';
+  const body = val(c.car);
+  const glass = val(c.visor);
+  const sport = mine && up === 'llantas';
   return (
     <g className="vehicle-car">
-      <Trail id={c.trail} x={10} y={14} />
-      {val(c.accessory) === 'aleron' && <rect x={5} y={6} width={9} height={3} rx={1} fill="#495057" />}
-      {val(c.accessory) === 'antena' && <line x1={38} y1={7} x2={44} y2={-2} stroke="#495057" strokeWidth={2} />}
-      {mine && up === 'escape' && <g className="upgrade-escape"><rect x={0} y={20} width={7} height={2} rx={1} fill="#868E96" /><rect x={0} y={23} width={7} height={2} rx={1} fill="#868E96" /></g>}
-      <path d="M6 24 L6 16 L14 15 L21 7 L42 7 L50 15 L58 17 L58 24 Z" fill={val(c.car)} stroke="rgba(0,0,0,.35)" strokeWidth={1} />
-      <path d="M23 9 L31 9 L31 15 L17 15 Z M33 9 L41 9 L47 15 L33 15 Z" fill={val(c.visor)} />
-      {mine && up === 'faros' && <g className="upgrade-faros"><ellipse cx={57} cy={19} rx={2} ry={1.6} fill="#FFE066" /><path d="M59 18 L64 16 L64 22 L59 20 Z" fill="#FFE066" opacity={0.5} /></g>}
-      {mine && up === 'dorsal' && (
-        <g className="upgrade-dorsal">
-          <circle cx={32} cy={19.5} r={4} fill="#fff" stroke={DARK} strokeWidth={0.6} />
-          <text x={32} y={20} fontSize={5} fontWeight={800} textAnchor="middle" dominantBaseline="middle" fill={DARK}>{level}</text>
+      <Shadow />
+      <Trail id={c.trail} x={8} y={16} />
+      {val(c.accessory) === 'antena' && <g><line x1={37} y1={7.6} x2={41} y2={0.5} stroke="#495057" strokeWidth={0.9} /><circle cx={41} cy={0.8} r={1} fill="#E03131" /></g>}
+      {mine && up === 'escape' && (
+        <g className="upgrade-escape">
+          <rect x={0.5} y={23.2} width={6} height={1.6} rx={0.8} fill="#ADB5BD" stroke="#495057" strokeWidth={0.4} />
+          <rect x={0.5} y={25.4} width={6} height={1.6} rx={0.8} fill="#ADB5BD" stroke="#495057" strokeWidth={0.4} />
         </g>
       )}
-      <Wheel cx={16} cy={25} r={5} rim={mine && up === 'llantas' ? '#FAB005' : undefined} />
-      <Wheel cx={48} cy={25} r={5} rim={mine && up === 'llantas' ? '#FAB005' : undefined} />
-      {mine && up === 'llantas' && <g className="upgrade-llantas" />}
+      {/* carrocería */}
+      <path d="M4.5 24.5 Q3.8 19.5 6 17.6 L14 15.6 Q16.5 8.6 22 7.6 L38.5 7.6 Q42.5 7.8 46.5 12 L50 15.4 Q56.5 16.2 59 18.6 Q60.4 21 59.8 24.5 Z"
+        fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.8} strokeLinejoin="round" />
+      {/* sombra baja y brillo del lateral */}
+      <path d="M4.6 21.5 L59.9 21.5 L59.8 24.5 L4.5 24.5 Z" fill="rgba(0,0,0,.16)" />
+      <path d="M7 17.4 L50 16.6" stroke="rgba(255,255,255,.45)" strokeWidth={0.8} strokeLinecap="round" />
+      {/* pasos de rueda */}
+      <circle cx={16} cy={25} r={6.8} fill="#2B2F33" />
+      <circle cx={48} cy={25} r={6.8} fill="#2B2F33" />
+      {/* cristales con reflejo */}
+      <path d="M17.6 15.2 Q19.6 9.6 23.6 9.3 L30.4 9.3 L30.4 15.2 Z" fill={glass} stroke="rgba(0,0,0,.3)" strokeWidth={0.5} />
+      <path d="M32.4 9.3 L38.2 9.3 Q41.3 9.4 44.4 12.4 L46.9 15.2 L32.4 15.2 Z" fill={glass} stroke="rgba(0,0,0,.3)" strokeWidth={0.5} />
+      <path d="M34.5 14 L38 10.4 M37.2 14 L40 11.2" stroke="rgba(255,255,255,.6)" strokeWidth={0.7} strokeLinecap="round" />
+      {/* puerta, tirador y retrovisor */}
+      <path d="M31.4 8.2 L31.4 23 M46.6 16 Q46.8 20 46 23" fill="none" stroke="rgba(0,0,0,.28)" strokeWidth={0.6} />
+      <rect x={33} y={17.4} width={3} height={0.9} rx={0.45} fill="rgba(0,0,0,.4)" />
+      <path d="M44.6 14.2 L47.4 13.4 L47.6 15.2 L45 15.4 Z" fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.4} />
+      {/* parachoques y luces */}
+      <rect x={3.4} y={21.8} width={5.4} height={2.6} rx={1.2} fill="#495057" />
+      <rect x={55.6} y={21.8} width={5.4} height={2.6} rx={1.2} fill="#495057" />
+      <rect x={5} y={17.6} width={2} height={3} rx={0.6} fill="#E03131" />
+      <path d="M56.2 18 Q58.6 18.4 59.3 20.2 L56.2 20.2 Z" fill={mine && up === 'faros' ? '#FFE066' : '#FFF9DB'} stroke="rgba(0,0,0,.3)" strokeWidth={0.3} />
+      {mine && up === 'faros' && <path className="upgrade-faros" d="M59.5 18.6 L64 16.5 L64 22.5 L59.5 20.4 Z" fill="#FFE066" opacity={0.55} />}
+      {val(c.accessory) === 'aleron' && <path d="M12.5 7.8 L21.5 7.2 L21 9.2 L14.5 9.6 Z" fill="#343A40" />}
+      {mine && up === 'dorsal' && (
+        <g className="upgrade-dorsal">
+          <circle cx={40} cy={18.8} r={3.6} fill="#fff" stroke={DARK} strokeWidth={0.6} />
+          <text x={40} y={19.2} fontSize={4.6} fontWeight={800} textAnchor="middle" dominantBaseline="middle" fill={DARK}>{level}</text>
+        </g>
+      )}
+      <g className={sport ? 'upgrade-llantas' : undefined}>
+        <Wheel cx={16} cy={25} r={5.6} rim={sport ? '#FAB005' : undefined} spokes={sport} />
+        <Wheel cx={48} cy={25} r={5.6} rim={sport ? '#FAB005' : undefined} spokes={sport} />
+      </g>
     </g>
   );
 }
 
-/** Fórmula uno, de lado (64×32). */
+/** Fórmula uno de lado, mirando a la derecha (64×32): piloto con el casco y la visera elegidos. */
 function Formula({ c }: { c: AvatarConfig }) {
   const up = val(c.upgrade);
   const mine = pieceById(c.upgrade)?.phase === 'f1';
   const body = val(c.car);
-  const tyre = mine && up === 'lluvia' ? '#1C7ED6' : '#ADB5BD';
+  const rain = mine && up === 'lluvia';
   return (
     <g className="vehicle-f1">
-      <Trail id={c.trail} x={8} y={15} />
-      {mine && up === 'aleron-f1'
-        ? <g className="upgrade-aleron-f1"><rect x={1} y={6} width={11} height={4} rx={1} fill={body} stroke={DARK} strokeWidth={0.8} /><rect x={5} y={10} width={2} height={8} fill={DARK} /></g>
-        : <g><rect x={2} y={10} width={8} height={2.5} rx={1} fill={DARK} /><rect x={5} y={12} width={2} height={6} fill={DARK} /></g>}
-      <path d="M4 23 L8 18 L24 17 L29 12 L38 12 L43 17 L58 19 L63 22 L63 24 L4 24 Z" fill={body} stroke="rgba(0,0,0,.35)" strokeWidth={1} />
-      <path d="M30 13 L37 13 L40 17 L30 17 Z" fill={val(c.visor)} />
-      {mine && up === 'halo' && <path className="upgrade-halo" d="M27 14 C29 8 38 8 41 14" fill="none" stroke={DARK} strokeWidth={1.8} />}
-      <rect x={56} y={22} width={8} height={2.5} rx={1} fill={DARK} />
-      {[14, 51].map((cx) => (
-        <g key={cx} className={mine && up === 'lluvia' ? 'upgrade-lluvia' : undefined}>
-          <circle cx={cx} cy={24} r={6.5} fill={DARK} stroke={tyre} strokeWidth={1.8} />
-          <circle cx={cx} cy={24} r={2.5} fill="#868E96" />
+      <Shadow rx={30} />
+      <Trail id={c.trail} x={6} y={17} />
+      {/* alerón trasero */}
+      {mine && up === 'aleron-f1' ? (
+        <g className="upgrade-aleron-f1">
+          <rect x={0.5} y={4.5} width={1.8} height={17} fill={DARK} />
+          <rect x={0.5} y={5} width={10} height={3.4} rx={0.8} fill={body} stroke={DARK} strokeWidth={0.6} />
+          <rect x={1.5} y={9.4} width={8.5} height={2} rx={0.6} fill={body} stroke={DARK} strokeWidth={0.5} />
+          <rect x={6.6} y={11} width={1.6} height={8} fill={DARK} />
+        </g>
+      ) : (
+        <g>
+          <rect x={1} y={9} width={1.5} height={12} fill={DARK} />
+          <rect x={1} y={9} width={8} height={2.4} rx={0.6} fill={DARK} />
+          <rect x={6.4} y={11} width={1.5} height={8} fill={DARK} />
+        </g>
+      )}
+      {/* fondo plano */}
+      <path d="M6 26 L58 26 L58 27.2 L6 27.2 Z" fill={DARK} />
+      {/* carrocería: motor, toma de aire, cabina y morro */}
+      <path d="M7 25.5 L7 18.5 Q7.4 15.8 10.5 15.3 L15.5 13.8 Q18.5 8.6 22.5 8.4 L25.5 8.4 Q27.6 8.6 28.2 11 L29 15 L37 15 Q40.5 15.2 43.5 17.2 L59.5 20.4 Q63 21.1 63.2 22.6 L63.2 23.8 L44 24.6 L42 26 L20 26 L17.5 25.5 Z"
+        fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.8} strokeLinejoin="round" />
+      <ellipse cx={24} cy={10.2} rx={1.4} ry={1.1} fill={DARK} />
+      {/* pontón lateral con su toma de aire */}
+      <path d="M19 18.4 L38.4 18.4 Q40.4 18.6 41 20.4 L41 24.6 L19.5 24.6 Z" fill="rgba(0,0,0,.14)" />
+      <path d="M38.6 18.6 L41 18.6 Q41.6 20 41.6 21.6 L41.6 22.4 L38.6 22.4 Z" fill={DARK} />
+      <path d="M43 19.6 L60 22.2" stroke="rgba(255,255,255,.55)" strokeWidth={0.8} strokeLinecap="round" />
+      <path d="M10 16.4 L27 15.8" stroke="rgba(255,255,255,.35)" strokeWidth={0.7} strokeLinecap="round" />
+      {/* piloto */}
+      <circle cx={32.2} cy={12.8} r={3.6} fill={val(c.helmet)} stroke="rgba(0,0,0,.4)" strokeWidth={0.5} />
+      <path d="M32.6 11.2 L35.7 11.2 Q35.9 13.3 34.9 14.1 L32.6 14.1 Z" fill={val(c.visor)} stroke="rgba(0,0,0,.3)" strokeWidth={0.3} />
+      <rect x={37.6} y={14} width={2.2} height={1} rx={0.4} fill={DARK} />
+      {mine && up === 'halo' && <path className="upgrade-halo" d="M28.6 15.2 Q29 8.6 33 8.4 Q36.4 8.4 39.6 15.6" fill="none" stroke={DARK} strokeWidth={1.5} strokeLinecap="round" />}
+      {/* alerón delantero */}
+      <rect x={52} y={26} width={11.5} height={1.8} rx={0.6} fill={body} stroke={DARK} strokeWidth={0.5} />
+      <rect x={61.8} y={22.8} width={1.6} height={5} rx={0.4} fill={DARK} />
+      {[12.5, 50].map((cx) => (
+        <g key={cx} className={rain ? 'upgrade-lluvia' : undefined}>
+          <Wheel cx={cx} cy={24.2} r={cx < 30 ? 6.8 : 6.2} rim="#495057" band={rain ? '#1C7ED6' : '#E03131'} />
         </g>
       ))}
     </g>
