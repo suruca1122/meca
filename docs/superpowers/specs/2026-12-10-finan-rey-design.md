@@ -1,0 +1,398 @@
+# Finan-Rey: diseño del programa de prácticas financieras
+
+**IES Rey Don García · Departamento de Administración**
+Fecha: 10 de diciembre de 2026 · Estado: pendiente de aprobación
+Primera versión: **Operaciones Auxiliares de Gestión de Tesorería (2º GM)**
+
+Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta, y la persona responsable del proyecto puede cambiarlas. El resto lo ha decidido ella en la conversación.
+
+> Este documento se escribe en el repositorio de meca-rey porque Finan-Rey aún no tiene repositorio propio. Al crear el repositorio nuevo se copia a `docs/superpowers/specs/` de Finan-Rey.
+
+---
+
+## 1. Para qué sirve
+
+Finan-Rey es una aplicación web para que el alumnado **practique cálculo financiero y de tesorería con ejercicios que se corrigen solos**. Es hermana de meca-rey: mismo funcionamiento de cuentas, grupos, exámenes, notas y motivación, pero los ejercicios son financieros en lugar de mecanográficos.
+
+Resuelve tres problemas que la responsable ha descrito:
+
+1. **Corregir es muy laborioso.** Finan-Rey corrige cada ejercicio casilla a casilla y calcula la nota de los exámenes.
+2. **El alumnado tiene que practicar mucho.** Hay ejercicios ilimitados: cada uno se genera con datos nuevos, distintos para cada alumno.
+3. **El alumnado se aburre enseguida.** Se conserva todo lo que ha funcionado en meca-rey (avatar, trofeos, minijuegos, ranking), con temática financiera.
+
+### Qué se considera un éxito
+- El alumnado practica por su cuenta, en clase y en casa, porque le resulta entretenido.
+- El profesorado ya no corrige a mano ni las prácticas ni los exámenes de los cinco bloques de la primera versión.
+- Las soluciones coinciden con las del material de clase: mismas fórmulas, mismo vocabulario y misma estructura de tablas.
+- El profesorado ve enseguida en qué casillas o pasos falla más el grupo.
+
+### Qué no es (objetivos descartados en la primera versión)
+- No incluye PIAC (1º GS) ni Gestión Financiera (2º GS). Vendrán después, sobre el mismo motor (apartado 12).
+- No es un curso con teoría ni vídeos. Como mucho, cada casilla puede mostrar una pista con la fórmula.
+- No hay ejercicios escritos a mano por el profesorado: todos los genera el programa (apartado 4).
+- No sustituye a la plataforma de notas del centro: exporta las notas a Excel.
+- No comparte código ni base de datos con meca-rey. Es una copia independiente (apartado 10).
+
+### Lo que lo convertiría en un fracaso aunque funcione
+- **Que las soluciones no coincidan con las del libro** o con lo que se explica en clase. El alumnado perdería la confianza en el programa. Por eso cada tipo de ejercicio se comprueba con ejemplos resueltos del libro (apartado 10.4).
+- Que un único error al principio de una tabla deje toda la tabla en rojo y el alumno no sepa dónde está el fallo (apartado 5.2, corrección con arrastre).
+- Que la nota de un examen se pueda manipular desde el navegador del alumno.
+- Que los ejercicios sean repetitivos y se aprendan de memoria.
+- Que cueste dinero o exija conocimientos de informática para mantenerlo.
+
+---
+
+## 2. Usuarios, permisos, grupos y cursos
+
+**Igual que en meca-rey** (diseño de meca-rey, apartados 2, 3 y 9): administrador, profesorado y alumnado; cuentas con usuario y clave sin correo; el profesorado solo ve sus grupos; el administrador lo ve todo, sustituye profesorado, archiva cursos y es el único que borra; registro de cambios para reclamaciones.
+
+Cambios respecto a meca-rey:
+- **Módulo del grupo, en lugar del nivel.** Al crear un grupo se elige el módulo. En la primera versión solo existe «Operaciones Auxiliares de Gestión de Tesorería (2º GM)». La lista está preparada para añadir después PIAC y Gestión Financiera. **[propuesta]**
+- Desaparecen las tablas de pulsaciones mínimas y la «precisión mínima» de meca-rey.
+
+---
+
+## 3. Los cinco bloques de ejercicios
+
+Cada bloque tiene **tipos de ejercicio**, y cada tipo tiene **variantes**. El profesorado decide, para cada grupo, qué tipos y variantes están abiertos (apartado 3.6). El alumnado solo ve lo abierto.
+
+Ajustes comunes a todos los bloques, que elige el profesorado para cada grupo:
+- **Año comercial (360 días), civil (365) o ambos.** Por defecto, comercial. Con «ambos», a cada ejercicio le toca uno al azar y el enunciado indica cuál usar. **Solo cambia el divisor: los días entre dos fechas se cuentan siempre reales** (sin contar el primero y contando el último). No se usan meses de 30 días. **[propuesta]**
+- **Dos decimales** en todos los importes.
+
+Para cada tipo se indica qué escribe el alumnado. Las casillas en blanco son las que se corrigen.
+
+### 3.1 Bloque 1 · Gestión y control de la tesorería: presupuesto mensual
+
+**Enunciado:** describe la actividad de una empresa durante varios meses, con su saldo inicial de tesorería. Por ejemplo, ventas con su forma de cobro («40 % al contado y el resto a 30 días»), compras con su forma de pago, sueldos y Seguridad Social, alquiler, suministros, cuotas de un préstamo, compra de un activo, liquidación del IVA…
+
+**Lo que rellena el alumnado:** la tabla del presupuesto mes a mes, con la misma estructura que el libro:
+
+```
+                       Enero     Febrero    Marzo
+Saldo inicial         [      ]  [      ]  [      ]
+COBROS
+  Ventas al contado   [      ]  [      ]  [      ]
+  Cobro de clientes   [      ]  [      ]  [      ]
+  Total cobros        [      ]  [      ]  [      ]
+PAGOS
+  Compras al contado  [      ]  [      ]  [      ]
+  Pago a proveedores  [      ]  [      ]  [      ]
+  Sueldos y salarios  [      ]  [      ]  [      ]
+  ...
+  Total pagos         [      ]  [      ]  [      ]
+Saldo final           [      ]  [      ]  [      ]
+```
+
+Las filas de la tabla ya vienen puestas; el alumno escribe las cantidades. **[propuesta]**
+
+**Después de la tabla:** marca cada mes como déficit o superávit y elige una medida para cada uno, de una lista cerrada. Por ejemplo: póliza de crédito, descuento de efectos, aplazar un pago o negociar con proveedores para el déficit; colocar el excedente en un depósito o adelantar pagos para el superávit. Se corrige que la clasificación sea correcta y que la medida sea adecuada al tipo de situación; cualquiera de las adecuadas vale. Cada clasificación y cada medida cuentan como una casilla más, con el mismo peso que las de la tabla. **[propuesta]**
+
+**Variantes que elige el profesorado:**
+- número de meses: de 3 a 6;
+- qué partidas pueden aparecer: ventas y compras aplazadas, IVA, nóminas y Seguridad Social, préstamo, compra de inmovilizado, gastos fijos;
+- con o sin la pregunta de déficit y superávit.
+
+### 3.2 Bloque 2 · Capitalización y descuento
+
+El profesorado decide qué se practica. Tipos:
+
+| Tipo | Variantes que elige el profesorado |
+|---|---|
+| Capitalización simple | Qué se calcula: capital final, intereses, capital inicial, tipo de interés o tiempo. El tiempo en días, meses o años. Con o sin tantos equivalentes. |
+| Capitalización compuesta | Qué se calcula: capital final, capital inicial, tipo o tiempo. Tantos equivalentes y TAE. Capitalización anual o fraccionada. |
+| Descuento simple comercial | Qué se calcula: descuento, efectivo, nominal, tipo o tiempo. |
+| Descuento simple racional | Las mismas incógnitas que el comercial. |
+| Descuento compuesto comercial | Las mismas incógnitas. |
+| Descuento compuesto racional | Las mismas incógnitas. |
+
+**Lo que rellena el alumnado:** el resultado pedido y, cuando el libro lo resuelve en varios pasos, los resultados intermedios clave (por ejemplo, los días entre dos fechas, el tipo equivalente o los intereses antes del capital final). Así la corrección dice en qué paso se equivocó. **[propuesta]**
+
+### 3.3 Bloque 3 · Liquidación de cuentas corrientes y de crédito (método hamburgués)
+
+El profesorado elige si se practican cuentas corrientes a la vista, cuentas de crédito o ambas. Siempre por el **método hamburgués** y trabajando sobre la tabla de números comerciales del libro.
+
+**Enunciado:** los movimientos de la cuenta durante un período de liquidación (fecha, concepto, importe y fecha valor), el saldo inicial y las condiciones: tipo de interés acreedor y deudor, comisiones y retención. En las cuentas de crédito, además, el límite, el tipo del excedido y la comisión de disponibilidad.
+
+**Lo que rellena el alumnado**, fila a fila:
+
+```
+Fecha valor | Concepto | Debe | Haber | Saldo | D/H | Días | Números deudores | Números acreedores
+```
+
+Después, la liquidación:
+- **Cuenta corriente:** suma de números, intereses acreedores, retención, intereses deudores, comisiones y saldo después de liquidar.
+- **Cuenta de crédito:** además, números del dispuesto y del excedido, intereses de cada tramo, saldo medio no dispuesto y comisión de disponibilidad.
+
+**Variantes que elige el profesorado:**
+- cuenta corriente o cuenta de crédito;
+- número de movimientos: de 4 a 10;
+- con o sin saldos deudores (números deudores);
+- en las de crédito, con o sin excedido.
+
+### 3.4 Bloque 4 · Rentas financieras
+
+El profesorado decide qué tipos de renta se trabajan:
+- **Pospagable o prepagable**;
+- **inmediata, diferida o anticipada**;
+- **temporal o perpetua**;
+- **qué se calcula:** valor actual, valor final o el término (la cuota);
+- **períodos anuales o fraccionados** (mensuales, trimestrales…), con tanto equivalente.
+
+**Lo que rellena el alumnado:** el tanto del período (si es fraccionada), el factor o valor de la renta si el libro lo calcula aparte, y el resultado final. **[propuesta]**
+
+Las rentas variables (en progresión geométrica o aritmética) quedan fuera de la primera versión, porque son más propias de Gestión Financiera de 2º GS. **[propuesta]**
+
+### 3.5 Bloque 5 · Préstamos
+
+El profesorado elige:
+- **sistema de amortización:** francés (cuota constante), de cuota de amortización constante y americano;
+- **carencia:** sin carencia, carencia total o carencia parcial (solo se pagan intereses);
+- **amortización anticipada:** sin ella, parcial reduciendo la cuota, parcial reduciendo el plazo, o total; con o sin comisión de amortización anticipada;
+- **número de períodos:** hasta 12 filas en el cuadro, para que se pueda hacer en clase. **[propuesta]**
+
+**Lo que rellena el alumnado:** la cuota (cuando hay que calcularla) y el cuadro de amortización:
+
+```
+Período | Cuota | Intereses | Amortización | Total amortizado | Capital pendiente
+```
+
+Con amortización anticipada: el capital pendiente en ese momento, la comisión, la nueva cuota o el nuevo plazo, y el cuadro desde ese período.
+
+### 3.6 Qué abre el profesorado
+
+Funciona como «abrir bloques al grupo» de meca-rey:
+- Una pantalla con los cinco bloques. Dentro de cada uno, sus tipos y variantes, con casillas para marcar.
+- Lo marcado aparece al alumnado en su pantalla de práctica.
+- Por defecto, todo cerrado; el profesorado abre lo que va explicando. **[propuesta]**
+
+---
+
+## 4. Cómo se generan los ejercicios
+
+Cada tipo de ejercicio tiene un **generador**, una «receta» que:
+1. **Se inventa los datos** dentro de rangos realistas: importes redondos o casi redondos, tipos de interés creíbles, fechas dentro del curso, nombres de empresas ficticias. Los rangos se eligen para que los resultados sean razonables: sin préstamos con cuotas negativas, sin tiempos de 0 días ni saldos absurdos.
+2. **Calcula la solución completa** con las reglas del libro, guardando todos los pasos y casillas.
+3. **Escribe el enunciado** en español, con el estilo del libro.
+
+Cada ejercicio se genera a partir de una **semilla**, un número. Con la misma semilla y las mismas variantes se obtiene exactamente el mismo ejercicio. Así:
+- se puede repetir un ejercicio;
+- el profesorado puede volver a ver cualquier examen tal como lo vio el alumno;
+- el servidor puede corregir un examen sin guardar la solución en el navegador.
+
+Para que no se repitan ni se aprendan de memoria:
+- los datos cambian siempre;
+- el **enunciado** tiene varias redacciones y contextos (tienda, taller, despacho…) que se eligen al azar. **[propuesta]**
+
+### 4.1 Redondeo
+
+- Todos los **importes** se dan y se piden con **dos decimales**.
+- **Cada importe que escribe el alumno se redondea al céntimo, y los cálculos siguientes usan el valor redondeado**, igual que en papel. Por ejemplo, los intereses de una fila del cuadro de amortización se calculan sobre el capital pendiente ya redondeado de la fila anterior.
+- Los factores intermedios que no se escriben (como (1 + i)ⁿ) no se redondean.
+- Redondeo «al más próximo; el medio céntimo, hacia arriba». **[propuesta]**
+- Los **tipos de interés** que tenga que escribir el alumno (tantos equivalentes, TAE) se piden en tanto por ciento con **4 decimales**, porque con 2 se pierde demasiada precisión al usarlos después. **[propuesta]**
+- **Los cálculos siguientes se dan por buenos tanto si el alumno usa el tipo exacto como si usa el que ha escrito redondeado.** La casilla se acepta si coincide, con la tolerancia del apartado 5.3, con cualquiera de las dos versiones. Así no se penaliza a quien trabaja con el valor de la memoria de la calculadora ni a quien copia el redondeado. **[propuesta]**
+- Los **días** son números enteros.
+
+---
+
+## 5. La pantalla de práctica y la corrección
+
+### 5.1 La pantalla de práctica
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ Bloque 5 · Préstamos · Francés con amortización anticipada    │
+├───────────────────────────────────────────────────────────────┤
+│ ENUNCIADO                                                     │
+│ La empresa Talleres Ebro, S. L. pide un préstamo de           │
+│ 24.000,00 € a 6 años al 5 % anual...                          │
+├───────────────────────────────────────────────────────────────┤
+│ Cuota anual: [ 4.728,42 ] ✓                                   │
+│                                                               │
+│ Período | Cuota    | Intereses | Amortización | Pendiente     │
+│    1    | 4.728,42 | 1.200,00  | 3.528,42     | 20.471,58     │
+│    2    | [      ] | [       ] | [          ] | [         ]   │
+│   ...                                                         │
+├───────────────────────────────────────────────────────────────┤
+│ [Comprobar]  [Pista]  [Ver solución]  [Ejercicio nuevo]       │
+└───────────────────────────────────────────────────────────────┘
+```
+
+- **Casillas con formato español:** se escribe con coma decimal y el punto de los miles es opcional («4728,42» y «4.728,42» valen igual). Se acepta también el punto como decimal cuando no hay duda.
+- **Comprobar:** en práctica, cada casilla se pone en verde o en rojo al comprobar. Se puede comprobar una casilla, una fila o todo. **[propuesta]**
+- **Pista:** muestra la fórmula o el razonamiento de la casilla seleccionada, con la notación del libro. Usar pistas no impide aprobar el ejercicio, pero da menos experiencia. **[propuesta]**
+- **Ver solución:** muestra la solución completa. El ejercicio queda como «visto», sin experiencia. **[propuesta]**
+- **Calculadora en pantalla:** una calculadora sencilla con potencias, porque en clase se usa calculadora. El alumno también puede usar la suya. **[propuesta]**
+- La práctica se corrige en el navegador y se guarda al terminar cada ejercicio, porque no cuenta para la nota (como en meca-rey).
+
+### 5.2 Corrección con arrastre
+
+Un error en una casilla no debe arrastrar todas las siguientes. Cuando una casilla depende de otras que el alumno ya ha escrito, **se corrige con los valores del propio alumno**. Ejemplos:
+- En el presupuesto, si el saldo final de enero está mal, el saldo inicial de febrero se da por bueno si coincide con ese saldo final equivocado. El saldo final de febrero se corrige con sus propios totales.
+- En el cuadro de amortización, si los intereses del período 2 están mal, el capital pendiente se corrige a partir de su cuota y sus intereses.
+- En la cuenta corriente, los números comerciales de una fila se corrigen con el saldo y los días que ha escrito el alumno en esa fila.
+
+La casilla del error original queda en rojo y las siguientes, si son coherentes, en verde. Así se ve el fallo exacto y solo se penaliza una vez. **[propuesta]**
+
+Los datos del enunciado nunca se corrigen con arrastre: si el alumno copia mal un dato, las casillas que lo usan están mal.
+
+### 5.3 Tolerancia
+
+Una casilla está bien si coincide con la solución **al céntimo**. Se admite una diferencia de **±0,01 €** para absorber diferencias de redondeo en cadenas largas. **[propuesta]** En los tipos de interés, ±0,0001 puntos porcentuales. **[propuesta]**
+
+### 5.4 Puntuación de un ejercicio
+
+- **Nota del ejercicio = 10 × casillas correctas / casillas evaluables**, con dos decimales.
+- Todas las casillas valen lo mismo. Excepción: en los ejercicios cortos (bloques 2 y 4), el resultado final vale lo mismo que la suma de los pasos intermedios, para que el resultado pese. **[propuesta]**
+
+---
+
+## 6. Exámenes y nota
+
+Igual que en meca-rey (diseño de meca-rey, apartados 5.3 y 5.4), con estos cambios:
+
+- **El profesorado crea un examen** eligiendo:
+  - uno o varios **tipos de ejercicio** con sus variantes, y cuántos de cada uno;
+  - el **peso** de cada ejercicio en la nota del examen (por defecto, todos igual);
+  - el **tiempo máximo**, cuándo está disponible, y si se ve la nota al entregar.
+- **Cada alumno recibe ejercicios distintos** (semillas distintas), del mismo tipo y dificultad. Así no se puede copiar.
+- **El servidor genera el examen y lo corrige.** El navegador del alumno recibe el enunciado y las casillas vacías, nunca la solución. Al entregar, una función del servidor vuelve a generar el ejercicio con su semilla y corrige con las mismas reglas que la práctica.
+- **En examen no hay comprobar, ni pistas, ni ver solución.** La calculadora en pantalla sí está. **[propuesta]**
+- El alumno puede ir guardando y se entrega solo al acabarse el tiempo, como en meca-rey.
+- **Un solo intento**; el profesorado puede reabrirlo.
+- **Nota del examen** = media ponderada de las notas de sus ejercicios (apartado 5.4).
+- **Nota de la evaluación:** media, mejor nota, última nota o media ponderada de los exámenes, como en meca-rey.
+- El profesorado ve cada examen corregido, casilla a casilla, y puede corregir la nota a mano con motivo (queda en el registro de cambios).
+- Desaparece la configuración de nota por pulsaciones y su simulador, y los valores por defecto del administrador para la nota.
+
+---
+
+## 7. Motivación
+
+Se conserva todo lo de meca-rey (experiencia, niveles, racha, trofeos, objetivos del profesorado, celebraciones, ranking, minijuegos) con **temática financiera en todo**.
+
+### 7.1 Experiencia (XP)
+- Cada casilla correcta da experiencia. Terminar un ejercicio con todo bien, más.
+- Las pistas reducen la experiencia del ejercicio; «ver solución» la deja en cero. **[propuesta]**
+- Los minijuegos también dan experiencia, como en meca-rey.
+- La **carrera** de meca-rey (avanzar hacia el 10 según la nota estimada) se sustituye por una **«barra de ahorro»** que se llena según la media de los últimos ejercicios del bloque que se esté trabajando. **[propuesta]**
+
+### 7.2 Avatar por fases: de la hucha al rascacielos
+
+Igual que el avatar por fases de meca-rey, pero todo con temática financiera. Empieza por una **hucha**.
+
+| Fase | Niveles **[propuesta]** | Qué es |
+|---|---|---|
+| 1. La hucha | 1–4 | Una hucha con monedas |
+| 2. El puesto | 5–9 | Un puesto de mercado o una tienda de barrio |
+| 3. La empresa | 10–14 | Oficina con escaparate, rótulo y furgoneta |
+| 4. El rascacielos | 15 en adelante | Sede financiera en la ciudad |
+
+- **Colores**, uno nuevo por nivel, que pintan la hucha, el toldo, la fachada…
+- **Mejoras por fase**, todas financieras: monedas de oro, billetes, calculadora, caja registradora, maletín, cartel de «Abierto», rótulo luminoso, cajero automático, helipuerto…
+- **Pegatinas de texto** sin el nombre del centro: «Ahorrador», «Cuadra al céntimo», «Inversor», «Magnate»…
+- Galería, «siguiente mejora» y presentación especial al cambiar de fase, como en meca-rey.
+
+La lista concreta de piezas queda en manos de quien lo programe, siempre con temática financiera.
+
+### 7.3 Trofeos
+Unos 30, ligados a la práctica **[propuesta]**. Por ejemplo: «Presupuesto cuadrado», «10 liquidaciones sin error», «Maestro del francés», «Sin pistas», «Racha de 5 días», «Cazador de errores», un trofeo por bloque completado.
+
+### 7.4 Ranking y comparación
+Las mismas opciones que en meca-rey (sin comparación, ranking, ranking de mejora semanal, que es la opción por defecto), pero midiendo **casillas correctas y precisión** en lugar de pulsaciones por minuto.
+
+### 7.5 Minijuegos
+
+Tres minijuegos cortos que entrenan lo que más falla en los ejercicios largos:
+1. **¿Cuántos días?** Dos fechas y hay que escribir los días que hay entre ellas, cada vez más rápido. Respeta el año comercial o civil del grupo. Sirve para cuentas corrientes y descuento.
+2. **Interés exprés.** Capital, tipo y tiempo; hay que escribir el interés simple antes de que se acabe el tiempo.
+3. **Cazador de errores.** Una tabla (cuadro de amortización, liquidación o presupuesto) con una casilla mal: hay que encontrarla.
+
+Los minijuegos solo usan los bloques que el profesorado ha abierto. **[propuesta]**
+
+---
+
+## 8. Seguimiento del profesorado
+
+Igual que en meca-rey (panel, ficha del alumno, «En clase ahora», exportación a Excel), adaptado:
+- **Ficha del alumno:** ejercicios hechos por bloque, nota media, precisión, pistas usadas y últimas prácticas, que se pueden abrir para ver las casillas.
+- **«En clase ahora»:** quién está conectado, en qué ejercicio está y cuántas casillas lleva bien y mal.
+- **Mapa de errores** (nuevo): para cada tipo de ejercicio, qué casillas o pasos falla más el grupo. Por ejemplo: «el 60 % falla los días de la fila 3», «el 40 % se olvida de la retención». **[propuesta]**
+
+---
+
+## 9. Aspecto visual
+
+El mismo sistema visual de meca-rey (temas, tipografías, accesibilidad) con colores y dibujos propios de Finan-Rey, para distinguir las dos aplicaciones a primera vista. Las tablas deben poder usarse con teclado: el tabulador pasa a la casilla siguiente y la tecla Intro comprueba. **[propuesta]**
+
+---
+
+## 10. Cómo se construye
+
+### 10.1 Enfoques considerados
+
+**Cómo nace el repositorio**
+
+| Enfoque | Ventajas | Inconvenientes |
+|---|---|---|
+| **A1. Copiar meca-rey entero y sustituir lo de mecanografía** ✅ elegido | Lo más rápido. Conserva lo ya probado: cuentas, permisos, grupos, notas, Excel, motivación, vista en directo y las pruebas automáticas | Las mejoras de una aplicación no pasan solas a la otra |
+| A2. Una base común para meca-rey, conta-rey y Finan-Rey | Una mejora llega a las tres | Obliga a reorganizar meca-rey ahora; retrasa Finan-Rey semanas sin que se note en clase |
+| A3. Empezar de cero | Nada que adaptar | Más lento; repite trabajo ya hecho |
+
+**De dónde salen los ejercicios**
+
+| Enfoque | Ventajas | Inconvenientes |
+|---|---|---|
+| **B1. Generadores automáticos con semilla** ✅ elegido | Ejercicios ilimitados y distintos para cada alumno, sin trabajo del profesorado; cualquier examen se puede volver a generar | Hay que programar y comprobar cada tipo de ejercicio con cuidado |
+| B2. Banco de ejercicios escritos por el profesorado | Control total del enunciado | Se acaban, se copian y cuesta muchas horas prepararlos; va contra lo que se busca |
+
+La responsable eligió **A1 + B1**.
+
+### 10.2 Decisiones técnicas
+- **Repositorio nuevo y privado** `suruca1122/finan-rey`, creado a partir de una copia del código de meca-rey. **[propuesta: el nombre]**
+- **Las mismas tecnologías que meca-rey:** React, TypeScript y Vite, publicado en Cloudflare Pages; Supabase (PostgreSQL, cuentas y funciones del servidor) en Frankfurt, en un **proyecto de Supabase nuevo** y separado del de meca-rey. Ambos en plan gratuito.
+  - El plan gratuito de Supabase permite **dos proyectos activos por organización**. Hoy la cuenta tiene uno, así que cabe Finan-Rey. Si más adelante conta-rey u otra aplicación necesitara uno más, habría que usar otra organización de Supabase (también gratuita).
+- **Se elimina** lo exclusivo de mecanografía: lecciones, textos, pantalla de escritura, cálculo de pulsaciones, tablas de nota por pulsaciones, precisión mínima y minijuegos de teclear.
+- **Motor de ejercicios compartido entre la web y el servidor**, como el motor de corrección de meca-rey (`supabase/functions/_shared/engine.ts`): el mismo código genera y corrige en el navegador (práctica) y en las funciones del servidor (exámenes).
+- **Cálculos con céntimos enteros** para los importes, y nunca con números decimales del ordenador, para evitar errores de redondeo. **[propuesta]**
+- **Generador de números aleatorios con semilla**, el mismo en la web y en el servidor.
+- **Exámenes:** las funciones `exam-start` y `exam-submit` se adaptan. `exam-start` elige la semilla, la guarda y envía el enunciado sin solución. `exam-submit` vuelve a generar el ejercicio, corrige y guarda la nota.
+- **Se guarda de cada ejercicio:** tipo, variantes, semilla, ajustes del grupo (año comercial o civil), lo que escribió el alumno y la nota. No hace falta guardar la solución, porque se regenera.
+- **Si un generador cambia** después de haber exámenes, los exámenes antiguos deben seguir viéndose igual. Cada generador lleva un número de versión que se guarda con el ejercicio, y las versiones antiguas no se borran. **[propuesta]**
+
+### 10.3 Límites del plan gratuito
+Los mismos que meca-rey (diseño de meca-rey, apartado 10.3). Finan-Rey guarda menos datos por ejercicio que meca-rey (no hay registro de pulsaciones), así que cabe con margen.
+
+### 10.4 Comprobación con el libro
+- **Cada tipo de ejercicio** tiene pruebas automáticas con **ejemplos resueltos del material de referencia**: con los datos del libro, el generador debe dar exactamente las mismas cifras que la solución del libro.
+- Además, pruebas de que los datos generados son siempre razonables (miles de semillas sin resultados absurdos) y de que la corrección con arrastre funciona.
+- Para esto hace falta que **la responsable facilite ejemplos resueltos del libro** de cada bloque (apartado 13).
+
+---
+
+## 11. Qué queda en manos de quien lo programa
+- La organización interna del código, las tablas de la base de datos y los nombres.
+- Los rangos concretos de datos de cada generador, siempre realistas y comprobados con el libro.
+- Las redacciones de los enunciados, en español correcto y con lenguaje inclusivo, como en meca-rey.
+- El diseño fino de los minijuegos, del avatar y de las animaciones.
+- La lista concreta de trofeos y piezas de avatar.
+- Adaptar la guía de instalación de meca-rey a Finan-Rey.
+
+## 12. Orden de construcción sugerido
+1. **Repositorio nuevo:** copia de meca-rey, cambio de nombre y quitar lo de mecanografía; proyecto de Supabase nuevo; módulo del grupo.
+2. **Motor de ejercicios:** semilla, céntimos, redondeo, formato español, corrección con arrastre.
+3. **Bloque 1 (presupuesto)** con su pantalla de práctica. Es la prioridad número uno de la responsable y sirve para probar las tablas.
+4. **Abrir bloques al grupo** y ajustes del grupo (año comercial o civil).
+5. **Bloques 2 a 5**, en este orden.
+6. **Exámenes y nota** en el servidor.
+7. **Seguimiento:** ficha, «En clase ahora», mapa de errores y Excel.
+8. **Motivación:** experiencia, avatar de la hucha al rascacielos, trofeos, ranking.
+9. **Minijuegos.**
+
+Después de la primera versión: PIAC (1º GS) y Gestión Financiera (2º GS), con sus propios bloques sobre el mismo motor; rentas variables; negociación de remesas de efectos.
+
+## 13. Preguntas pendientes para la responsable
+- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden.
+- En las cuentas corrientes, en qué fecha se cierran los días de la última fila (normalmente, la fecha de liquidación) y si hay comisión de descubierto. Se confirmará con los ejemplos del libro.
+- En rentas, si el alumnado usa solo la fórmula o también tablas financieras. Por defecto, solo la fórmula. **[propuesta]**
