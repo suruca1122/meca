@@ -49,6 +49,8 @@ Resuelve tres problemas que la responsable ha descrito:
 
 Cambios respecto a meca-rey:
 - **Módulo del grupo, en lugar del nivel.** Al crear un grupo se elige el módulo. En la primera versión solo existe «Operaciones Auxiliares de Gestión de Tesorería (2º GM)». La lista está preparada para añadir después PIAC y Gestión Financiera. **[propuesta]**
+- **Código del grupo por módulo**, como en conta-rey: «OAGT 1», «OAGT 2»… (en meca-rey, «Medio 1»). Cuando lleguen los otros módulos: «PIAC 1», «GF 1». **[propuesta: las siglas]**
+- **Valores del centro por defecto** (idea tomada de conta-rey): la Administración fija para cada módulo qué bloques y variantes salen abiertos y los ajustes de corrección (año comercial o civil, valor del arrastre, tope diario de los minijuegos). Al crear un grupo recibe una copia; el profesorado la cambia en su grupo sin afectar a los demás.
 - Desaparecen las tablas de pulsaciones mínimas y la «precisión mínima» de meca-rey.
 
 ---
@@ -272,14 +274,21 @@ Igual que en meca-rey (diseño de meca-rey, apartados 5.3 y 5.4), con estos camb
   - uno o varios **tipos de ejercicio** con sus variantes, y cuántos de cada uno;
   - el **peso** de cada ejercicio en la nota del examen (por defecto, todos igual);
   - el **tiempo máximo**, cuándo está disponible, y si se ve la nota al entregar.
-- **Cada alumno recibe ejercicios distintos** (semillas distintas), del mismo tipo y dificultad. Así no se puede copiar.
+- **Por defecto, cada alumno recibe ejercicios distintos** (semillas distintas), del mismo tipo y dificultad. Así no se puede copiar. El profesorado puede elegir **el mismo ejercicio para todo el grupo** (una sola semilla), por ejemplo para corregirlo después en la pizarra.
 - **El servidor genera el examen y lo corrige.** El navegador del alumno recibe el enunciado y las casillas vacías, nunca la solución. Al entregar, una función del servidor vuelve a generar el ejercicio con su semilla y corrige con las mismas reglas que la práctica.
 - **En examen no hay comprobar, ni pistas, ni ver solución.** La calculadora en pantalla sí está. **[propuesta]**
 - El alumno puede ir guardando y se entrega solo al acabarse el tiempo, como en meca-rey.
 - **Un solo intento**; el profesorado puede reabrirlo.
 - **Se corrige con arrastre**, igual que la práctica (apartado 5.2): un error solo se penaliza una vez.
 - **Nota del examen** = media ponderada de las notas de sus ejercicios (apartado 5.4).
-- **Nota de la evaluación:** media, mejor nota, última nota o media ponderada de los exámenes, como en meca-rey.
+- **Nota de la evaluación:** media, mejor nota, última nota o media ponderada de los exámenes y las tareas, como en meca-rey.
+
+### 6.1 Tareas (idea tomada de conta-rey)
+- Hay tres formas de practicar: **libre** (lo que el alumno quiera de lo abierto), **por bloques** y **tareas**. **Para la nota solo cuentan las tareas y los exámenes.**
+- Una **tarea** la pone el profesorado: tipos de ejercicio y variantes, cuántos ejercicios, fecha límite y peso en la nota de la evaluación.
+- A diferencia del examen, en una tarea no hay límite de tiempo, se puede guardar y seguir otro día y se entrega cuando el alumno quiere, antes de la fecha límite. Sin pistas ni ver solución. **[propuesta]**
+- Se generan y se corrigen en el servidor, como los exámenes, con el mismo arrastre.
+- Una tarea no entregada a tiempo aparece como «No entregada», como el «No presentado» de los exámenes.
 - El profesorado ve cada examen corregido, casilla a casilla, y puede corregir la nota a mano con motivo (queda en el registro de cambios).
 - Desaparece la configuración de nota por pulsaciones y su simulador, y los valores por defecto del administrador para la nota.
 
@@ -292,32 +301,37 @@ Se conserva todo lo de meca-rey (experiencia, niveles, racha, trofeos, objetivos
 ### 7.1 Experiencia (XP)
 - Cada casilla correcta da experiencia. Terminar un ejercicio con todo bien, más.
 - Las pistas reducen la experiencia del ejercicio; «ver solución» la deja en cero. **[propuesta]**
-- Los minijuegos también dan experiencia, como en meca-rey.
+- Los minijuegos también dan experiencia, pero **menos que los ejercicios y con un tope diario** que fija el profesorado (idea de conta-rey).
+- **La experiencia se calcula en el servidor** a partir de lo guardado, para que no se pueda inflar desde el navegador (idea de conta-rey).
+- **Mejor marca por bloque**: la mejor nota de práctica de cada bloque, que se ve en el inicio y en la ficha del alumno.
 - La **carrera** de meca-rey (avanzar hacia el 10 según la nota estimada) se sustituye por una **«barra de ahorro»** que se llena según la media de los últimos ejercicios del bloque que se esté trabajando. **[propuesta]**
 
-### 7.2 Avatar por fases: de la hucha al rascacielos
+### 7.2 Avatar y ascensos: de la hucha al rascacielos del banco
 
-Igual que el avatar por fases de meca-rey, pero todo con temática financiera. Empieza por una **hucha**.
+Como conta-rey ya usa una empresa que crece (puesto, tienda, almacén, cadena), **Finan-Rey usa una temática bancaria** (decidido por la responsable). El alumno asciende por experiencia y cada ascenso puede traer una fase nueva del avatar. Empieza por una **hucha**.
 
-| Fase | Niveles **[propuesta]** | Qué es |
+| Ascenso | Experiencia **[propuesta]** | Fase del avatar |
 |---|---|---|
-| 1. La hucha | 1–4 | Una hucha con monedas |
-| 2. El puesto | 5–9 | Un puesto de mercado o una tienda de barrio |
-| 3. La empresa | 10–14 | Oficina con escaparate, rótulo y furgoneta |
-| 4. El rascacielos | 15 en adelante | Sede financiera en la ciudad |
+| Ahorrador/a | 0 | 1. La hucha |
+| Cajero/a | 300 | 2. La caja fuerte |
+| Gestor/a de cuentas | 900 | 3. La sucursal bancaria |
+| Analista financiero/a | 2.000 | 3. La sucursal bancaria (con mejoras) |
+| Tesorero/a | 4.000 | 4. El rascacielos del banco |
 
-- **Colores**, uno nuevo por nivel, que pintan la hucha, el toldo, la fachada…
-- **Mejoras por fase**, todas financieras: monedas de oro, billetes, calculadora, caja registradora, maletín, cartel de «Abierto», rótulo luminoso, cajero automático, helipuerto…
-- **Pegatinas de texto** sin el nombre del centro: «Ahorrador», «Cuadra al céntimo», «Inversor», «Magnate»…
-- Galería, «siguiente mejora» y presentación especial al cambiar de fase, como en meca-rey.
+- El nombre del ascenso se muestra en femenino o masculino según elija el alumno en su avatar, como en meca-rey.
+- **Colores**, que pintan la hucha, la caja fuerte, la fachada…
+- **Mejoras por fase**, todas financieras: monedas de oro, billetes, lingotes, rueda de combinación, cajero automático, rótulo luminoso, pantalla de bolsa, helipuerto…
+- **Pegatinas de texto** sin el nombre del centro: «Ahorro», «Cuadra al céntimo», «Inversión», «Magnate»…
+- Galería, «siguiente mejora» y presentación especial al ascender o cambiar de fase, como en meca-rey.
 
-La lista concreta de piezas queda en manos de quien lo programe, siempre con temática financiera.
+La lista concreta de piezas queda en manos de quien lo programe, siempre con temática bancaria.
 
 ### 7.3 Trofeos
 Unos 30, ligados a la práctica **[propuesta]**. Por ejemplo: «Presupuesto cuadrado», «10 liquidaciones sin error», «Maestro del francés», «Sin pistas», «Racha de 5 días», «Cazador de errores», un trofeo por bloque completado.
 
-### 7.4 Ranking y comparación
-Las mismas opciones que en meca-rey (sin comparación, ranking, ranking de mejora semanal, que es la opción por defecto), pero midiendo **casillas correctas y precisión** en lugar de pulsaciones por minuto.
+### 7.4 Retos, ranking y competición
+- **Retos del profesorado**: los objetivos con premio de meca-rey.
+- **Competición opcional y desactivada por defecto** (idea de conta-rey). Si el profesorado la activa, **solo compara la mejora** semanal (casillas correctas y precisión), nunca la nota absoluta.
 
 ### 7.5 Minijuegos
 
@@ -407,7 +421,13 @@ Los mismos que meca-rey (diseño de meca-rey, apartado 10.3). Finan-Rey guarda m
 8. **Motivación:** experiencia, avatar de la hucha al rascacielos, trofeos, ranking.
 9. **Minijuegos.**
 
-Después de la primera versión: PIAC (1º GS) y Gestión Financiera (2º GS), con sus propios bloques sobre el mismo motor; rentas variables; negociación de remesas de efectos.
+Dentro del orden anterior, las **tareas** (apartado 6.1) van con los exámenes y los **valores del centro** con los ajustes del grupo.
+
+Después de la primera versión, cada uno con su plan:
+- **Enunciados como documentos reales** (idea de conta-rey): extracto bancario para la cuenta corriente, letra de cambio para el descuento, oferta del banco para el préstamo y nóminas para el presupuesto. El profesorado elige si salen como documento, como enunciado o de las dos formas.
+- **Biblioteca de ejercicios del profesorado:** guardar un ejercicio generado (su tipo, variantes y semilla) para reutilizarlo en práctica, tareas o exámenes, o ponerlo igual a todo el grupo.
+- PIAC (1º GS) y Gestión Financiera (2º GS), con sus propios bloques sobre el mismo motor; rentas variables; negociación de remesas de efectos.
+- Un documento «Finan-Rey · Resumen del proyecto», como el de conta-rey, para seguir en qué punto está cada cosa.
 
 ## 13. Preguntas pendientes para la responsable
 - Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden.

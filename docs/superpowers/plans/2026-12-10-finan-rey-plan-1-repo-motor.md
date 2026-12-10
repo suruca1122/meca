@@ -20,12 +20,14 @@ Cada plan se escribe cuando el anterior está terminado, para partir del código
 | Plan | Contenido | Spec |
 |---|---|---|
 | **1 · Repositorio y motor** (este) | Repo nuevo, marca, motor puro (céntimos, formato, semilla, fechas, corrección con arrastre) | 4, 4.1, 5.2–5.4, 10.2 |
-| 2 · Bloque 1 y práctica | Módulo y ajustes del grupo (año 360/365/ambos, arrastre), abrir bloques, generador del presupuesto (IVA trimestral, nóminas de pyme), pantalla de práctica; sustituye lecciones, textos y pantalla de escritura | 2, 3.1, 3.6, 5.1 |
+| 2 · Bloque 1 y práctica | Módulo y código del grupo («OAGT 1»), valores del centro y ajustes del grupo (año 360/365/ambos, arrastre), abrir bloques, generador del presupuesto (IVA trimestral, nóminas de pyme), pantalla de práctica; sustituye lecciones, textos y pantalla de escritura | 2, 3.1, 3.6, 5.1 |
 | 3 · Bloques 2 a 5 | Generadores de capitalización y descuento, cuentas (hamburgués), rentas y préstamos | 3.2–3.5 |
-| 4 · Exámenes y nota | Exámenes generados y corregidos en el servidor, nota del examen y de la evaluación; sustituye la nota por pulsaciones | 6 |
+| 4 · Exámenes, tareas y nota | Exámenes y tareas generados y corregidos en el servidor (distintos para cada alumno o iguales para el grupo), nota del examen y de la evaluación; sustituye la nota por pulsaciones | 6, 6.1 |
 | 5 · Seguimiento | Ficha del alumno, «En clase ahora», mapa de errores, Excel | 8 |
-| 6 · Motivación | XP por casillas, avatar de la hucha al rascacielos, trofeos, barra de ahorro, ranking | 7.1–7.4 |
-| 7 · Minijuegos | ¿Cuántos días?, Interés exprés, Cazador de errores | 7.5 |
+| 6 · Motivación | XP por casillas calculada en el servidor, mejor marca por bloque, ascensos y avatar bancario (hucha → caja fuerte → sucursal → rascacielos), trofeos, barra de ahorro, retos, competición opcional | 7.1–7.4 |
+| 7 · Minijuegos | ¿Cuántos días?, Interés exprés, Cazador de errores; menos XP y tope diario | 7.1, 7.5 |
+| 8 · Documentos | Enunciados como documentos reales: extracto, letra, oferta de préstamo, nóminas | 12 |
+| 9 · Biblioteca | Ejercicios guardados por el profesorado | 12 |
 
 ## Global Constraints
 
