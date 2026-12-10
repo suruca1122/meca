@@ -172,19 +172,31 @@ Las rentas variables (en progresión geométrica o aritmética) quedan fuera de 
 
 ### 3.5 Bloque 5 · Préstamos
 
+Términos del libro (tema 9): **término amortizativo** (aⱼ, lo que se paga), **cuota de interés** (Iⱼ), **cuota de amortización o capital amortizado en el período** (Aⱼ), **total amortizado** (Mⱼ) y **capital vivo o pendiente** (Cⱼ). Finan-Rey usa estos nombres, nunca «cuota» a secas, para no confundir término y cuota de amortización.
+
 El profesorado elige:
-- **sistema de amortización:** francés (cuota constante), de cuota de amortización constante y americano;
-- **carencia:** sin carencia, carencia total o carencia parcial (solo se pagan intereses);
-- **amortización anticipada:** sin ella, parcial reduciendo la cuota, parcial reduciendo el plazo, o total; con o sin comisión de amortización anticipada;
-- **número de períodos:** hasta 12 filas en el cuadro, para que se pueda hacer en clase. **[propuesta]**
+- **sistema de amortización:** francés (términos constantes), italiano (cuotas de amortización constantes), americano y simple (reembolso único de principal e intereses);
+- **tipo de interés dado como** efectivo anual o nominal (TIN) con frecuencia k (mensual, trimestral, semestral). El alumnado pasa al efectivo del período: iₖ = (1 + i)^(1/k) − 1, o iₖ = jₖ / k;
+- **tipo variable:** cuadro hasta la revisión, capital vivo, nuevo tipo (euríbor + diferencial) y nuevo término para los pagos que quedan;
+- **amortización anticipada:** sin ella, parcial manteniendo el plazo (cambia el término), parcial manteniendo el término (cambia el plazo) o total; con o sin comisión sobre el importe cancelado;
+- **TAE y coste efectivo (CEA):** con comisiones iniciales (TAE) y además gastos a terceros (CEA). Se resuelve como el libro, con la función TASA de la hoja de cálculo o la calculadora; Finan-Rey solo corrige el resultado;
+- **comparar ofertas:** tipo efectivo anual de cada una, o término de cada una;
+- **número de períodos:** hasta 12 filas en el cuadro, para que se pueda hacer en clase. Con más pagos (p. ej. 60 mensualidades) se pide el cuadro hasta la revisión o hasta la anticipada. **[propuesta]**
 
-**Lo que rellena el alumnado:** la cuota (cuando hay que calcularla) y el cuadro de amortización:
+**Lo que rellena el alumnado:** el tipo del período, el término (cuando hay que calcularlo) y el cuadro de amortización con la fila de totales:
 
 ```
-Período | Cuota | Intereses | Amortización | Total amortizado | Capital pendiente
+Período (k) | Término amortizativo | Cuota de interés | Capital amortizado en el período | Total amortizado | Capital vivo o pendiente
 ```
 
-Con amortización anticipada: el capital pendiente en ese momento, la comisión, la nueva cuota o el nuevo plazo, y el cuadro desde ese período.
+Con amortización anticipada: el capital vivo en ese momento (por el cuadro o con Cⱼ = a · [1 − (1 + i)^−(n−j)] / i), la comisión y el importe pagado (50.000 + 2 % = 51.000 €), el nuevo capital vivo, el nuevo término o el nuevo plazo, y el cuadro desde ese período.
+
+**Convenciones del libro** (ejemplos de las páginas 160–174, comprobados con el motor):
+- El último término se ajusta para que el capital vivo quede en 0,00.
+- Los cuadros del libro salen de una hoja de cálculo que no redondea entre filas. Quien rellena a mano redondea cada casilla y puede diferir en 1–3 céntimos al cabo de varias filas (EJEMPLO: 311.224,16 en el libro, 311.224,14 fila a fila). La corrección con arrastre compara cada fila con la anterior del propio alumno y con ±1 céntimo, así que valen las dos formas.
+- Tipos del período: el libro escribe el tanto por uno con 9 decimales (0,007668183). Finan-Rey pide el tanto por ciento con 4 (0,7668 %) y acepta el término calculado con el exacto (2.718,88) o con el redondeado (2.718,86).
+- La TAE, el CEA y los tipos efectivos anuales de una comparación son resultados finales: se piden con **2 decimales** en tanto por ciento, como el libro (11,35 %, 11,56 %, 13,72 %), con tolerancia ±0,005.
+- Comprobados: francés 60.000 al 7,75 % en 3 años (23.177,06); italiano (24.650 / 23.100 / 21.550); americano (64.650); simple (75.059,05); EJEMPLO con anticipada (69.569,24 → 49.640,24); EJEMPLO y EJEMPLO (2.718,88 y 2.748,71); EJEMPLO (6.764,54 → 6.852,46); EJEMPLO (399.378,94 → 29.647,82); EJEMPLO (5.679,54; TAE 11,56 %; CEA 13,72 %).
 
 ### 3.6 Qué abre el profesorado
 
@@ -217,7 +229,7 @@ Para que no se repitan ni se aprendan de memoria:
 - **Cada importe que escribe el alumno se redondea al céntimo, y los cálculos siguientes usan el valor redondeado**, igual que en papel. Por ejemplo, los intereses de una fila del cuadro de amortización se calculan sobre el capital pendiente ya redondeado de la fila anterior.
 - Los factores intermedios que no se escriben (como (1 + i)ⁿ) no se redondean.
 - Redondeo «al más próximo; el medio céntimo, hacia arriba». **[propuesta]**
-- Los **tipos de interés** que tenga que escribir el alumno (tantos equivalentes, TAE) se piden en tanto por ciento con **4 decimales**, porque con 2 se pierde demasiada precisión al usarlos después. **[propuesta]**
+- Los **tipos de interés** que el alumno usa después (tantos equivalentes del período) se piden en tanto por ciento con **4 decimales**, porque con 2 se pierde demasiada precisión. Los que son resultado final (TAE, CEA, efectivo anual para comparar ofertas) se piden con **2 decimales**, como en el libro, con tolerancia ±0,005.
 - **Los cálculos siguientes se dan por buenos tanto si el alumno usa el tipo exacto como si usa el que ha escrito redondeado.** La casilla se acepta si coincide, con la tolerancia del apartado 5.3, con cualquiera de las dos versiones. Así no se penaliza a quien trabaja con el valor de la memoria de la calculadora ni a quien copia el redondeado. **[propuesta]**
 - Los **días** son números enteros.
 
@@ -268,7 +280,7 @@ Los datos del enunciado nunca se corrigen con arrastre: si el alumno copia mal u
 
 ### 5.3 Tolerancia
 
-Una casilla está bien si coincide con la solución **al céntimo**. Se admite una diferencia de **±0,01 €** para absorber diferencias de redondeo en cadenas largas. **[propuesta]** En los tipos de interés, ±0,0001 puntos porcentuales. **[propuesta]**
+Una casilla está bien si coincide con la solución **al céntimo**. Se admite una diferencia de **±0,01 €** para absorber diferencias de redondeo en cadenas largas. **[propuesta]** En los tipos de interés, ±0,0001 puntos porcentuales; en los que se piden con 2 decimales (TAE, CEA, efectivo anual de una comparación), ±0,005. El motor necesitará una tolerancia por casilla (plan 3). **[propuesta]**
 
 ### 5.4 Puntuación de un ejercicio
 
@@ -442,5 +454,7 @@ Después de la primera versión, cada uno con su plan:
 
 
 ## 13. Preguntas pendientes para la responsable
-- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** liquidación de cuentas (bloque 3). Faltan presupuesto, capitalización y descuento, rentas y préstamos.
+- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** liquidación de cuentas (bloque 3) y préstamos (bloque 5). Faltan presupuesto, capitalización y descuento, y rentas.
+- En préstamos, si se practica la **carencia** (total o parcial). No aparece en las páginas del libro recibidas; se quita de la primera versión salvo que la responsable la pida.
+- En cuentas, si la fecha valor se da en el enunciado o la deduce el alumnado a partir del relato, como en el libro.
 - En rentas, si el alumnado usa solo la fórmula o también tablas financieras. Por defecto, solo la fórmula. **[propuesta]**
