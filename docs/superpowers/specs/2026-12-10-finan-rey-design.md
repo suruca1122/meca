@@ -3,6 +3,7 @@
 **IES Rey Don García · Departamento de Administración**
 Fecha: 10 de diciembre de 2026 · Estado: pendiente de aprobación
 Primera versión: **Operaciones Auxiliares de Gestión de Tesorería (2º GM)**
+Bocetos: https://claude.ai/artifact/NZAL1B36bCmsfJPHhNGZ9x
 
 Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta, y la persona responsable del proyecto puede cambiarlas. El resto lo ha decidido ella en la conversación.
 
