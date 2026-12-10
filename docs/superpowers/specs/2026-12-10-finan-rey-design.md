@@ -58,7 +58,7 @@ Cambios respecto a meca-rey:
 
 ## 3. Los cinco bloques de ejercicios
 
-Cada bloque tiene **tipos de ejercicio**, y cada tipo tiene **variantes**. El profesorado decide, para cada grupo, qué tipos y variantes están abiertos (apartado 3.6). El alumnado solo ve lo abierto.
+Cada bloque tiene **tipos de ejercicio**, y cada tipo tiene **variantes**. El profesorado decide, para cada grupo, qué niveles, tipos y variantes están abiertos (apartado 3.7). El alumnado solo ve lo abierto.
 
 Ajustes comunes a todos los bloques, que elige el profesorado para cada grupo:
 - **Año comercial (360 días), civil (365) o ambos.** Por defecto, comercial. Con «ambos», a cada ejercicio le toca uno al azar y el enunciado indica cuál usar. **Solo cambia el divisor: los días entre dos fechas se cuentan siempre reales** (sin contar el primero y contando el último). No se usan meses de 30 días. **[propuesta]**
@@ -216,10 +216,23 @@ Con amortización anticipada: el capital vivo en ese momento (por el cuadro o co
 - La TAE, el CEA y los tipos efectivos anuales de una comparación son resultados finales: se piden con **2 decimales** en tanto por ciento, como el libro (11,35 %, 11,56 %, 13,72 %), con tolerancia ±0,005.
 - Comprobados: francés 60.000 al 7,75 % en 3 años (23.177,06); italiano (24.650 / 23.100 / 21.550); americano (64.650); simple (75.059,05); EJEMPLO con anticipada (69.569,24 → 49.640,24); EJEMPLO y EJEMPLO (2.718,88 y 2.748,71); EJEMPLO (6.764,54 → 6.852,46); EJEMPLO (399.378,94 → 29.647,82); EJEMPLO (5.679,54; TAE 11,56 %; CEA 13,72 %).
 
-### 3.6 Qué abre el profesorado
+### 3.6 Niveles de ayuda y ejercicios de identificar (decidido por la responsable)
+
+Criterio general: **el libro es la referencia de nombres, fórmulas y redondeo**, para que el alumnado vea lo mismo en clase y en Finan-Rey; nos separamos de él cuando otra opción es mejor para aprender.
+
+Cada bloque tiene **tres niveles**, que el profesorado abre por separado:
+1. **Paso a paso:** ejercicios cortos de una sola destreza (solo la fila de cobros a partir de las ventas; solo una fila del método hamburgués; solo una fila del cuadro de amortización). Rápidos y repetibles.
+2. **Guiado:** el ejercicio completo con los cálculos intermedios separados en casillas propias (en el presupuesto, cobro al contado y cobro aplazado en filas distintas, como en las tablas intermedias del libro). Con pistas.
+3. **Como en el examen:** el cuadro tal cual, sin pistas ni explicaciones. Tareas y exámenes usan siempre este nivel.
+
+**Tamaño por defecto, corto:** presupuesto de 6 meses, cuentas de unos 8 movimientos, cuadros de 4 a 6 períodos. El ejercicio largo del libro queda como opción.
+
+**Ejercicios de identificar:** además de calcular, ejercicios rápidos de elegir (qué fórmula o sistema aplicar, qué fecha valor corresponde, en qué situación está un mes del presupuesto y qué financiación conviene). Van en el nivel paso a paso y en el minijuego «Cazador de errores».
+
+### 3.7 Qué abre el profesorado
 
 Funciona como «abrir bloques al grupo» de meca-rey:
-- Una pantalla con los cinco bloques. Dentro de cada uno, sus tipos y variantes, con casillas para marcar.
+- Una pantalla con los cinco bloques. Dentro de cada uno, sus niveles, tipos y variantes, con casillas para marcar.
 - Lo marcado aparece al alumnado en su pantalla de práctica.
 - Por defecto, todo cerrado; el profesorado abre lo que va explicando. **[propuesta]**
 
@@ -279,6 +292,9 @@ Para que no se repitan ni se aprendan de memoria:
 - **Casillas con formato español:** se escribe con coma decimal y el punto de los miles es opcional («4728,42» y «4.728,42» valen igual). Se acepta también el punto como decimal cuando no hay duda.
 - **Comprobar:** en práctica, cada casilla se pone en verde o en rojo al comprobar. Se puede comprobar una casilla, una fila o todo. **[propuesta]**
 - **Pista:** muestra la fórmula o el razonamiento de la casilla seleccionada, con la notación del libro. Usar pistas no impide aprobar el ejercicio, pero da menos experiencia. **[propuesta]**
+- **Explicación del error** (decidido por la responsable): cuando una casilla está mal, Finan-Rey busca el **fallo típico** que da exactamente ese número y lo dice en una frase. Por ejemplo, «has dividido entre 360 y el ejercicio es de año civil», «te falta el 60 % de las ventas del mes anterior», «has contado el primer día», «has usado el tipo nominal sin pasarlo al mensual». Cada generador declara sus fallos típicos, cada uno como un cálculo alternativo con su frase. Si ninguno coincide, solo se marca en rojo.
+- **Ver cómo se calcula:** en una casilla, muestra la fórmula con los números del propio alumno (los de las casillas de las que depende). Da menos experiencia, como la pista.
+- En los niveles «Como en el examen», en tareas y en exámenes no hay pistas, explicaciones ni «Ver cómo se calcula».
 - **Ver solución:** muestra la solución completa. El ejercicio queda como «visto», sin experiencia. **[propuesta]**
 - **Calculadora en pantalla:** una calculadora sencilla con potencias, porque en clase se usa calculadora. El alumno también puede usar la suya. **[propuesta]**
 - La práctica se corrige en el navegador y se guarda al terminar cada ejercicio, porque no cuenta para la nota (como en meca-rey).
