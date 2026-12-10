@@ -31,6 +31,7 @@ Cada plan se escribe cuando el anterior está terminado, para partir del código
 
 - Interfaz en español de España, con lenguaje inclusivo como en meca-rey (alumnado, profesorado, Administración).
 - Marca: «Finan-Rey» en lugar de «Meca-Rey»; «IES Rey Don García · Departamento de Administración» se mantiene.
+- Colores de marca azules (spec, apartado 9): `#0F2A4D`, `#1B5EAB`, fondo `#F3F5F8`, dorado `#E3B341`. El verde solo indica casilla correcta. Los temas copiados de meca-rey se recolorean en el plan 2, junto con la primera pantalla nueva.
 - Dirección ficticia de Auth: `<usuario>@usuarios.finanrey.invalid` (en meca-rey, `mecarey`).
 - **Importes siempre en céntimos enteros** (`number` entero). Nunca se suman euros con decimales.
 - Redondeo «al más próximo; el medio céntimo, hacia arriba» (en negativos, alejándose de cero).

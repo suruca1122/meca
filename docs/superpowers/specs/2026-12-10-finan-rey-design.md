@@ -341,7 +341,7 @@ Igual que en meca-rey (panel, ficha del alumno, «En clase ahora», exportación
 
 ## 9. Aspecto visual
 
-El mismo sistema visual de meca-rey (temas, tipografías, accesibilidad) con colores y dibujos propios de Finan-Rey, para distinguir las dos aplicaciones a primera vista. Las tablas deben poder usarse con teclado: el tabulador pasa a la casilla siguiente y la tecla Intro comprueba. **[propuesta]**
+El mismo sistema visual de meca-rey (temas, tipografías, accesibilidad) con colores y dibujos propios de Finan-Rey, para distinguir las dos aplicaciones a primera vista. **Colores de marca en tonos azules** (decidido por la responsable: conta-rey usa tonos verdes): azul marino `#0F2A4D` en cabeceras, azul `#1B5EAB` en botones y acentos, fondo `#F3F5F8`, y dorado `#E3B341` para monedas y la barra de ahorro. El verde y el rojo se reservan para indicar casilla correcta o incorrecta, como en los bocetos. Las tablas deben poder usarse con teclado: el tabulador pasa a la casilla siguiente y la tecla Intro comprueba. **[propuesta]**
 
 ---
 
