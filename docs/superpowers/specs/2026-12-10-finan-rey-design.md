@@ -87,6 +87,18 @@ Saldo final           [      ]  [      ]  [      ]
 
 Las filas de la tabla ya vienen puestas; el alumno escribe las cantidades. **[propuesta]**
 
+**IVA** (decidido por la responsable):
+- El enunciado da las ventas y las compras **sin IVA** y el **porcentaje de IVA**. **El alumno calcula el IVA**, y los cobros y pagos se hacen por el total con IVA.
+- **Liquidación trimestral por defecto**: en el mes siguiente al cierre de cada trimestre (abril, julio, octubre y enero) se paga, o se compensa, la diferencia entre el IVA repercutido y el soportado del trimestre. Si el presupuesto empieza a mitad de trimestre, el enunciado da el IVA acumulado de los meses anteriores. **[propuesta]**
+- El profesorado puede cambiarla a **liquidación mensual**. **[propuesta]**
+- La tabla tiene filas para el IVA de las ventas y de las compras al contado y para la liquidación del IVA. **[propuesta]**
+
+**Sueldos** (decidido por la responsable: «como lo hacen las pymes»):
+- Cada mes se paga el **sueldo neto**.
+- La **Seguridad Social** (cuota de la empresa más la del trabajador) se paga **el mes siguiente**.
+- Las **retenciones de IRPF** se ingresan **cada trimestre**, en el mes siguiente al cierre del trimestre, como hacen las pymes con el modelo 111.
+- Este reparto de fechas es la interpretación de quien redacta de «como lo hacen las pymes»: **la responsable debe confirmarlo**. El enunciado da el bruto, el porcentaje de Seguridad Social de la empresa y del trabajador y el porcentaje de IRPF, y el alumno calcula el neto. **[propuesta]**
+
 **Después de la tabla:** marca cada mes como déficit o superávit y elige una medida para cada uno, de una lista cerrada. Por ejemplo: póliza de crédito, descuento de efectos, aplazar un pago o negociar con proveedores para el déficit; colocar el excedente en un depósito o adelantar pagos para el superávit. Se corrige que la clasificación sea correcta y que la medida sea adecuada al tipo de situación; cualquiera de las adecuadas vale. Cada clasificación y cada medida cuentan como una casilla más, con el mismo peso que las de la tabla. **[propuesta]**
 
 **Variantes que elige el profesorado:**
@@ -246,7 +258,8 @@ Una casilla está bien si coincide con la solución **al céntimo**. Se admite u
 
 ### 5.4 Puntuación de un ejercicio
 
-- **Nota del ejercicio = 10 × casillas correctas / casillas evaluables**, con dos decimales.
+- **Nota del ejercicio = 10 × puntos / casillas evaluables**, con dos decimales. Una casilla correcta vale 1 punto.
+- **Casillas correctas por arrastre:** el profesorado elige si valen **lo mismo que una correcta** (opción por defecto) o **algo menos**, con el porcentaje que decida (por ejemplo, el 50 %). Esto se fija para el grupo y se puede cambiar en cada examen. **[propuesta: dónde se elige y el formato en porcentaje]**
 - Todas las casillas valen lo mismo. Excepción: en los ejercicios cortos (bloques 2 y 4), el resultado final vale lo mismo que la suma de los pasos intermedios, para que el resultado pese. **[propuesta]**
 
 ---
