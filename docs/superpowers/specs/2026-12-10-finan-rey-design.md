@@ -4,6 +4,7 @@
 Fecha: 10 de diciembre de 2026 · Estado: aprobado el 10/12/2026
 Primera versión: **Operaciones Auxiliares de Gestión de Tesorería (2º GM)**
 Bocetos: https://claude.ai/artifact/NZAL1B36bCmsfJPHhNGZ9x
+Resumen del proyecto (en qué punto está cada cosa): https://claude.ai/artifact/XVRtmMfD89TU9h8GwtYAvi
 
 Las decisiones marcadas con **[propuesta]** las ha tomado quien redacta, y la persona responsable del proyecto puede cambiarlas. El resto lo ha decidido ella en la conversación.
 
@@ -427,7 +428,7 @@ Después de la primera versión, cada uno con su plan:
 - **Enunciados como documentos reales** (idea de conta-rey): extracto bancario para la cuenta corriente, letra de cambio para el descuento, oferta del banco para el préstamo y nóminas para el presupuesto. El profesorado elige si salen como documento, como enunciado o de las dos formas.
 - **Biblioteca de ejercicios del profesorado:** guardar un ejercicio generado (su tipo, variantes y semilla) para reutilizarlo en práctica, tareas o exámenes, o ponerlo igual a todo el grupo.
 - PIAC (1º GS) y Gestión Financiera (2º GS), con sus propios bloques sobre el mismo motor; rentas variables; negociación de remesas de efectos.
-- Un documento «Finan-Rey · Resumen del proyecto», como el de conta-rey, para seguir en qué punto está cada cosa.
+
 
 ## 13. Preguntas pendientes para la responsable
 - Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden.
