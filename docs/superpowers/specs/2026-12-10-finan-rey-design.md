@@ -140,6 +140,17 @@ Después, la liquidación:
 - **Cuenta corriente:** suma de números, intereses acreedores, retención, intereses deudores, comisiones y saldo después de liquidar.
 - **Cuenta de crédito:** además, números del dispuesto y del excedido, intereses de cada tramo, saldo medio no dispuesto y comisión de disponibilidad.
 
+**Convenciones del libro** (ejemplos de las páginas 92–96, comprobados con el motor):
+- Las filas se ordenan por **fecha valor**; con la misma fecha valor, en el orden del enunciado (días 0).
+- **Días** de una fila = fecha valor de la siguiente − la suya. La liquidación tiene fecha valor el **día 1 del mes siguiente** (fecha de operación, el día 2), y la última fila cuenta los días hasta ella.
+- **Números comerciales** = saldo en euros × días. Se escriben como importes («5.000», «18.090»).
+- **Intereses** = suma de números ÷ divisor fijo (36.500 ÷ tipo, o 36.000 ÷ tipo con año comercial), redondeados al céntimo. Ejemplo: 63.940 ÷ (36.500 ÷ 0,5) = 0,88 €.
+- **Retención** (19 %) solo sobre los intereses acreedores ya redondeados: 0,88 × 19 % = 0,17 €. Nunca sobre intereses deudores, excedidos ni comisiones.
+- **Cuenta corriente:** comisión de mantenimiento fija al mes y **comisión de descubierto fija** (p. ej. 20 €) si hubo algún saldo deudor. Orden de las filas de liquidación: intereses acreedores, retención, comisión de mantenimiento, intereses deudores, comisión de descubierto.
+- **Cuenta de crédito:** el saldo dispuesto se escribe en positivo. Números deudores = mín(saldo, límite) × días; números excedidos = (saldo − límite) × días. Saldo medio = suma de números deudores ÷ días del período (427.450 ÷ 31 = 13.788,71). Comisión de no disposición = (límite − saldo medio) × tipo ÷ 100. Comisión de excedidos fija si hubo excedido. Los gastos iniciales (estudio, notario) son un movimiento más.
+- Saldo final comprobado: cuenta corriente −1.068,80 €; cuenta de crédito 20.313,79 €.
+- **Erratas del libro (p. 96):** la hoja de cálculo da 6,13 € de intereses excedidos (usa 360 días) y no carga la comisión de excedidos (20.303,87 €). Finan-Rey sigue el texto: 6,05 € y 20.313,79 €.
+
 **Variantes que elige el profesorado:**
 - cuenta corriente o cuenta de crédito;
 - número de movimientos: de 4 a 10;
@@ -431,6 +442,5 @@ Después de la primera versión, cada uno con su plan:
 
 
 ## 13. Preguntas pendientes para la responsable
-- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden.
-- En las cuentas corrientes, en qué fecha se cierran los días de la última fila (normalmente, la fecha de liquidación) y si hay comisión de descubierto. Se confirmará con los ejemplos del libro.
+- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** liquidación de cuentas (bloque 3). Faltan presupuesto, capitalización y descuento, rentas y préstamos.
 - En rentas, si el alumnado usa solo la fórmula o también tablas financieras. Por defecto, solo la fórmula. **[propuesta]**
