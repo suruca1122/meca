@@ -153,6 +153,7 @@ Después, la liquidación:
 
 **Variantes que elige el profesorado:**
 - cuenta corriente o cuenta de crédito;
+- **fecha valor:** dada en el enunciado (por defecto) o deducida por el alumnado a partir del relato, como en el libro (cheque de otra entidad, adeudos, devoluciones). En los dos casos el alumnado ordena las filas por fecha valor;
 - número de movimientos: de 4 a 10;
 - con o sin saldos deudores (números deudores);
 - en las de crédito, con o sin excedido.
@@ -177,6 +178,7 @@ Términos del libro (tema 9): **término amortizativo** (aⱼ, lo que se paga), 
 El profesorado elige:
 - **sistema de amortización:** francés (términos constantes), italiano (cuotas de amortización constantes), americano y simple (reembolso único de principal e intereses);
 - **tipo de interés dado como** efectivo anual o nominal (TIN) con frecuencia k (mensual, trimestral, semestral). El alumnado pasa al efectivo del período: iₖ = (1 + i)^(1/k) − 1, o iₖ = jₖ / k;
+- **carencia** (opción del profesorado, desactivada por defecto): total (no se paga nada y los intereses se suman al capital) o parcial (solo se pagan intereses), durante los períodos que se indiquen;
 - **tipo variable:** cuadro hasta la revisión, capital vivo, nuevo tipo (euríbor + diferencial) y nuevo término para los pagos que quedan;
 - **amortización anticipada:** sin ella, parcial manteniendo el plazo (cambia el término), parcial manteniendo el término (cambia el plazo) o total; con o sin comisión sobre el importe cancelado;
 - **TAE y coste efectivo (CEA):** con comisiones iniciales (TAE) y además gastos a terceros (CEA). Se resuelve como el libro, con la función TASA de la hoja de cálculo o la calculadora; Finan-Rey solo corrige el resultado;
@@ -455,6 +457,4 @@ Después de la primera versión, cada uno con su plan:
 
 ## 13. Preguntas pendientes para la responsable
 - Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** liquidación de cuentas (bloque 3) y préstamos (bloque 5). Faltan presupuesto, capitalización y descuento, y rentas.
-- En préstamos, si se practica la **carencia** (total o parcial). No aparece en las páginas del libro recibidas; se quita de la primera versión salvo que la responsable la pida.
-- En cuentas, si la fecha valor se da en el enunciado o la deduce el alumnado a partir del relato, como en el libro.
 - En rentas, si el alumnado usa solo la fórmula o también tablas financieras. Por defecto, solo la fórmula. **[propuesta]**
