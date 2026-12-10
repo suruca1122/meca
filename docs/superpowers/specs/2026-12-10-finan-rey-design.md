@@ -234,7 +234,9 @@ Un error en una casilla no debe arrastrar todas las siguientes. Cuando una casil
 - En el cuadro de amortización, si los intereses del período 2 están mal, el capital pendiente se corrige a partir de su cuota y sus intereses.
 - En la cuenta corriente, los números comerciales de una fila se corrigen con el saldo y los días que ha escrito el alumno en esa fila.
 
-La casilla del error original queda en rojo y las siguientes, si son coherentes, en verde. Así se ve el fallo exacto y solo se penaliza una vez. **[propuesta]**
+La casilla del error original queda en rojo y las siguientes, si son coherentes, en verde. Así se ve el fallo exacto y solo se penaliza una vez.
+
+**La corrección con arrastre se aplica en la práctica y también en los exámenes** (decidido por la responsable).
 
 Los datos del enunciado nunca se corrigen con arrastre: si el alumno copia mal un dato, las casillas que lo usan están mal.
 
@@ -262,6 +264,7 @@ Igual que en meca-rey (diseño de meca-rey, apartados 5.3 y 5.4), con estos camb
 - **En examen no hay comprobar, ni pistas, ni ver solución.** La calculadora en pantalla sí está. **[propuesta]**
 - El alumno puede ir guardando y se entrega solo al acabarse el tiempo, como en meca-rey.
 - **Un solo intento**; el profesorado puede reabrirlo.
+- **Se corrige con arrastre**, igual que la práctica (apartado 5.2): un error solo se penaliza una vez.
 - **Nota del examen** = media ponderada de las notas de sus ejercicios (apartado 5.4).
 - **Nota de la evaluación:** media, mejor nota, última nota o media ponderada de los exámenes, como en meca-rey.
 - El profesorado ve cada examen corregido, casilla a casilla, y puede corregir la nota a mano con motivo (queda en el registro de cambios).
