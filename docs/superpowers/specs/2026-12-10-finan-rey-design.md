@@ -66,48 +66,64 @@ Ajustes comunes a todos los bloques, que elige el profesorado para cada grupo:
 
 Para cada tipo se indica qué escribe el alumnado. Las casillas en blanco son las que se corrigen.
 
-### 3.1 Bloque 1 · Gestión y control de la tesorería: presupuesto mensual
+### 3.1 Bloque 1 · Gestión y control de la tesorería: presupuesto de tesorería
 
-**Enunciado:** describe la actividad de una empresa durante varios meses, con su saldo inicial de tesorería. Por ejemplo, ventas con su forma de cobro («40 % al contado y el resto a 30 días»), compras con su forma de pago, sueldos y Seguridad Social, alquiler, suministros, cuotas de un préstamo, compra de un activo, liquidación del IVA…
+Modelo: el ejemplo de EMPRESA A del libro (tema 10, páginas 189–191), comprobado entero con el motor (saldo final de diciembre: 206.000 €).
 
-**Lo que rellena el alumnado:** la tabla del presupuesto mes a mes, con la misma estructura que el libro:
+**Enunciado:** como en el libro, los datos llegan de cada departamento **por el mes en que se producen** (devengo), con el saldo inicial de tesorería:
+- **comercial:** ventas de cada mes, incluido el último mes del año anterior, y la forma de cobro («40 % al contado y el 60 % a 30 días»);
+- **compras y producción:** compras de materiales y su forma de pago («50 % al contado y 50 % a 30 días»), suministros («se pagan el mes siguiente»), cuota de leasing, compra de inmovilizado, cuota de un préstamo;
+- **recursos humanos:** sueldos y Seguridad Social (ver «Sueldos»);
+- **Administraciones públicas:** IVA, impuesto sobre sociedades, IRPF (ver «IVA» y «Sueldos»);
+- **otros cobros:** préstamo concedido, subvención de capital.
+
+El alumnado aplica el **criterio de caja**: pasa cada partida al mes en que se cobra o se paga.
+
+**Lo que rellena el alumnado:** la tabla del libro, con las filas ya puestas, un mes por columna y una columna de **TOTAL**:
 
 ```
-                       Enero     Febrero    Marzo
-Saldo inicial         [      ]  [      ]  [      ]
-COBROS
-  Ventas al contado   [      ]  [      ]  [      ]
-  Cobro de clientes   [      ]  [      ]  [      ]
-  Total cobros        [      ]  [      ]  [      ]
-PAGOS
-  Compras al contado  [      ]  [      ]  [      ]
-  Pago a proveedores  [      ]  [      ]  [      ]
-  Sueldos y salarios  [      ]  [      ]  [      ]
-  ...
-  Total pagos         [      ]  [      ]  [      ]
-Saldo final           [      ]  [      ]  [      ]
+                                   Enero    Febrero   …   TOTAL
+Cobros de ventas                  [     ]  [      ]      [     ]
+Ingresos préstamo concedido       [     ]  [      ]      [     ]
+Cobro subvención de capital       [     ]  [      ]      [     ]
+Flujo de entrada o cobros         [     ]  [      ]      [     ]
+Compras de materiales             [     ]  [      ]      [     ]
+Suministros                       [     ]  [      ]      [     ]
+Cuota leasing / Adquisición de inmovilizado / Cuota de préstamo …
+Sueldos y salarios / S.S. empresa / IVA a pagar a Hacienda / Impuesto sobre sociedades / IRPF trabajadores …
+Flujo de salida o pagos           [     ]  [      ]      [     ]
+Flujo neto del período            [     ]  [      ]      [     ]
+Saldo inicial de tesorería        [     ]  [      ]      [     ]
+Saldo final de tesorería          [     ]  [      ]      [     ]
 ```
 
-Las filas de la tabla ya vienen puestas; el alumno escribe las cantidades. **[propuesta]**
+Solo aparecen las filas de las partidas del ejercicio. En la columna TOTAL, el saldo inicial es el de enero y el saldo final el del último mes. Los saldos negativos se escriben con signo menos y se ven en rojo, como en el libro.
 
 **IVA** (decidido por la responsable):
 - El enunciado da las ventas y las compras **sin IVA** y el **porcentaje de IVA**. **El alumno calcula el IVA**, y los cobros y pagos se hacen por el total con IVA.
 - **Liquidación trimestral por defecto**: en el mes siguiente al cierre de cada trimestre (abril, julio, octubre y enero) se paga, o se compensa, la diferencia entre el IVA repercutido y el soportado del trimestre. Si el presupuesto empieza a mitad de trimestre, el enunciado da el IVA acumulado de los meses anteriores. **[propuesta]**
 - El profesorado puede cambiarla a **liquidación mensual**. **[propuesta]**
-- La tabla tiene filas para el IVA de las ventas y de las compras al contado y para la liquidación del IVA. **[propuesta]**
+- Los cobros de ventas y los pagos de compras se escriben con IVA. La fila «IVA a pagar a Hacienda» recoge la liquidación del trimestre; si sale a compensar, se escribe 0 y la cantidad se arrastra al trimestre siguiente. **[propuesta]**
 
 **Sueldos** (decidido por la responsable: «como lo hacen las pymes»):
 - Cada mes se paga el **sueldo neto**.
 - La **Seguridad Social** (cuota de la empresa más la del trabajador) se paga **el mes siguiente**.
 - Las **retenciones de IRPF** se ingresan **cada trimestre**, en el mes siguiente al cierre del trimestre, como hacen las pymes con el modelo 111.
+- En la tabla son las filas del libro: «Sueldos y salarios» (neto), «Seguridad Social» (empresa y trabajador, mes siguiente) e «IRPF trabajadores» (trimestral).
 - La responsable ha confirmado este reparto (IRPF trimestral). El enunciado da el bruto, el porcentaje de Seguridad Social de la empresa y del trabajador y el porcentaje de IRPF, y el alumno calcula el neto. **[propuesta]**
 
-**Después de la tabla:** marca cada mes como déficit o superávit y elige una medida para cada uno, de una lista cerrada. Por ejemplo: póliza de crédito, descuento de efectos, aplazar un pago o negociar con proveedores para el déficit; colocar el excedente en un depósito o adelantar pagos para el superávit. Se corrige que la clasificación sea correcta y que la medida sea adecuada al tipo de situación; cualquiera de las adecuadas vale. Cada clasificación y cada medida cuentan como una casilla más, con el mismo peso que las de la tabla. **[propuesta]**
+**Después de la tabla** (apartado 3.2 del tema 10): cada mes se clasifica en una de tres situaciones, y para cada una se elige una medida de una lista cerrada:
+- **Excedente** (flujo neto positivo): invertirlo en un instrumento que se convierta fácilmente en dinero, o devolver la financiación utilizada.
+- **Déficit cubierto con excedentes anteriores** (flujo neto negativo y saldo final positivo): no hace falta financiación.
+- **Necesidad de financiación** (saldo final negativo): cuenta de crédito; otra financiación bancaria a corto plazo (descuento, *factoring*, *confirming*); financiación de proveedores (ampliar plazos); préstamo a corto plazo si se prevé con tiempo. El **descubierto bancario** aparece en la lista como respuesta no adecuada, por su coste y mala imagen.
+
+Se corrige que la clasificación sea la correcta y que la medida sea adecuada a la situación; cualquiera de las adecuadas vale. Cada clasificación y cada medida cuentan como una casilla, con el mismo peso que las de la tabla. **[propuesta]**
 
 **Variantes que elige el profesorado:**
-- número de meses: de 3 a 6;
-- qué partidas pueden aparecer: ventas y compras aplazadas, IVA, nóminas y Seguridad Social, préstamo, compra de inmovilizado, gastos fijos;
-- con o sin la pregunta de déficit y superávit.
+- número de meses: de 3 a 12; por defecto, 6. Con 12 es el ejercicio completo del libro; **[propuesta]**
+- qué partidas pueden aparecer: cobros y pagos aplazados, suministros del mes siguiente, leasing, inmovilizado, préstamo (ingreso y cuotas), subvención, IVA, nóminas y Seguridad Social, impuesto sobre sociedades;
+- **impuestos y nóminas:** calculados por el alumnado (por defecto, como decidió la responsable: ver «IVA» y «Sueldos») o **dados ya en euros por el área de tesorería, como en el libro**, para un ejercicio más corto;
+- con o sin la pregunta de situaciones y medidas.
 
 ### 3.2 Bloque 2 · Capitalización y descuento
 
@@ -456,5 +472,5 @@ Después de la primera versión, cada uno con su plan:
 
 
 ## 13. Preguntas pendientes para la responsable
-- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** liquidación de cuentas (bloque 3) y préstamos (bloque 5). Faltan presupuesto, capitalización y descuento, y rentas.
+- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** presupuesto (bloque 1), liquidación de cuentas (bloque 3) y préstamos (bloque 5). Faltan capitalización y descuento, y rentas.
 - En rentas, si el alumnado usa solo la fórmula o también tablas financieras. Por defecto, solo la fórmula. **[propuesta]**
