@@ -1,7 +1,7 @@
 # Finan-Rey: diseño del programa de prácticas financieras
 
 **IES Rey Don García · Departamento de Administración**
-Fecha: 10 de diciembre de 2026 · Estado: pendiente de aprobación
+Fecha: 10 de diciembre de 2026 · Estado: aprobado el 10/12/2026
 Primera versión: **Operaciones Auxiliares de Gestión de Tesorería (2º GM)**
 Bocetos: https://claude.ai/artifact/NZAL1B36bCmsfJPHhNGZ9x
 
@@ -97,7 +97,7 @@ Las filas de la tabla ya vienen puestas; el alumno escribe las cantidades. **[pr
 - Cada mes se paga el **sueldo neto**.
 - La **Seguridad Social** (cuota de la empresa más la del trabajador) se paga **el mes siguiente**.
 - Las **retenciones de IRPF** se ingresan **cada trimestre**, en el mes siguiente al cierre del trimestre, como hacen las pymes con el modelo 111.
-- Este reparto de fechas es la interpretación de quien redacta de «como lo hacen las pymes»: **la responsable debe confirmarlo**. El enunciado da el bruto, el porcentaje de Seguridad Social de la empresa y del trabajador y el porcentaje de IRPF, y el alumno calcula el neto. **[propuesta]**
+- La responsable ha confirmado este reparto (IRPF trimestral). El enunciado da el bruto, el porcentaje de Seguridad Social de la empresa y del trabajador y el porcentaje de IRPF, y el alumno calcula el neto. **[propuesta]**
 
 **Después de la tabla:** marca cada mes como déficit o superávit y elige una medida para cada uno, de una lista cerrada. Por ejemplo: póliza de crédito, descuento de efectos, aplazar un pago o negociar con proveedores para el déficit; colocar el excedente en un depósito o adelantar pagos para el superávit. Se corrige que la clasificación sea correcta y que la medida sea adecuada al tipo de situación; cualquiera de las adecuadas vale. Cada clasificación y cada medida cuentan como una casilla más, con el mismo peso que las de la tabla. **[propuesta]**
 
