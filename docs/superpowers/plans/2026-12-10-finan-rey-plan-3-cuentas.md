@@ -1,0 +1,821 @@
+# Finan-Rey · Plan 3: liquidación de cuentas corrientes y de crédito (método hamburgués) — Implementation Plan
+
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+
+**Goal:** El alumnado practica la liquidación de cuentas corrientes a la vista y de cuentas de crédito por el método hamburgués en tres niveles (paso a paso, guiado y como en el examen), con corrección con arrastre, explicación de los fallos típicos y «Ver cómo se calcula». El profesorado abre los ejercicios y elige las variantes del bloque.
+
+**Architecture:** Sigue el patrón del presupuesto (plan 2). Hay un modelo puro de la cuenta (`accounts/model.ts`) que ordena por fecha valor y calcula filas y liquidación con las reglas del libro, y un generador con semilla que inventa cuentas razonables. Una hoja de casillas por nivel añade su ayuda. El motor gana dos piezas comunes: casillas de fecha («dd/mm») y casillas que se dejan en blanco cuando valen 0 (Debe/Haber, números deudores/acreedores). La pantalla de práctica, los ajustes y el catálogo del plan 2 se reutilizan sin cambios de forma.
+
+**Tech Stack:** React 19, TypeScript, Vite, Vitest + Testing Library, Supabase (Postgres, RLS, pgTAP), Playwright.
+
+**Spec:** `docs/superpowers/specs/2026-12-10-finan-rey-design.md` (apartados 3, 3.3, 3.6, 3.7, 4, 4.1, 5, 10.4). Planes anteriores: plan 1 (motor: `money.ts`, `rng.ts`, `dates.ts`, `sheet.ts`) y plan 2 (`exercise.ts`, `catalog.ts`, `settings.ts`, `budget/`, pantalla de práctica, «Bloques y ajustes»).
+
+**Hoja de ruta:** la responsable ha cambiado el orden del apartado 12: el bloque 3 va antes que el 2 porque ya hay ejemplos resueltos del libro. Planes siguientes: 4 = préstamos (bloque 5, también con ejemplos); capitalización y descuento (bloque 2) y rentas (bloque 4) cuando lleguen sus ejemplos; después, exámenes y nota. La calculadora en pantalla que anunciaba el plan 2 se va con el bloque 2.
+
+## Global Constraints
+
+- Interfaz en español de España, con lenguaje inclusivo (alumnado, profesorado, Administración).
+- Colores (spec 9): azul oscuro `#0F2A4D`, azul `#1B5EAB`, fondo `#F3F5F8`, dorado `#E3B341`. El verde solo marca casilla correcta; el rojo, casilla mal o saldo negativo.
+- Importes en céntimos enteros, redondeados al céntimo con el medio céntimo hacia arriba (`roundCents`). Tolerancia ±1 céntimo. Los días son enteros.
+- El motor no usa `Math.random`, `Date.now` ni el entorno. Misma semilla y mismos ajustes → mismo ejercicio. Los archivos de `_shared/finan/` no tienen dependencias y se importan con extensión `.ts`.
+- Año comercial (360), civil (365) o ambos (spec 3): **solo cambia el divisor; los días entre dos fechas se cuentan siempre reales** (sin contar el primero y contando el último). Con «ambos», a cada ejercicio le toca uno al azar y el enunciado dice cuál.
+- Convenciones del libro (spec 3.3, copiadas literalmente):
+  - las filas se ordenan por **fecha valor**; con la misma fecha valor, en el orden del enunciado (días 0);
+  - **días** de una fila = fecha valor de la siguiente − la suya; la liquidación tiene fecha valor el **día 1 del mes siguiente** (fecha de operación, el día 2), y la última fila cuenta los días hasta ella;
+  - **números comerciales** = saldo en euros × días; se escriben como importes («5.000», «18.090»);
+  - **intereses** = suma de números ÷ divisor fijo (36.500 ÷ tipo, o 36.000 ÷ tipo con año comercial), redondeados al céntimo;
+  - **retención** (19 %) solo sobre los intereses acreedores ya redondeados; nunca sobre intereses deudores, excedidos ni comisiones;
+  - **cuenta corriente:** comisión de mantenimiento fija al mes y **comisión de descubierto fija** si hubo algún saldo deudor. Orden de la liquidación: intereses acreedores, retención, comisión de mantenimiento, intereses deudores, comisión de descubierto;
+  - **cuenta de crédito:** saldo dispuesto en positivo; números deudores = mín(saldo, límite) × días; números excedidos = (saldo − límite) × días; saldo medio = suma de números deudores ÷ días del período; comisión de no disposición = (límite − saldo medio) × tipo ÷ 100; comisión de excedidos fija si hubo excedido; los gastos iniciales (estudio, notario) son un movimiento más;
+  - erratas del libro (p. 96): Finan-Rey sigue el texto (6,05 € y 20.313,79 €), no la hoja de cálculo (6,13 € y 20.303,87 €).
+- Variantes (spec 3.3): cuenta corriente o de crédito; fecha valor dada (por defecto) o deducida; de 4 a 10 movimientos (por defecto 8, spec 3.6); con o sin saldos deudores; en las de crédito, con o sin excedido.
+- Niveles (spec 3.6): en «Como en el examen» no hay pistas, explicaciones ni «Ver cómo se calcula».
+- Sin servicios de pago.
+
+## Review Focus
+
+1. **Dos movimientos con la misma fecha valor:** van en el orden del enunciado, el primero tiene 0 días y 0 números, y nada se rompe ni sale «mal» por escribir 0. Prueba en la tarea 3.
+2. **Un saldo que queda exactamente en 0,00:** se acepta «D» o «H», los números son 0 en las dos columnas, y la fila siguiente sigue el signo correcto. Prueba en la tarea 7.
+3. **Una cuenta de crédito que llega justo al límite, sin pasarse:** no hay números excedidos, no se cobra comisión de excedidos y el saldo medio no supera el límite. Prueba en la tarea 3.
+4. **Fecha valor deducida que cae en sábado o domingo, o que pasaría al mes siguiente:** los días hábiles saltan el fin de semana y el generador nunca deja una fecha valor fuera del período. Prueba en las tareas 4 y 5.
+5. **Febrero, año bisiesto, diciembre y año «ambos»:** los días del período salen de las fechas reales (28, 29, 31), la liquidación de diciembre tiene fecha valor el 1 de enero del año siguiente, y el divisor del enunciado coincide con el de la corrección. Prueba en las tareas 3, 5 y 7.
+
+---
+
+### Task 1: Casillas de fecha y casillas que valen 0 en blanco
+
+**Files:**
+- Modify: `supabase/functions/_shared/finan/dates.ts`
+- Modify: `supabase/functions/_shared/finan/sheet.ts`
+- Modify: `src/finan/ExerciseView.tsx` (vacías y «Ver solución»), `src/finan/SheetTable.tsx` (signo negativo solo en importes)
+- Test: `tests/unit/finan/dates.test.ts`, `tests/unit/finan/sheet.test.ts`, `tests/unit/ExerciseView.test.tsx`
+
+**Interfaces:**
+- Produces (`dates.ts`):
+  - `type DayMonth = number` (mes × 100 + día; el 4 de marzo es `304`);
+  - `dayMonth(d: IsoDate): DayMonth`;
+  - `parseDayMonth(input: string): DayMonth | null` acepta «4/3», «04/03», «04/03/2027», «4-3» y «4.3»; el año se ignora; da `null` si el mes no está entre 1 y 12 o el día entre 1 y 31;
+  - `formatDayMonth(v: DayMonth): string` → «04/03»;
+  - `isoFromDayMonth(year: number, periodMonth: number, v: DayMonth): IsoDate`: si el mes de `v` es anterior a `periodMonth`, es del año siguiente (la liquidación de diciembre es el 01/01 del año siguiente);
+  - `daysInMonth(year: number, month: number): number`;
+  - `isWeekend(d: IsoDate): boolean`;
+  - `addBusinessDays(d: IsoDate, n: number): IsoDate` (de lunes a viernes; sin festivos).
+- Produces (`sheet.ts`):
+  - `CellKind` gana `'date'` (se lee con `parseDayMonth`, tolerancia 0);
+  - `CellSpec.blankIsZero?: boolean`: en blanco vale 0, no «vacía»;
+  - `readCell(c: CellSpec, text: string): number | null`, que usan `studentGetter`, `gradeSheet` y la pantalla.
+
+Decisión: una casilla `blankIsZero` cuyo valor correcto es 0 lleva `weight: 0`. Dejarla en blanco no da puntos ni los quita. Si el alumno escribe ahí un número por error, se marca mal sin restar, y el arrastre sigue funcionando porque la hoja lee su 0 o su número.
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+// dates.test.ts
+test('día y mes: se leen las formas habituales y se ignora el año', () => {
+  for (const s of ['4/3', '04/03', '04/03/2027', '4-3', '4.3', ' 04/03 ']) expect(parseDayMonth(s)).toBe(304);
+  for (const s of ['', '32/03', '04/13', 'abc', '4']) expect(parseDayMonth(s)).toBeNull();
+  expect(formatDayMonth(1201)).toBe('01/12');
+  expect(dayMonth('2027-03-04')).toBe(304);
+});
+test('la liquidación de diciembre es del año siguiente', () => {
+  expect(isoFromDayMonth(2027, 12, 101)).toBe('2028-01-01');
+  expect(isoFromDayMonth(2027, 3, 315)).toBe('2027-03-15');
+});
+test('días del mes, fin de semana y días hábiles', () => {
+  expect([daysInMonth(2027, 2), daysInMonth(2028, 2), daysInMonth(2027, 3), daysInMonth(2027, 4)]).toEqual([28, 29, 31, 30]);
+  expect(isWeekend('2027-03-06')).toBe(true);              // sábado
+  expect(addBusinessDays('2027-03-04', 2)).toBe('2027-03-08'); // jueves + 2 hábiles = lunes
+  expect(addBusinessDays('2027-03-06', 2)).toBe('2027-03-09'); // sábado + 2 hábiles = martes
+});
+
+// sheet.test.ts
+test('casilla de fecha: «4/3» y «04/03» valen lo mismo', () => {
+  const sheet = { cells: [{ id: 'f', kind: 'date' as const, deps: [], compute: () => 304 }] };
+  expect(gradeSheet(sheet, { f: '4/3' }).cells.f.status).toBe('ok');
+  expect(gradeSheet(sheet, { f: '05/03' }).cells.f.status).toBe('wrong');
+});
+test('casilla que vale 0 en blanco: no está vacía ni puntúa; si se escribe algo, mal sin restar', () => {
+  const sheet = { cells: [
+    { id: 'debe', kind: 'amount' as const, deps: [], blankIsZero: true, weight: 0, compute: () => 0 },
+    { id: 'haber', kind: 'amount' as const, deps: [], blankIsZero: true, compute: () => 50000 },
+    { id: 'saldo', kind: 'amount' as const, deps: ['debe', 'haber'], compute: (g) => g('haber') - g('debe') },
+  ] };
+  const blank = gradeSheet(sheet, { haber: '500', saldo: '500' });
+  expect(blank.cells.debe.status).toBe('ok');
+  expect(blank.total).toBe(2);
+  expect(blank.grade).toBe(10);
+  const wrongSide = gradeSheet(sheet, { debe: '500', saldo: '-500' });
+  expect(wrongSide.cells.debe.status).toBe('wrong');
+  expect(wrongSide.cells.haber.status).toBe('wrong');   // en blanco = 0, y debía ser 500
+  expect(wrongSide.cells.saldo.status).toBe('carried');
+});
+```
+
+En `ExerciseView.test.tsx`, con un ejercicio de prueba que tenga una casilla `blankIsZero` y otra `date`: «Terminar» con solo la `blankIsZero` en blanco no pide confirmación, y «Ver solución» escribe la fecha como «04/03».
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/dates.test.ts tests/unit/finan/sheet.test.ts tests/unit/ExerciseView.test.tsx`
+Expected: FAIL (`parseDayMonth` no existe, `'date'` no es un `CellKind`…).
+
+- [ ] **Step 3: Implementar en `dates.ts`, `sheet.ts`, `ExerciseView.tsx` y `SheetTable.tsx`**
+
+`gradeSheet` y `studentGetter` leen con `readCell`. `ExerciseView` usa `readCell` para contar las vacías y `formatDayMonth` en «Ver solución» para las casillas `date`. En `SheetTable`, el rojo de negativo solo se aplica a las casillas `amount`.
+
+- [ ] **Step 4: Ejecutar todo**
+
+Run: `npm test && npm run lint && npm run build`
+Expected: PASS, lint 0, build 0.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Casillas de fecha y casillas que valen 0 en blanco"
+```
+
+---
+
+### Task 2: Ajustes del bloque de cuentas
+
+**Files:**
+- Modify: `supabase/functions/_shared/finan/settings.ts`
+- Test: `tests/unit/finan/settings.test.ts`
+
+**Interfaces:**
+- Produces:
+  - `type AccountsSettings = { valueDate: 'dada' | 'deducida'; movements: number; debit: boolean; excess: boolean }`;
+  - `GroupSettings.accounts: AccountsSettings`;
+  - `DEFAULT_SETTINGS.accounts = { valueDate: 'dada', movements: 8, debit: true, excess: true }`;
+  - `parseSettings` lee `accounts` sin romper nunca: `movements` debe ser un entero de 4 a 10 y, si no, vale el valor por defecto.
+
+Decisión: el tipo de cuenta (corriente o de crédito) no es un ajuste. Cada tipo tiene sus propias entradas en el catálogo, y el profesorado lo elige abriéndolas (spec 3.7). No hace falta migración: los JSON guardados sin `accounts` se leen con los valores por defecto.
+
+- [ ] **Step 1: Escribir la prueba que falla**
+
+```ts
+test('ajustes de cuentas: por defecto, y lo que no vale toma el valor por defecto', () => {
+  expect(parseSettings({}).accounts).toEqual({ valueDate: 'dada', movements: 8, debit: true, excess: true });
+  expect(parseSettings({ accounts: { valueDate: 'deducida', movements: 4, debit: false, excess: false } }).accounts)
+    .toEqual({ valueDate: 'deducida', movements: 4, debit: false, excess: false });
+  for (const movements of [3, 11, 6.5, '8', null]) expect(parseSettings({ accounts: { movements } }).accounts.movements).toBe(8);
+  expect(parseSettings({ accounts: { valueDate: 'otra', debit: 'sí' } }).accounts).toEqual(DEFAULT_SETTINGS.accounts);
+});
+```
+
+- [ ] **Step 2: Ejecutar y ver que falla**
+
+Run: `npx vitest run tests/unit/finan/settings.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar en `settings.ts`**
+
+- [ ] **Step 4: Ejecutar todo**
+
+Run: `npm test && npm run build`
+Expected: PASS. Si alguna prueba compara `DEFAULT_SETTINGS` entero con un objeto literal, añade ahí `accounts`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Ajustes del bloque de cuentas"
+```
+
+---
+
+### Task 3: Modelo de la cuenta: orden por fecha valor, filas y liquidación
+
+**Files:**
+- Create: `supabase/functions/_shared/finan/accounts/model.ts`
+- Modify: `tsconfig.app.json` (añadir `supabase/functions/_shared/finan/accounts/*.ts`)
+- Test: `tests/unit/finan/accounts.test.ts`
+
+**Interfaces:**
+- Consumes: `Cents`, `roundCents` (money); `IsoDate`, `YearBasis`, `daysBetween`, `addDays`, `daysInMonth` (dates); `MovementKind` (tarea 4; en esta tarea, decláralo en `model.ts` como `string` y la tarea 4 lo estrecha).
+- Produces:
+  - `type AccountKind = 'corriente' | 'credito'`;
+  - `type Movement = { concept: string; kind: MovementKind; date: IsoDate; valueDate: IsoDate; amount: Cents; side: 'D' | 'H' }`. `D` = cargo (Debe) y `H` = abono (Haber); `amount` es siempre positivo;
+  - `type CurrentTerms = { creditRate: number; debitRate: number; maintenance: Cents; overdraftFee: Cents; withholdingPct: number }` (tipos en %, `withholdingPct` = 19);
+  - `type CreditTerms = { limit: Cents; rate: number; excessRate: number; unusedPct: number; excessFee: Cents }`;
+  - `type Account = { kind: AccountKind; company: string; bank: string; year: number; month: number; basis: YearBasis; valueDates: 'dada' | 'deducida'; opening: Cents; movements: Movement[]; current: CurrentTerms | null; credit: CreditTerms | null }`. `month` va de 1 a 12. `opening` lleva signo: en la cuenta corriente, positivo = acreedor; en la de crédito, el saldo dispuesto (≥ 0). `movements` va en el orden del enunciado;
+  - `periodStart(a: Account): IsoDate` (día 1 del mes) y `liquidationDate(a: Account): IsoDate` (día 1 del mes siguiente);
+  - `periodDays(a: Account): number` = `daysInMonth(a.year, a.month)`;
+  - `sortedMovements(a: Account): Movement[]`: ordenación estable por `valueDate`;
+  - `signedAmount(a: Account, m: Movement): Cents`: en la cuenta corriente, `H` suma y `D` resta; en la de crédito, `D` suma al dispuesto y `H` resta;
+  - `type HamburgRow = { movement: Movement | null; valueDate: IsoDate; balance: Cents; days: number; debtor: Cents; creditor: Cents; drawn: Cents; excess: Cents }`. `movement = null` es la fila del saldo anterior, con fecha valor `periodStart`. `balance` lleva signo. Los números están en céntimos × días: `saldo en céntimos × días` es el número en euros × días expresado en céntimos;
+  - `hamburgRows(a: Account): HamburgRow[]`: fila del saldo anterior y una por movimiento ordenado. Cuenta corriente: `debtor = |saldo| × días` si el saldo es < 0 y `creditor = saldo × días` si es > 0. Cuenta de crédito: `drawn = mín(saldo, límite) × días` y `excess = máx(0, saldo − límite) × días`. Los números que no tocan valen 0;
+  - `interest(numbers: Cents, ratePct: number, basis: YearBasis): Cents` = `roundCents(numbers × ratePct / (basis × 100))`;
+  - `type CurrentLiquidation = { creditorSum: Cents; debtorSum: Cents; creditInterest: Cents; withholding: Cents; maintenance: Cents; debitInterest: Cents; overdraftFee: Cents; finalBalance: Cents }`;
+  - `liquidateCurrent(a: Account, rows?: HamburgRow[]): CurrentLiquidation`. `finalBalance` = último saldo + intereses acreedores − retención − mantenimiento − intereses deudores − comisión de descubierto. La comisión de descubierto se cobra solo si `debtorSum > 0`;
+  - `type CreditLiquidation = { drawnSum: Cents; excessSum: Cents; drawnInterest: Cents; excessInterest: Cents; averageBalance: Cents; unusedFee: Cents; excessFee: Cents; finalBalance: Cents }`;
+  - `liquidateCredit(a: Account, rows?: HamburgRow[]): CreditLiquidation`. `averageBalance = roundCents(drawnSum / periodDays)`; `unusedFee = roundCents(máx(0, límite − saldo medio) × unusedPct / 100)`; la comisión de excedidos se cobra solo si `excessSum > 0`; `finalBalance` = último saldo + intereses del dispuesto + intereses de los excedidos + comisión de no disposición + comisión de excedidos.
+
+- [ ] **Step 1: Escribir las pruebas con las cifras del libro (p. 92–96)**
+
+El libro no da los movimientos en este plan. Las pruebas montan dos cuentas cuyas filas reproducen exactamente las sumas de números del libro.
+
+```ts
+const e = (euros: number) => Math.round(euros * 100);
+const mv = (concept: string, valueDate: string, euros: number, side: 'D' | 'H') =>
+  ({ concept, kind: 'efectivo', date: valueDate, valueDate, amount: e(euros), side });
+
+// Cuenta corriente: sumas del libro 63.940 acreedores y 29.420 deudores; saldo −1.030; 0,5 % y 18 %; año civil.
+const cc: Account = {
+  kind: 'corriente', company: 'Prueba', bank: 'Banco', year: 2027, month: 3, basis: 365, valueDates: 'dada',
+  opening: e(2500),
+  movements: [mv('Ingreso en efectivo', '2027-03-10', 2680, 'H'), mv('Pago de un recibo', '2027-03-18', 7710, 'D'),
+              mv('Ingreso de un cheque', '2027-03-28', 1500, 'H')],
+  current: { creditRate: 0.5, debitRate: 18, maintenance: e(5), overdraftFee: e(20), withholdingPct: 19 }, credit: null,
+};
+
+test('cuenta corriente del libro: números, intereses, retención y saldo −1.068,80', () => {
+  const rows = hamburgRows(cc);
+  expect(rows.map((r) => r.days)).toEqual([9, 8, 10, 4]);
+  expect(rows.map((r) => r.balance)).toEqual([e(2500), e(5180), e(-2530), e(-1030)]);
+  const l = liquidateCurrent(cc);
+  expect(l.creditorSum).toBe(e(63940));
+  expect(l.debtorSum).toBe(e(29420));
+  expect(l.creditInterest).toBe(88);
+  expect(l.withholding).toBe(17);
+  expect(l.debitInterest).toBe(1451);
+  expect(l.finalBalance).toBe(e(-1068.80));
+});
+
+// Cuenta de crédito del libro: límite 21.000; 12 %, excedido 24 %, no disposición 0,1 %, comisión de excedidos 10 €; 31 días.
+const cr: Account = {
+  kind: 'credito', company: 'Prueba', bank: 'Banco', year: 2027, month: 3, basis: 365, valueDates: 'dada', opening: 0,
+  movements: [mv('Gastos de estudio', '2027-03-01', 150, 'D'), mv('Disposición', '2027-03-02', 7000, 'D'),
+              mv('Disposición', '2027-03-10', 5000, 'D'), mv('Disposición', '2027-03-20', 10000, 'D'),
+              mv('Ingreso', '2027-03-28', 2000, 'H')],
+  current: null, credit: { limit: e(21000), rate: 12, excessRate: 24, unusedPct: 0.1, excessFee: e(10) },
+};
+
+test('cuenta de crédito del libro: 427.450 y 9.200; 140,53 y 6,05; saldo medio 13.788,71; 20.313,79', () => {
+  const l = liquidateCredit(cr);
+  expect(l.drawnSum).toBe(e(427450));
+  expect(l.excessSum).toBe(e(9200));
+  expect(l.drawnInterest).toBe(e(140.53));
+  expect(l.excessInterest).toBe(e(6.05));     // el texto del libro, no la errata de la hoja (6,13)
+  expect(l.averageBalance).toBe(e(13788.71));
+  expect(l.unusedFee).toBe(e(7.21));
+  expect(l.finalBalance).toBe(e(20313.79));
+});
+```
+
+Más pruebas en el mismo archivo:
+- `'misma fecha valor: orden del enunciado, días 0 y números 0'`: dos movimientos con `valueDate` 2027-03-10 en el orden B, A del enunciado → `sortedMovements` los deja en B, A; la fila de B tiene `days = 0`, `debtor = 0` y `creditor = 0`.
+- `'crédito justo en el límite: sin excedidos ni comisión'`: dispuesto exactamente 21.000 → `excessSum = 0`, `excessFee = 0` y `averageBalance ≤ limit`.
+- `'año comercial: divisor 36.000'`: `interest(e(63940), 0.5, 360)` = `roundCents(6394000 × 0,5 / 36000)` = 89.
+- `'febrero de 2028 tiene 29 días y diciembre liquida el 1 de enero'`: `periodDays({ ...cr, year: 2028, month: 2 })` = 29; `liquidationDate({ ...cr, month: 12 })` = `'2028-01-01'`.
+- `'sin saldo deudor no hay comisión de descubierto'`: la cuenta `cc` sin el recibo → `overdraftFee = 0`.
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts.test.ts`
+Expected: FAIL (no existe `accounts/model.ts`).
+
+- [ ] **Step 3: Implementar `accounts/model.ts` y añadirlo a `tsconfig.app.json`**
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan/accounts.test.ts && npm run build`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Modelo de la cuenta: fecha valor, método hamburgués y liquidación"
+```
+
+---
+
+### Task 4: Fecha valor deducida a partir del tipo de movimiento
+
+**Files:**
+- Create: `supabase/functions/_shared/finan/accounts/valueDate.ts`
+- Modify: `supabase/functions/_shared/finan/accounts/model.ts` (`MovementKind` pasa a ser el tipo de este archivo)
+- Test: `tests/unit/finan/accounts-valuedate.test.ts`
+
+**Interfaces:**
+- Produces:
+  - `type MovementKind = 'efectivo' | 'chequePropio' | 'chequeOtra' | 'transferenciaRecibida' | 'recibo' | 'transferenciaEmitida' | 'chequePagado' | 'tarjeta' | 'devolucionCheque' | 'disposicion' | 'gastos'`;
+  - `valueDateFor(kind: MovementKind, date: IsoDate, original?: IsoDate): IsoDate`;
+  - `VALUE_DATE_RULES: Record<MovementKind, string>`: la regla en una frase, para pistas y enunciados;
+  - `INCOME_KINDS` y `CHARGE_KINDS: MovementKind[]` (abonos y cargos de la cuenta corriente).
+
+**Reglas [propuesta: la responsable debe confirmarlas con el libro antes de programar].** El apartado 3.3 dice «como en el libro» y en este plan no están las páginas de las reglas.
+
+| Movimiento | Fecha valor |
+|---|---|
+| Ingreso en efectivo, cheque de la propia entidad, transferencia recibida | el mismo día de la operación |
+| Ingreso de un cheque de otra entidad | 2 días hábiles después (de lunes a viernes) |
+| Recibo domiciliado, transferencia emitida, pago con tarjeta, cheque pagado, disposición, gastos | el mismo día del cargo |
+| Devolución de un cheque ingresado | la fecha valor de aquel ingreso (`original`) |
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+test('mismo día salvo el cheque de otra entidad y la devolución', () => {
+  expect(valueDateFor('efectivo', '2027-03-04')).toBe('2027-03-04');
+  expect(valueDateFor('recibo', '2027-03-04')).toBe('2027-03-04');
+  expect(valueDateFor('chequeOtra', '2027-03-04')).toBe('2027-03-08');            // jueves → lunes
+  expect(valueDateFor('chequeOtra', '2027-03-06')).toBe('2027-03-09');            // sábado → martes
+  expect(valueDateFor('devolucionCheque', '2027-03-12', '2027-03-08')).toBe('2027-03-08');
+});
+test('cada tipo tiene su regla escrita', () => {
+  for (const k of [...INCOME_KINDS, ...CHARGE_KINDS]) expect(VALUE_DATE_RULES[k]).toMatch(/\S/);
+});
+```
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts-valuedate.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar `valueDate.ts` con `addBusinessDays`**
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan && npm run build`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Fecha valor deducida a partir del tipo de movimiento"
+```
+
+---
+
+### Task 5: Generador de cuentas con semilla
+
+**Files:**
+- Create: `supabase/functions/_shared/finan/accounts/scenario.ts`
+- Test: `tests/unit/finan/accounts-scenario.test.ts`
+
+**Interfaces:**
+- Consumes: `createRng`, `Rng`; `Account`, `Movement`, `hamburgRows`, `sortedMovements` (tarea 3); `valueDateFor`, `INCOME_KINDS`, `CHARGE_KINDS` (tarea 4); `GroupSettings` (tarea 2); `COMPANIES` de `budget/scenario.ts`.
+- Produces:
+  - `BANKS: string[]`: nombres de banco ficticios;
+  - `CONCEPTS: Record<MovementKind, string[]>`: dos o tres redacciones por tipo;
+  - `generateAccount(seed: number, settings: GroupSettings, kind: AccountKind): Account`.
+
+Rangos (spec 4 y 11; elegidos para resultados razonables):
+- Año 2026–2028 y mes 1–12, al azar. Año comercial, civil o al azar, según `settings.yearBasis`.
+- Cuenta corriente:
+  - saldo anterior acreedor de 500 a 6.000 € (paso 10);
+  - importes de 100 a 5.000 € (paso 10);
+  - tipo acreedor 0,1–1 % (paso 0,1) y deudor 15–25 % (paso 1);
+  - mantenimiento 3–10 €, descubierto 15–30 €, retención 19 %.
+- Cuenta de crédito:
+  - límite de 10.000 a 50.000 € (paso 1.000) y saldo anterior 0;
+  - el primer movimiento son los gastos iniciales (estudio o notario, de 50 a 300 €) el día 1, y el resto, disposiciones e ingresos;
+  - tipo 8–14 % (paso 1), excedido 20–29 % (paso 1), no disposición 0,1–0,5 % (paso 0,05), comisión de excedidos 10–30 €.
+
+Garantías que se prueban:
+- `movements.length === settings.accounts.movements`;
+- todas las fechas de operación y fechas valor están dentro del mes;
+- con `valueDate: 'dada'`, las fechas valor salen igualmente de `valueDateFor`;
+- con 4 movimientos o más, hay al menos un par cuyo orden por fecha de operación no coincide con su orden por fecha valor, para que ordenar sirva de algo;
+- cuenta corriente con `debit: true`: al menos una fila con saldo deudor; con `debit: false`, ninguna;
+- cuenta de crédito: saldo siempre ≥ 0; con `excess: true`, al menos una fila por encima del límite; con `excess: false`, ninguna;
+- `concept + importe` no se repite (las opciones de la casilla «Movimiento» deben distinguirse);
+- determinista.
+
+Algoritmo: construir los movimientos simulando el saldo. Si una garantía no se cumple, se reintenta con el mismo generador hasta `MAX_TRIES = 200`, como en el presupuesto. Las fechas de operación se sortean del día 1 al día del mes que deja al menos 4 días hábiles hasta fin de mes, para que «cheque de otra entidad» no salga del período.
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+const settings = (a: Partial<AccountsSettings> = {}, yearBasis: YearBasisSetting = 'comercial'): GroupSettings =>
+  ({ ...DEFAULT_SETTINGS, yearBasis, accounts: { ...DEFAULT_SETTINGS.accounts, ...a } });
+
+for (const kind of ['corriente', 'credito'] as const) {
+  test(`${kind}: 500 semillas razonables con todas las garantías`, () => {
+    for (let seed = 1; seed <= 500; seed++) {
+      for (const s of [settings(), settings({ movements: 4, valueDate: 'deducida' }), settings({ movements: 10, debit: false, excess: false })]) {
+        const a = generateAccount(seed, s, kind);
+        // …cada garantía de la lista anterior, con el número de semilla en el mensaje
+      }
+    }
+  });
+}
+test('misma semilla, misma cuenta; «ambos» reparte 360 y 365', () => {
+  expect(generateAccount(9, settings(), 'corriente')).toEqual(generateAccount(9, settings(), 'corriente'));
+  const bases = new Set(Array.from({ length: 40 }, (_, i) => generateAccount(i + 1, settings({}, 'ambos'), 'credito').basis));
+  expect(bases).toEqual(new Set([360, 365]));
+});
+```
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts-scenario.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar `generateAccount`**
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan/accounts-scenario.test.ts`
+Expected: PASS en menos de 5 s.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Generador de cuentas corrientes y de crédito"
+```
+
+---
+
+### Task 6: Enunciado de la cuenta
+
+**Files:**
+- Create: `supabase/functions/_shared/finan/accounts/text.ts`
+- Test: `tests/unit/finan/accounts-text.test.ts`
+
+**Interfaces:**
+- Consumes: `Account` (tarea 3), `VALUE_DATE_RULES` (tarea 4), `StatementBlock`, `formatAmount`, `formatRate`, `formatDayMonth`, `dayMonth`.
+- Produces:
+  - `movementOption(m: Movement): string` → «Ingreso en efectivo · 2.680,00» (el texto de la opción en la casilla «Movimiento»);
+  - `accountStatement(a: Account): StatementBlock[]`;
+  - `basisText(a: Account): string` → «Usa el año civil (365 días).» o «Usa el año comercial (360 días).»
+
+Contenido de `accountStatement`:
+1. Un párrafo con la empresa, el banco, el período («Liquida la cuenta corriente de marzo de 2027») y `basisText`.
+2. Las condiciones:
+   - cuenta corriente: tipos acreedor y deudor, mantenimiento, descubierto y retención del 19 % sobre los intereses acreedores;
+   - cuenta de crédito: límite, tipo, tipo del excedido, comisión de no disposición sobre el saldo medio no dispuesto y comisión de excedidos.
+3. El saldo anterior a 1 de mes (deudor o acreedor; en la de crédito, «dispuesto 0,00»).
+4. Una tabla «Movimientos» en el orden del enunciado, con las columnas «Fecha», «Concepto», «Importe», «Cargo o abono» y, solo si `valueDates === 'dada'`, «Fecha valor».
+5. Si `valueDates === 'deducida'`, un párrafo «Fechas valor» con las reglas de los tipos que aparecen (`VALUE_DATE_RULES`).
+6. «La liquidación tiene fecha valor el 01/04 (fecha de operación, el 02/04).»
+
+`StatementBlock` de tabla tiene la forma `{ label, values }` por fila: la etiqueta es la fecha de operación y los valores, el resto de columnas.
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+test('con fecha valor dada sale la columna; deducida, las reglas', () => {
+  const dada = accountStatement(generateAccount(3, DEFAULT_SETTINGS, 'corriente'));
+  const t = dada.find((b) => b.kind === 'table')!;
+  expect(t.kind === 'table' && t.columns).toContain('Fecha valor');
+  const s = { ...DEFAULT_SETTINGS, accounts: { ...DEFAULT_SETTINGS.accounts, valueDate: 'deducida' as const } };
+  const ded = accountStatement(generateAccount(3, s, 'corriente'));
+  const t2 = ded.find((b) => b.kind === 'table')!;
+  expect(t2.kind === 'table' && t2.columns).not.toContain('Fecha valor');
+  expect(JSON.stringify(ded)).toMatch(/Fechas valor/);
+});
+test('el divisor del enunciado es el del ejercicio', () => {
+  for (let seed = 1; seed <= 20; seed++) {
+    const a = generateAccount(seed, { ...DEFAULT_SETTINGS, yearBasis: 'ambos' }, 'credito');
+    expect(JSON.stringify(accountStatement(a))).toContain(a.basis === 365 ? 'año civil (365 días)' : 'año comercial (360 días)');
+  }
+});
+test('las opciones de movimiento no se repiten', () => {
+  const a = generateAccount(5, DEFAULT_SETTINGS, 'corriente');
+  const opts = a.movements.map(movementOption);
+  expect(new Set(opts).size).toBe(opts.length);
+});
+```
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts-text.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar `text.ts`**
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan/accounts-text.test.ts`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Enunciado de las cuentas"
+```
+
+---
+
+### Task 7: Hoja «Como en el examen»: el cuadro hamburgués y la liquidación
+
+**Files:**
+- Create: `supabase/functions/_shared/finan/accounts/sheet.ts`
+- Create: `supabase/functions/_shared/finan/accounts/help.ts`
+- Test: `tests/unit/finan/accounts-sheet.test.ts`
+
+**Interfaces:**
+- Consumes: tareas 1, 3, 4 y 6; `Exercise`, `CellSpec`, `CellHelp`, `Mistake`, `LayoutTable`.
+- Produces:
+  - `buildAccountExercise(a: Account, level: 'guiado' | 'examen', opts: { seed: number; exerciseId: string }): Exercise` (el nivel guiado lo completa la tarea 8);
+  - ids de casilla por fila `i` (0 = saldo anterior; 1…N = movimientos en orden de fecha valor):
+    - `fv.i`: `date`, fecha valor;
+    - `mov.i`: `choice`; opciones = `movementOption` de cada movimiento en el orden del enunciado; valor = índice del movimiento;
+    - `debe.i`, `haber.i`: `amount`, `blankIsZero`;
+    - `saldo.i`: `amount`, sin signo;
+    - `dh.i`: `choice` `['D', 'H']`, solo en la cuenta corriente;
+    - `dias.i`: `integer`;
+    - números `amount` `blankIsZero`: en la cuenta corriente, `nd.i` (deudores) y `na.i` (acreedores); en la de crédito, `nd.i` (dispuesto) y `nx.i` (excedidos);
+  - liquidación:
+    - cuenta corriente: `sumD`, `sumA`, `intA`, `ret`, `mant`, `intD`, `desc`, `saldoFinal`;
+    - cuenta de crédito: `sumD`, `sumX`, `intD`, `intX`, `saldoMedio`, `noDisp`, `comX`, `saldoFinal`;
+  - `saldoFinal` lleva signo (−1.068,80); el resto, sin signo.
+
+Cómo se calcula cada casilla (con el arrastre del plan 1, siempre con los valores del alumno):
+- La fila 0 es dato: fecha valor, «Saldo anterior», saldo y D/H van como `given`; sus casillas son `dias.0` y sus números.
+- `debe.i` y `haber.i` son el importe del movimiento elegido en `mov.i`, en su columna; en la otra, 0. La casilla cuyo valor correcto es 0 lleva `weight: 0`.
+- El saldo con signo de la fila anterior se calcula con `saldo.(i−1)` y `dh.(i−1)` (D → negativo). El nuevo saldo con signo = anterior + haber − debe; en la cuenta de crédito, anterior + debe − haber. `saldo.i` = su valor absoluto. `dh.i` = D si es negativo, H si es positivo, y acepta las dos si es 0 (`accepts`).
+- `dias.i` = días entre `fv.i` y `fv.(i+1)`; la última fila, hasta la fecha de liquidación. Las fechas se pasan a ISO con `isoFromDayMonth(a.year, a.month, …)`.
+- Números: `saldo.i × dias.i` en la columna que toque según `dh.i`; en la de crédito, mín y máx con el límite.
+- Las sumas, los intereses (`interest`), la retención, las comisiones y `saldoFinal` siguen la tarea 3, con los valores del alumno. `desc` = comisión si alguna `nd.i > 0`; `comX`, si alguna `nx.i > 0`.
+
+Tablas:
+- «Método hamburgués», con las columnas «Fecha valor», «Movimiento», «Debe», «Haber», «Saldo», «D/H», «Días», «Números deudores» y «Números acreedores». En la cuenta de crédito: «Saldo dispuesto», «Números del dispuesto» y «Números excedidos», sin D/H.
+- «Liquidación»: una fila por casilla, en el orden del libro.
+
+Fallos típicos (`help.ts`; ids estables para el mapa de errores):
+
+| Id | Casilla | Valor que delata el fallo |
+|---|---|---|
+| `dias-contando-primero` | `dias.i` | días + 1 |
+| `dias-fin-de-mes` | última `dias.N` | días − 1 (contados hasta el último día del mes, no hasta el día 1 siguiente) |
+| `saldo-signo` | `saldo.i` | \|anterior − (haber − debe)\| (suma lo que resta) |
+| `numeros-saldo-anterior` | `nd.i`/`na.i` | saldo de la fila anterior × días |
+| `intereses-otro-año` | `intA`, `intD`, `intX` | con el divisor del otro año |
+| `retencion-sobre-deudores` | `ret` | 19 % de `intD` |
+| `retencion-sin-redondear` | `ret` | 19 % de los intereses acreedores sin redondear, redondeado (solo si sale distinto) |
+| `descubierto-olvidado` | `saldoFinal` | sin la comisión de descubierto |
+| `numeros-sin-tope` | `nd.i` (crédito) | saldo × días, sin tope en el límite |
+| `excedido-tipo-normal` | `intX` | números excedidos al tipo normal |
+| `saldo-medio-30-dias` | `saldoMedio` | suma ÷ 30 en un mes de 31 o 28/29 días |
+| `no-disposicion-sobre-limite` | `noDisp` | límite × tipo ÷ 100 |
+
+La explicación de cada fallo es una frase en español, por ejemplo: «Los días no cuentan el primero: van de una fecha valor a la siguiente.»
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+const solved = (a: Account) => solveSheet(buildAccountExercise(a, 'examen', { seed: 1, exerciseId: 'cuentas.corriente' }).sheet);
+
+test('el cuadro de la cuenta corriente del libro da −1.068,80', () => {
+  const t = solved(cc);                // la cuenta `cc` de la tarea 3 (cópiala en este archivo)
+  expect([0, 1, 2, 3].map((i) => t[`dias.${i}`])).toEqual([9, 8, 10, 4]);
+  expect(t['sumA']).toBe(e(63940));
+  expect(t['sumD']).toBe(e(29420));
+  expect(t['saldoFinal']).toBe(e(-1068.80));
+});
+test('el de la cuenta de crédito del libro da 20.313,79', () => {
+  const t = solved(cr);
+  expect(t['sumD']).toBe(e(427450));
+  expect(t['saldoMedio']).toBe(e(13788.71));
+  expect(t['saldoFinal']).toBe(e(20313.79));
+});
+test('saldo exactamente 0: vale D o H, y la fila siguiente sigue bien', () => {
+  const zero: Account = { ...cc, opening: e(1000), movements: [mv('Pago', '2027-03-05', 1000, 'D'), mv('Ingreso', '2027-03-20', 300, 'H')] };
+  const ex = buildAccountExercise(zero, 'examen', { seed: 1, exerciseId: 'x' });
+  const truth = solveSheet(ex.sheet);
+  for (const dh of ['0', '1']) {
+    const answers = { ...asAnswers(ex, truth), 'dh.1': dh };
+    expect(gradeSheet(ex.sheet, answers).cells['dh.1'].status).toBe('ok');
+    expect(gradeSheet(ex.sheet, answers).cells['saldo.2'].status).toBe('ok');
+  }
+});
+test('un movimiento en el orden equivocado: sus casillas mal y el resto con arrastre', () => {
+  // intercambiar mov.1 y mov.2 (y sus importes) en las respuestas del alumno → mov.1/mov.2 «wrong», saldos «carried»
+});
+test('fallos típicos', () => {
+  // con la cuenta `cc`: dias.0 = 10 → 'dias-contando-primero'; dias.3 = 3 → 'dias-fin-de-mes';
+  // intA calculado con 360 → 'intereses-otro-año'; ret = 19 % de intD → 'retencion-sobre-deudores';
+  // con `cr`: saldoMedio = suma ÷ 30 → 'saldo-medio-30-dias'; noDisp = límite × 0,1 % → 'no-disposicion-sobre-limite'.
+});
+test('diciembre: la última fila cuenta hasta el 01/01', () => {
+  const dec = { ...cc, month: 12, movements: cc.movements.map((m) => ({ ...m, date: m.date.replace('-03-', '-12-'), valueDate: m.valueDate.replace('-03-', '-12-') })) };
+  expect(solved(dec)['dias.3']).toBe(4);   // del 28/12 al 01/01
+});
+test('100 semillas de cada tipo se resuelven sin errores y sin números negativos', () => { /* generateAccount + solveSheet */ });
+```
+
+`asAnswers(ex, truth)` es una ayuda local de la prueba que escribe cada valor como lo haría el alumno: `formatAmount`, `formatDayMonth` o `String`.
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts-sheet.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar `sheet.ts` y `help.ts`**
+
+Cada casilla lleva `label` («Días · fila 3», «Intereses acreedores»…), `hint` y `show(get)` con los números del alumno, igual que en el presupuesto.
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan && npm run build`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Cuadro hamburgués y liquidación como en el examen"
+```
+
+---
+
+### Task 8: Nivel guiado
+
+**Files:**
+- Modify: `supabase/functions/_shared/finan/accounts/sheet.ts`, `accounts/help.ts`
+- Test: `tests/unit/finan/accounts-guided.test.ts`
+
+**Interfaces:**
+- Produces: `buildAccountExercise(a, 'guiado', …)`. Diferencias con el examen:
+  - las filas ya vienen ordenadas: «Fecha valor» y «Movimiento» van como `given` (no hay casillas `fv.i` ni `mov.i`);
+  - casillas intermedias propias en la liquidación: `divA` y `divD` en la cuenta corriente, `divD` y `divX` en la de crédito (`amount`; divisor fijo = año ÷ tipo, p. ej. 36.500 ÷ 0,5 = 73.000,00). Se aceptan con ±0,01;
+  - los intereses aceptan el resultado con el divisor exacto o con el divisor que ha escrito el alumno (`accepts`), como dice el spec 4.1 para los valores intermedios.
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+test('guiado: filas ordenadas como datos, divisor en su casilla', () => {
+  const ex = buildAccountExercise(cc, 'guiado', { seed: 1, exerciseId: 'cuentas.corriente.guiado' });
+  const ids = ex.sheet.cells.map((c) => c.id);
+  expect(ids.some((id) => id.startsWith('fv.') || id.startsWith('mov.'))).toBe(false);
+  expect(solveSheet(ex.sheet)['divA']).toBe(e(73000));
+});
+test('intereses con el divisor escrito por el alumno, redondeado: se aceptan', () => {
+  // 18 % → 36.500 ÷ 18 = 2.027,78; 29.420 ÷ 2.027,78 = 14,51 → ok, y también con el exacto
+});
+test('cada casilla tiene pista y «Ver cómo se calcula»', () => { /* help[c.id].hint y show */ });
+```
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts-guided.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar**
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Cuentas: nivel guiado"
+```
+
+---
+
+### Task 9: Paso a paso: una fila, la fecha valor y las liquidaciones
+
+**Files:**
+- Create: `supabase/functions/_shared/finan/accounts/steps.ts`
+- Test: `tests/unit/finan/accounts-steps.test.ts`
+
+**Interfaces:**
+- Produces (todas con firma `(seed: number, settings: GroupSettings) => Exercise`, nivel `'paso'`):
+  - `rowStep` (`cuentas.fila`, «Una fila del método hamburgués»). Datos: la fila anterior (fecha valor, saldo, D/H), un movimiento con su fecha valor y la fecha valor del siguiente. Casillas: `saldo`, `dh`, `dias`, `nd`, `na` (cuenta corriente). Fallos típicos: los de la tarea 7 que apliquen;
+  - `valueDateStep` (`cuentas.fechavalor`, «¿Qué fecha valor?»). Cinco movimientos de tipos distintos con su fecha de operación. Casillas `fv.0`…`fv.4` (`date`), con las reglas de la tarea 4 siempre, aunque el grupo tenga «dada»;
+  - `currentLiquidationStep` (`cuentas.liquidacion`, «Liquidación de una cuenta corriente»). Datos: sumas de números, saldo antes de liquidar y condiciones. Casillas `intA`, `ret`, `mant`, `intD`, `desc`, `saldoFinal`;
+  - `creditLiquidationStep` (`cuentas.liquidacion-credito`, «Liquidación de una cuenta de crédito»). Datos: sumas, días del período, saldo y condiciones. Casillas `intD`, `intX`, `saldoMedio`, `noDisp`, `comX`, `saldoFinal`.
+
+Los datos salen de `generateAccount` con la misma semilla, para no duplicar rangos.
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+const ROWS: Record<string, string[]> = {
+  'cuentas.fila': ['saldo', 'dh', 'dias', 'nd', 'na'],
+  'cuentas.fechavalor': ['fv'],
+  'cuentas.liquidacion': ['intA', 'ret', 'mant', 'intD', 'desc', 'saldoFinal'],
+  'cuentas.liquidacion-credito': ['intD', 'intX', 'saldoMedio', 'noDisp', 'comX', 'saldoFinal'],
+};
+for (const [id, prefixes] of Object.entries(ROWS)) {
+  test(`${id}: 30 semillas válidas, con ayuda y solo sus casillas`, () => { /* como budget-steps.test.ts */ });
+}
+test('liquidación con las cifras del libro', () => {
+  // con datos fijos (63.940 / 29.420 / −1.030; 0,5 % y 18 %; 5 € y 20 €): intA 0,88, ret 0,17, intD 14,51, saldoFinal −1.068,80
+});
+test('¿Qué fecha valor?: el cheque de otra entidad de un viernes se valora el martes', () => { /* datos fijos */ });
+```
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/accounts-steps.test.ts`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar `steps.ts`**
+
+Separa en funciones `build…(data, seed)` con datos fijos (como `buildVatStep` en el presupuesto), para que las pruebas del libro no dependan del generador.
+
+- [ ] **Step 4: Ejecutar**
+
+Run: `npx vitest run tests/unit/finan`
+Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Cuentas: ejercicios paso a paso"
+```
+
+---
+
+### Task 10: Catálogo, bloque abierto y opciones en «Bloques y ajustes»
+
+**Files:**
+- Modify: `supabase/functions/_shared/finan/catalog.ts`
+- Modify: `src/finan/SettingsEditor.tsx`
+- Test: `tests/unit/finan/catalog.test.ts`, `tests/unit/SettingsEditor.test.tsx`, `tests/unit/ExerciseMap.test.tsx`
+
+**Interfaces:**
+- Produces:
+  - `BLOCKS`: `cuentas` pasa a `ready: true`;
+  - `CATALOG`, a continuación del presupuesto y en este orden:
+
+| Id | Nivel | Título | Genera |
+|---|---|---|---|
+| `cuentas.fila` | paso | Una fila del método hamburgués | `rowStep` |
+| `cuentas.fechavalor` | paso | ¿Qué fecha valor? | `valueDateStep` |
+| `cuentas.liquidacion` | paso | Liquidación de una cuenta corriente | `currentLiquidationStep` |
+| `cuentas.liquidacion-credito` | paso | Liquidación de una cuenta de crédito | `creditLiquidationStep` |
+| `cuentas.corriente.guiado` | guiado | Cuenta corriente guiada | `buildAccountExercise(generateAccount(seed, s, 'corriente'), 'guiado', …)` |
+| `cuentas.credito.guiado` | guiado | Cuenta de crédito guiada | ídem con `'credito'` |
+| `cuentas.corriente` | examen | Cuenta corriente completa | ídem, `'examen'` |
+| `cuentas.credito` | examen | Cuenta de crédito completa | ídem, `'examen'` |
+
+  Cada entrada lleva una descripción de una línea.
+- `SettingsEditor`: una sección «Opciones de las cuentas», debajo de «Opciones del presupuesto», con:
+  - «Fecha valor»: radios «Dada en el enunciado» / «La deduce el alumnado»;
+  - «Número de movimientos»: número de 4 a 10, ajustado al salir del campo, como «Meses del presupuesto»;
+  - «Con saldos deudores (números deudores)»: casilla de verificación;
+  - «En las de crédito, con excedido»: casilla de verificación.
+
+- [ ] **Step 1: Escribir las pruebas que fallan**
+
+```ts
+// catalog.test.ts
+test('el bloque de cuentas está listo: 4 paso a paso, 2 guiados y 2 de examen', () => {
+  expect(BLOCKS.find((b) => b.id === 'cuentas')!.ready).toBe(true);
+  const c = CATALOG.filter((e) => e.block === 'cuentas');
+  expect(c.map((e) => e.level)).toEqual(['paso', 'paso', 'paso', 'paso', 'guiado', 'guiado', 'examen', 'examen']);
+  for (const e of c) for (let seed = 1; seed <= 5; seed++) expect(() => solveSheet(e.generate(seed, DEFAULT_SETTINGS).sheet)).not.toThrow();
+});
+// SettingsEditor.test.tsx
+test('opciones de las cuentas: fecha valor, movimientos ajustados de 4 a 10 y casillas', async () => {
+  // cambiar a «La deduce el alumnado» → onChange con accounts.valueDate 'deducida';
+  // escribir 15 en «Número de movimientos» y salir → 10; desmarcar «Con saldos deudores» → debit false
+});
+```
+
+En `ExerciseMap.test.tsx`: con `open: ['cuentas.fila']`, sale el apartado «Liquidación de cuentas corrientes y de crédito» con el enlace «Una fila del método hamburgués».
+
+- [ ] **Step 2: Ejecutar y ver que fallan**
+
+Run: `npx vitest run tests/unit/finan/catalog.test.ts tests/unit/SettingsEditor.test.tsx tests/unit/ExerciseMap.test.tsx`
+Expected: FAIL.
+
+- [ ] **Step 3: Implementar**
+
+- [ ] **Step 4: Ejecutar todo**
+
+Run: `npm test && npm run lint && npm run build`
+Expected: PASS, lint 0, build 0.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A && git commit -m "Bloque de cuentas en el catálogo y en «Bloques y ajustes»"
+```
+
+---
+
+### Task 11: Prueba de extremo a extremo
+
+**Files:**
+- Create: `tests/e2e/cuentas.spec.ts`
+
+**Interfaces:**
+- Consumes: las ayudas de `tests/e2e/presupuesto.spec.ts` (alta de profesora, grupo y alumno; `findEntry`, `solveSheet`, `diagnose`).
+
+- [ ] **Step 1: Escribir la prueba**
+
+1. Una profesora abre «Una fila del método hamburgués» y «Cuenta corriente completa» en «Bloques y ajustes» y guarda.
+2. El alumno ve los dos ejercicios en Inicio, bajo «Liquidación de cuentas corrientes y de crédito».
+3. Abre «Una fila del método hamburgués» con `?semilla=7`. En «Días» escribe los días correctos + 1, pulsa «Comprobar» y ve la explicación de `dias-contando-primero`.
+4. Rellena todo con la solución (`solveSheet`; las fechas, con `formatDayMonth`; las elecciones, con el texto de la opción), termina y ve «10,00».
+5. Hay una fila en `exercise_practice` con `exercise_id = 'cuentas.fila'`.
+
+- [ ] **Step 2: Ejecutarla**
+
+Run: `npx supabase start -x logflare,vector,studio,imgproxy,realtime,storage-api,mailpit,postgres-meta,supavisor && npx supabase functions serve` (en segundo plano) y `npm run e2e -- tests/e2e/cuentas.spec.ts`
+Expected: PASS. Si Docker o las imágenes no están disponibles, anótalo en el informe con la salida del error.
+
+- [ ] **Step 3: Ejecutar todo y commit**
+
+Run: `npm test && npm run lint && npm run build && npx supabase test db && npm run e2e`
+Expected: todo en verde; las e2e de mecanografía siguen omitidas.
+
+```bash
+git add -A && git commit -m "Prueba de extremo a extremo de las cuentas"
+```
