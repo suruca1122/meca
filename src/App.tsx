@@ -4,6 +4,7 @@ import GradeDefaultsPage from './admin/GradeDefaultsPage';
 import CompetitionPage from './admin/CompetitionPage';
 import CompetitionsPage from './admin/CompetitionsPage';
 import ScreenPage from './competition/ScreenPage';
+import StudentCompetitionPage from './student/CompetitionPage';
 import LivePage from './teacher/LivePage';
 import StudentPage from './teacher/StudentPage';
 import TeacherPage from './teacher/TeacherPage';
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/profesor/alumno/:studentId" element={<RequireRole roles={['teacher', 'admin']}><StudentPage /></RequireRole>} />
             <Route path="/profesor/examen/:examId" element={<RequireRole roles={['teacher', 'admin']}><ExamResultsPage /></RequireRole>} />
             <Route path="/profesor/:groupId?" element={<RequireRole roles={['teacher', 'admin']}><TeacherPage /></RequireRole>} />
+            <Route path="/alumno/competicion/:roundId" element={<RequireRole roles={['student']}><StudentCompetitionPage /></RequireRole>} />
             <Route path="/alumno/examen/:examId" element={<RequireRole roles={['student']}><ExamPage /></RequireRole>} />
             <Route path="/alumno/juegos" element={<RequireRole roles={['student']}><GamesPage /></RequireRole>} />
             <Route path="/alumno/juegos/:game" element={<RequireRole roles={['student']}><GamePage /></RequireRole>} />

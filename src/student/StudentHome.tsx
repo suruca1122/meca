@@ -18,6 +18,7 @@ import RaceCard from './RaceCard';
 import RankingCard from './RankingCard';
 import StudentNav from './StudentNav';
 import TrophiesCard from './TrophiesCard';
+import CompetitionCard from './CompetitionCard';
 import ExamsCard from './ExamsCard';
 import LessonMap from './LessonMap';
 import RecentResults from './RecentResults';
@@ -59,6 +60,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
   return (
     <AppShell>
       <StudentNav />
+      <CompetitionCard />
       <div className="home-hero">
         <PilotCard name={profile?.fullName ?? ''} group={g} avatar={ctx.avatar} m={m} />
         {g ? (
