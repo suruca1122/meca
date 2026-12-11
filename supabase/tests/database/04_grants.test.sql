@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(47);
+select plan(57);
 
 -- Permisos de tabla exactos para los usuarios con sesión (las reglas por fila deciden después qué filas).
 select table_privs_are('public', 'profiles', 'authenticated', array['SELECT', 'UPDATE'], 'perfiles: leer y cambiar (admin)');
@@ -22,11 +22,11 @@ select table_privs_are('public', 'exam_grade_overrides', 'authenticated', array[
 
 -- Las visitas sin sesión no tocan ninguna tabla.
 select table_privs_are('public', t, 'anon', array[]::text[], 'anon sin permisos en ' || t)
-from unnest(array['profiles', 'school_years', 'groups', 'evaluations', 'enrollments', 'audit_log', 'group_counters', 'practice_results', 'lesson_unlocks', 'custom_texts', 'grade_defaults', 'exams', 'exam_texts', 'exam_attempts', 'exam_reopens', 'exam_grade_overrides']) t;
+from unnest(array['profiles', 'school_years', 'groups', 'evaluations', 'enrollments', 'audit_log', 'group_counters', 'practice_results', 'lesson_unlocks', 'custom_texts', 'grade_defaults', 'exams', 'exam_texts', 'exam_attempts', 'exam_reopens', 'exam_grade_overrides', 'competitions', 'competition_groups', 'competition_members', 'competition_rounds', 'competition_entries']) t;
 
 -- Las funciones del servidor (clave maestra) leen y escriben en las tablas que usan.
 select table_privs_are('public', t, 'service_role', array['SELECT', 'INSERT', 'UPDATE', 'DELETE'], 'servidor en ' || t)
-from unnest(array['profiles', 'school_years', 'groups', 'enrollments', 'practice_results', 'lesson_unlocks', 'custom_texts', 'grade_defaults', 'exams', 'exam_texts', 'exam_attempts', 'exam_reopens', 'exam_grade_overrides']) t;
+from unnest(array['profiles', 'school_years', 'groups', 'enrollments', 'practice_results', 'lesson_unlocks', 'custom_texts', 'grade_defaults', 'exams', 'exam_texts', 'exam_attempts', 'exam_reopens', 'exam_grade_overrides', 'competitions', 'competition_groups', 'competition_members', 'competition_rounds', 'competition_entries']) t;
 select ok(has_function_privilege('authenticated', 'public.set_my_theme(text)', 'execute'), 'los usuarios pueden guardar su tema');
 select ok(has_function_privilege('authenticated', 'public.touch_last_seen()', 'execute') and not has_function_privilege('anon', 'public.touch_last_seen()', 'execute'), 'solo los usuarios apuntan su conexión');
 
