@@ -76,7 +76,8 @@ export default function AdminPage() {
         <CreateYearCard onCreated={load} />
       ) : (
         <>
-          <div className="row" style={{ justifyContent: 'flex-end' }}>
+          <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+            <Link to="/admin/competiciones" className="btn">Competiciones</Link>
             <Link to="/admin/nota" className="btn">Valores de la nota</Link>
           </div>
           <div className="kpis">

@@ -1,6 +1,8 @@
 import AdminPage from './admin/AdminPage';
 import ExamPage from './student/ExamPage';
 import GradeDefaultsPage from './admin/GradeDefaultsPage';
+import CompetitionPage from './admin/CompetitionPage';
+import CompetitionsPage from './admin/CompetitionsPage';
 import LivePage from './teacher/LivePage';
 import StudentPage from './teacher/StudentPage';
 import TeacherPage from './teacher/TeacherPage';
@@ -46,6 +48,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/entrar" element={<LoginPage />} />
             <Route path="/admin" element={<RequireRole roles={['admin']}><AdminPage /></RequireRole>} />
+            <Route path="/admin/competiciones" element={<RequireRole roles={['admin']}><CompetitionsPage /></RequireRole>} />
+            <Route path="/admin/competiciones/:id" element={<RequireRole roles={['admin']}><CompetitionPage /></RequireRole>} />
             <Route path="/admin/nota" element={<RequireRole roles={['admin']}><GradeDefaultsPage /></RequireRole>} />
             <Route path="/profesor/textos" element={<RequireRole roles={['teacher', 'admin']}><TextsPage /></RequireRole>} />
             <Route path="/profesor/grupo/:groupId/en-clase" element={<RequireRole roles={['teacher', 'admin']}><LivePage /></RequireRole>} />
