@@ -23,6 +23,7 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
 - Compiten **entre 2 y 50 personas** a la vez.
 - En la pantalla del público, cada participante aparece con la **versión de coche de carreras** de su avatar (la fórmula uno).
 - La salida se da con una **cuenta atrás** en la pantalla o pantallas.
+- Puede haber **una ronda o varias**; lo decide Administración en cada competición.
 
 ## Objetivos, lo que no se hace y lo que sería un fracaso
 
@@ -33,7 +34,6 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
 - Clasificación final calculada por el servidor y descargable.
 
 **Lo que no se hace (por ahora)**
-- No se gestionan rondas ni eliminatorias de forma automática. Para una final se crea otra competición y se marcan solo los finalistas.
 - No hay inscripción abierta: solo compiten cuentas que ya existen en Meca-Rey.
 - No hay chat, apuestas, sonido ni retransmisión por vídeo.
 
@@ -57,23 +57,36 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
 - El alumnado de otros centros entra con cuentas normales de Meca-Rey. *(Decisión mía:)* se da una cuenta de docente a cada responsable de centro y esa persona crea su grupo y su alumnado, como ya se hace hoy.
 
 ### Crear una competición (`/admin/competiciones`)
-- Campos:
-  - **Nombre.**
-  - **Duración:** 1, 2, 3 o 5 minutos; 3 por defecto.
-  - **Texto:** una lección de serie o un texto propio marcado «para exámenes», el mismo selector que en «Nuevo examen».
-  - **Permitir borrar:** desmarcado por defecto.
+- Campo de la competición: **Nombre.**
 - **Grupos:** se añaden grupos de cualquier docente. Al añadir un grupo se escribe el nombre del **centro** que se mostrará; por defecto, «IES Rey Don García».
-- **Participantes:** lista de todo el alumnado activo de esos grupos, todos marcados. Se pueden desmarcar personas, por ejemplo para una final.
-  - Mínimo 2 y máximo 50; con más de 50 no deja guardar y lo explica.
+- **Inscritos:** todo el alumnado activo de esos grupos. Se pueden desmarcar personas; no hay límite de inscritos.
 - Al guardar se genera un **código de pantalla** de 6 caracteres (letras sin ambigüedad, sin O/0 ni I/1) y el enlace `/pantalla/<código>`.
 
-### Estados
+### Rondas
+- Una competición tiene **una o varias rondas**, en orden («Ronda 1», «Ronda 2», «Final»…). Administración las añade cuando quiere, también con la competición ya empezada. Al crear la competición se crea la ronda 1.
+- Cada ronda tiene:
+  - **Nombre:** «Ronda N» por defecto, editable (por ejemplo «Semifinal» o «Final»).
+  - **Duración:** 1, 2, 3 o 5 minutos; 3 por defecto.
+  - **Texto:** una lección de serie o un texto propio marcado «para exámenes», el mismo selector que en «Nuevo examen». Cada ronda puede tener un texto distinto.
+  - **Permitir borrar:** desmarcado por defecto.
+  - **Participantes:** de 2 a 50, elegidos entre los inscritos. Con más de 50 no deja guardar y lo explica, y propone repartirlos en varias rondas.
+- Para elegir los participantes de una ronda hay atajos:
+  - **«Todos los inscritos»** (si son 50 o menos).
+  - **«Los N primeros de la ronda…»**, eligiendo la ronda y N. Sirve para eliminatorias y finales.
+  - **«Los que no han corrido todavía»**, para repartir a mucha gente en varias tandas.
+  - Marcar o desmarcar a mano.
+- Las rondas se corren de una en una: solo puede haber una en curso. Cada ronda tiene su propia clasificación.
+- **Resultado de la competición.** Administración elige cómo se decide, y puede cambiarlo hasta que termina la última ronda:
+  - **«La última ronda decide»** (por defecto): la clasificación final es la de la última ronda, para eliminatorias con final.
+  - **«La mejor marca de cada estudiante»**: para tandas o para dar varias oportunidades. Quien corre varias rondas se queda con sus mejores PPM netas.
+
+### Estados de una ronda
 `preparada` → `cuenta atrás` → `en carrera` → `terminada`.
 - Mientras está `preparada`, Administración puede editarla.
 - **«Dar la salida»:** el servidor guarda `starts_at = ahora + 10 s` y `ends_at = starts_at + duración`.
   - A partir de ahí el estado se deduce de la hora del servidor; no hace falta guardarlo.
   - No hay pausa. Hay un botón «Anular salida» que solo funciona antes de `starts_at`.
-- **«Repetir»** (solo en `terminada`): crea una copia nueva en `preparada`, con los mismos datos y participantes, para otra manga o una final.
+- **«Repetir ronda»** (solo en `terminada`): añade una ronda nueva con los mismos datos y participantes. La anterior se conserva.
 
 ### Sincronizar la salida
 - Toda petición de estado devuelve `server_now`. Cada cliente calcula su desfase con el reloj del servidor (`server_now − hora local`, corrigiendo la mitad del tiempo de ida y vuelta) y pinta la cuenta atrás con la hora del servidor.
@@ -82,7 +95,7 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
 - En los puestos, la zona de escritura no acepta teclas hasta `starts_at`, medido con la hora del servidor.
 
 ### Lo que ve el alumnado
-- Si figura como participante en una competición `preparada` o en cuenta atrás, su inicio muestra una tarjeta: «Competición: <nombre> · Entrar».
+- Si figura como participante en la próxima ronda (`preparada` o en cuenta atrás), su inicio muestra una tarjeta: «Competición: <nombre> · Entrar».
 - **Sala de espera** (`/alumno/competicion/:id`): normas (un intento, sin copiar ni pegar, se registran las salidas de la ventana), «Esperando la salida…» y, cuando empieza, la cuenta atrás.
 - **Carrera:**
   - Usa la misma pantalla de escritura que el examen, con el reloj «Quedan m:ss» y sus marcadores.
@@ -94,7 +107,8 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
 
 ### Pantalla del público (`/pantalla/<código>`)
 - Se abre sin iniciar sesión, a pantalla completa (hay botón «Pantalla completa»), y está pensada para un proyector de 16:9.
-- **Antes de la salida:** nombre de la competición, número de participantes, centros, y «Esperando la salida».
+- La pantalla sigue a la competición: un mismo código y un mismo enlace para todas las rondas. Muestra siempre la ronda en curso o, si no hay ninguna, la última preparada.
+- **Antes de la salida:** nombre de la competición y de la ronda (por ejemplo «Ronda 2 de 3» o «Final»), número de participantes, centros, y «Esperando la salida».
 - **Cuenta atrás:** cifras gigantes en el centro.
 - **Carrera:**
   - Cabecera con el nombre y «Quedan m:ss».
@@ -105,16 +119,17 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
   - En cada carril: puesto, nombre corto (nombre e inicial del apellido, como en el ranking), centro y PPM netas.
   - Los cambios de posición se animan de forma suave (0,6 s), así que los adelantamientos se ven.
   - Quien no se ha conectado aparece en gris, «sin conectar», y al final.
-- **Final:**
-  - Podio con los 3 primeros: coche grande, nombre, centro y PPM netas.
-  - Debajo, la clasificación completa.
-  - La pantalla se queda así hasta que se cierra.
+- **Al acabar una ronda:**
+  - Podio de la ronda con los 3 primeros: coche grande, nombre, centro y PPM netas.
+  - Debajo, la clasificación de la ronda.
+  - La pantalla se queda así hasta que Administración prepara la siguiente ronda; entonces pasa sola a «Esperando la salida».
+- **Al cerrar la competición** (botón de Administración «Terminar competición»): podio y clasificación final, según el criterio elegido.
 - Muestra solo nombre corto, centro, avatar y cifras de la carrera. Nada de usuario, apellidos completos, grupo, notas ni salidas de la ventana.
 
 ### Lo que ve Administración durante y después
 - `/admin/competiciones/:id`: botones «Dar la salida» y «Anular salida», enlace a la pantalla con su código, y una tabla en directo.
   - La tabla tiene puesto, nombre completo, centro, grupo, PPM netas, PPM, errores, precisión, salidas de la ventana y estado (sin conectar / esperando / escribiendo / entregado).
-- **Descargar clasificación** en CSV, con las mismas columnas, y un botón para **imprimir** el podio y la clasificación.
+- **Descargar clasificación** en CSV, de cada ronda y la final, con las mismas columnas, y un botón para **imprimir** el podio y la clasificación.
 - **Descalificar** a una persona, con motivo: queda fuera de la clasificación y de la pantalla. Por ejemplo, si se ve que copia.
 
 ## Puntuación
@@ -129,23 +144,26 @@ En ambos casos la salida se da con una cuenta atrás en todas las pantallas a la
 Se sigue el patrón de los exámenes.
 
 **Tablas nuevas**
-- `competitions`: id, name, duration_s, source (`lesson` o `custom`), lesson, exercise, text_id, text (el texto ya repetido, guardado al crear), allow_backspace, screen_code (único), starts_at, ends_at, created_by, created_at.
+- `competitions`: id, name, screen_code (único), scoring (`last_round` o `best`), finished_at, created_by, created_at.
 - `competition_groups`: competition_id, group_id, centre_label.
-- `competition_entries`: competition_id, student_id, joined_at, key_log, keystrokes, errors, duration_ms, net_ppm, ppm, accuracy, left_window, submitted_at, disqualified_reason. Clave (competition_id, student_id).
+- `competition_members`: competition_id, student_id (los inscritos).
+- `competition_rounds`: id, competition_id, position, name, duration_s, source (`lesson` o `custom`), lesson, exercise, text_id, text (el texto ya repetido, guardado al crear), allow_backspace, starts_at, ends_at.
+- `competition_entries`: round_id, student_id, joined_at, key_log, keystrokes, errors, duration_ms, net_ppm, ppm, accuracy, left_window, submitted_at, disqualified_reason. Clave (round_id, student_id). Una fila por participante de la ronda, creada al guardar la ronda.
 
 **Seguridad (RLS)**
 - Administración lo ve y lo edita todo.
-- Cada estudiante solo puede leer su competición y su propia entrada.
+- Cada estudiante solo puede leer las rondas en las que participa y sus propias entradas.
 - Nadie escribe resultados directamente: solo lo hacen las funciones de servidor.
 
 **Funciones de servidor**
-- `competition-start`: Administración da o anula la salida.
+- `competition-start`: Administración da o anula la salida de una ronda. Rechaza la salida si ya hay otra ronda en curso.
 - `competition-save`: el estudiante envía su registro de pulsaciones **cada 2 s**, con el ritmo de los exámenes pero más frecuente.
   - El servidor reaplica el registro con el mismo motor que `exam-submit` (`measureExam`).
   - Descarta lo que pase de `ends_at` según su reloj, con el mismo margen de latencia.
   - Guarda las cifras y entrega sola al pasar `ends_at`.
 - **Consulta pública** `competition_board(code)` (`security definer`, permitida a anónimos):
-  - devuelve `server_now`, el estado, las horas, el nombre y, por participante, nombre corto, centro, avatar, PPM netas, precisión, conectado o no, y entregado o no;
+  - devuelve `server_now`, la ronda que toca (nombre, número, estado y horas), el nombre de la competición y, por participante, nombre corto, centro, avatar, PPM netas, precisión, conectado o no, y entregado o no;
+  - y, si la competición ha terminado, la clasificación final;
   - sin ids de usuario;
   - la pantalla la pide cada 2 s durante la carrera.
 
@@ -160,6 +178,8 @@ Se sigue el patrón de los exámenes.
 - La consulta pública no devuelve usuario, apellidos, grupo ni ids, y responde «no existe» con un código erróneo.
 - Un estudiante no puede ver la entrada de otro ni una competición en la que no participa.
 - Clasificación con empates.
+- Varias rondas: «Los N primeros de la ronda…», «Los que no han corrido todavía», clasificación final con «La última ronda decide» y con «La mejor marca», y la pantalla pasando de una ronda a la siguiente.
+- No deja dar la salida a una ronda si hay otra en curso.
 - Entrar tarde.
 - Recargar a mitad de carrera.
 - Descalificar.
