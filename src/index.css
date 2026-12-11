@@ -326,3 +326,57 @@ tr.row-bad td { background: color-mix(in srgb, var(--err) 10%, transparent); }
 .phase-list .phase.locked { opacity: .55; }
 .next-unlock { margin: 0; font-weight: 600; color: var(--accent); }
 .phase-reveal { display: flex; justify-content: center; padding: 8px 0; }
+
+/* ── Competición: pantalla del público (proyector 16:9) ─────────────────────────────── */
+.screen { min-height: 100vh; padding: 2.5vh 3vw; display: flex; flex-direction: column; gap: 2vh; background: var(--bg); color: var(--text); --lane-h: clamp(52px, 7.4vh, 86px); }
+.screen-head { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+.screen-name { font-size: clamp(1.6rem, 3.4vw, 3.2rem); margin: 0; }
+.screen-sub { font-size: clamp(1rem, 1.8vw, 1.7rem); color: var(--muted); margin: 0; }
+.screen-clock { font-size: clamp(1.6rem, 3.6vw, 3.4rem); font-weight: 800; font-variant-numeric: tabular-nums; margin: 0; }
+.screen-full { opacity: .55; }
+.screen-full:hover { opacity: 1; }
+:fullscreen .screen-full { display: none; }
+.screen-wait { font-size: clamp(2rem, 5vw, 4.5rem); font-weight: 800; text-align: center; margin: 8vh 0 2vh; }
+.screen-ready { align-items: center; text-align: center; }
+.screen-code { font: 800 1.4rem/1 ui-monospace, monospace; letter-spacing: .18em; padding: 6px 12px; border-radius: 10px; background: var(--surface2); border: 1px solid var(--border); }
+.countdown-big { font-size: clamp(9rem, 32vh, 22rem); font-weight: 900; line-height: 1; text-align: center; color: var(--accent); margin: auto; font-variant-numeric: tabular-nums; animation: count-pop 1s ease-out infinite; }
+@keyframes count-pop { 0% { transform: scale(1.25); opacity: .4; } 25% { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .countdown-big { animation: none; } }
+
+.screen-track { display: flex; flex-direction: column; gap: 2vh; }
+.lanes { position: relative; list-style: none; margin: 0; padding: 0; border-radius: 16px; overflow: hidden;
+  background: repeating-linear-gradient(0deg, var(--surface) 0 calc(var(--lane-h) - 2px), var(--border) calc(var(--lane-h) - 2px) var(--lane-h)); }
+.lane { position: absolute; left: 0; right: 0; top: 0; height: var(--lane-h); display: grid; grid-template-columns: 3.2em minmax(9em, 16vw) 1fr 9em;
+  align-items: center; gap: 1vw; padding: 0 1vw; transition: transform .6s ease; font-size: clamp(.9rem, 1.35vw, 1.35rem); }
+.lane.absent { opacity: .45; }
+.lane-pos { font-size: 1.6em; font-weight: 900; text-align: center; color: var(--accent); }
+.lane-who { display: flex; flex-direction: column; line-height: 1.15; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lane-centre { color: var(--muted); font-size: .78em; }
+.lane-road { position: relative; height: 100%; border-left: 2px dashed var(--border); }
+.lane-car { position: absolute; top: 50%; transform: translateY(-50%); transition: left .6s ease; }
+.lane-car-svg { display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,.25)); }
+.lane-finish { position: absolute; right: 0; top: 0; bottom: 0; width: 10px;
+  background: repeating-conic-gradient(var(--text) 0 25%, var(--surface) 0 50%) 0 0 / 10px 10px; opacity: .7; }
+.lane-ppm { text-align: right; font-variant-numeric: tabular-nums; }
+.lane-ppm strong { font-size: 1.5em; }
+.screen-rest { columns: 3; column-gap: 2vw; margin: 0; padding: 0; list-style: none; font-size: clamp(.85rem, 1.15vw, 1.15rem); }
+.screen-rest li { display: flex; gap: .5em; align-items: baseline; padding: .25em .4em; border-bottom: 1px solid var(--border); break-inside: avoid; }
+.screen-rest li.absent { opacity: .45; }
+.rest-pos { font-weight: 800; min-width: 2.2em; }
+.rest-ppm { margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.screen-podium { align-items: stretch; }
+.screen-title { text-align: center; font-size: clamp(1.6rem, 3vw, 3rem); margin: 0; }
+.podium { list-style: none; margin: 0; padding: 0; display: flex; justify-content: center; align-items: flex-end; gap: 2vw; }
+.podium-step { display: flex; flex-direction: column; align-items: center; gap: .3em; width: min(26vw, 320px); text-align: center; font-size: clamp(.9rem, 1.4vw, 1.4rem); }
+.podium-name { font-size: 1.3em; }
+.podium-ppm { font-weight: 800; color: var(--accent); }
+.podium-block { width: 100%; display: grid; place-items: center; font-size: 2.6em; font-weight: 900; color: var(--on-accent); background: var(--accent); border-radius: 14px 14px 0 0; }
+.podium-step.p1 .podium-block { height: 22vh; }
+.podium-step.p2 .podium-block { height: 15vh; opacity: .85; }
+.podium-step.p3 .podium-block { height: 10vh; opacity: .7; }
+
+@media print {
+  .shell-header, .screen-full, .btn, button { display: none !important; }
+  .card { box-shadow: none; border: 1px solid #999; }
+}

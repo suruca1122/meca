@@ -3,6 +3,7 @@ import ExamPage from './student/ExamPage';
 import GradeDefaultsPage from './admin/GradeDefaultsPage';
 import CompetitionPage from './admin/CompetitionPage';
 import CompetitionsPage from './admin/CompetitionsPage';
+import ScreenPage from './competition/ScreenPage';
 import LivePage from './teacher/LivePage';
 import StudentPage from './teacher/StudentPage';
 import TeacherPage from './teacher/TeacherPage';
@@ -47,6 +48,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/entrar" element={<LoginPage />} />
+            <Route path="/pantalla/:code" element={<ScreenPage />} />
             <Route path="/admin" element={<RequireRole roles={['admin']}><AdminPage /></RequireRole>} />
             <Route path="/admin/competiciones" element={<RequireRole roles={['admin']}><CompetitionsPage /></RequireRole>} />
             <Route path="/admin/competiciones/:id" element={<RequireRole roles={['admin']}><CompetitionPage /></RequireRole>} />
