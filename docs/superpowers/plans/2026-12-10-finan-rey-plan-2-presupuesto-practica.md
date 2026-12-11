@@ -20,7 +20,7 @@
 - Importes siempre en céntimos enteros; redondeo al céntimo, el medio céntimo hacia arriba (`roundCents`). Tolerancia ±1 céntimo.
 - Saldos negativos con signo menos («-3.000,00»), y en rojo.
 - El motor no usa `Math.random`, `Date.now` ni el entorno: misma semilla y mismos ajustes → mismo ejercicio. Archivos de `_shared/finan/` sin dependencias, importándose con extensión `.ts`.
-- Criterio del libro (spec 3.6): nombres de filas del libro (EMPRESA A, tema 10); nos separamos de él solo cuando es mejor para aprender.
+- Criterio (spec 3.6): nombres de filas habituales del presupuesto de tesorería; nos separamos de ellos solo cuando es mejor para aprender. Sin referencias a libros de texto ni ejemplos copiados.
 - IVA (spec 3.1): el alumnado lo calcula sobre ventas y compras; liquidación trimestral por defecto (pago en el mes siguiente al cierre del trimestre; si sale a compensar, 0 y se arrastra). Mensual como opción.
 - Nóminas (spec 3.1): neto cada mes; Seguridad Social (empresa + trabajador) el mes siguiente; IRPF cada trimestre, en el mes siguiente al cierre.
 - Situaciones (spec 3.1): saldo final negativo → «Necesidad de financiación»; si no, flujo neto negativo → «Déficit cubierto con excedentes anteriores»; si no → «Excedente».
@@ -238,7 +238,7 @@ git add -A && git commit -m "Motor: ejercicio con ayuda, explicación del error 
 - Consumes: `createRng` (plan 1), `Sheet`, `Exercise`, `GroupSettings`, `roundCents`, `formatAmount`.
 - Produces (`scenario.ts`):
   - `type BudgetScenario = { company: string; startMonth: 0 | 3 | 6 | 9; months: number; initialBalance: Cents; sales: Cents[]; salesCashPct: number; purchases: Cents[]; purchasesCashPct: number; supplies: Cents[] | null; leasing: Cents | null; asset: { month: number; amount: Cents } | null; loan: { month: number; amount: Cents; installment: Cents } | null; grant: { month: number; amount: Cents } | null; corporateTax: { month: number; amount: Cents } | null; vat: { pct: number; pending: Cents; mode: 'trimestral' | 'mensual' } | null; payroll: { gross: Cents; ssCompanyPct: number; ssWorkerPct: number; irpfPct: number; pendingSS: Cents; pendingIrpf: Cents } | null; given: { wages: Cents[]; ss: Cents[]; vat: Cents[]; irpf: Cents[] } | null }`
-  - Convenios: `sales`, `purchases` y `supplies` tienen `months + 1` posiciones; la 0 es el mes anterior al presupuesto. Los meses del presupuesto son 0…`months-1`; `asset.month`, `loan.month` (ingreso; cuotas desde el mes siguiente), `grant.month` y `corporateTax.month` son de ese rango. `given` (impuestos y nóminas dados en euros, como el libro) excluye `vat` y `payroll`.
+  - Convenios: `sales`, `purchases` y `supplies` tienen `months + 1` posiciones; la 0 es el mes anterior al presupuesto. Los meses del presupuesto son 0…`months-1`; `asset.month`, `loan.month` (ingreso; cuotas desde el mes siguiente), `grant.month` y `corporateTax.month` son de ese rango. `given` (impuestos y nóminas dados ya en euros) excluye `vat` y `payroll`.
   - `generateScenario(seed: number, settings: GroupSettings): BudgetScenario`
 - Produces (`sheet.ts`): `type BudgetRow = 'cobros' | 'prestamo' | 'subvencion' | 'entradas' | 'compras' | 'suministros' | 'leasing' | 'inmovilizado' | 'cuotaPrestamo' | 'sueldos' | 'seguridadSocial' | 'iva' | 'sociedades' | 'irpf' | 'salidas' | 'neto' | 'saldoInicial' | 'saldoFinal'`; ids de casilla `${row}.${m}` y `${row}.T` (TOTAL); `buildBudgetExercise(s: BudgetScenario, level: Level, opts: { situations: boolean; seed: number }): Exercise`; `rowsOf(s: BudgetScenario): BudgetRow[]` (solo las filas de las partidas presentes, en el orden de `BudgetRow`).
 - Produces (catálogo): `presupuesto.completo` — nivel `examen`, título «Presupuesto de tesorería completo».
@@ -251,27 +251,27 @@ Reglas del cuadro (spec 3.1):
 - `saldoInicial.0` = `initialBalance` (casilla que copia el alumno); `saldoInicial.m` depende de `saldoFinal.(m−1)`. Orden de las casillas en la hoja: mes a mes, para que las dependencias vayan siempre antes.
 - Generación: `startMonth` ∈ {0, 3, 6, 9}; importes en múltiplos de 100 € (ventas 8.000–40.000; compras 40–70 % de las ventas; suministros 300–1.500; leasing 200–900; inmovilizado 5.000–30.000; préstamo 50–100 % del inmovilizado, en su mes, con cuota de préstamo/24 redondeada a 10 €; subvención 2.000–10.000; sociedades 1.000–5.000; bruto 3.000–12.000; saldo inicial 2.000–20.000). Porcentajes al contado ∈ {30, 40, 50, 60}; IVA 21 %; Seguridad Social de la empresa 30 %, del trabajador 6,35 %; IRPF ∈ {10, 12, 15}. Solo aparecen las partidas de `settings.budget.items`; sin `aplazados`, todo al contado (pct 100). `taxes: 'dados'` → `vat` y `payroll` a `null` y `given` relleno. Nombres de empresa inventados: una lista fija de 8, como «Cerámicas Valtierra, S. L.».
 
-- [ ] **Step 1: Prueba con el ejemplo EMPRESA A del libro (modo «dados»)**
+- [ ] **Step 1: Prueba con un ejemplo propio de un año completo (modo «dados»)**
 
-Escenario escrito a mano en la prueba (importes en céntimos, `startMonth: 0`, `months: 12`, `initialBalance: 2000000`):
-- `sales` = [300.000, 350.000, 360.000, 380.000, 350.000, 280.000, 220.000, 100.000, 60.000, 300.000, 500.000, 470.000, 390.000] €, `salesCashPct: 40`;
-- `purchases` = [60.000, 70.000, 72.000, 76.000, 70.000, 56.000, 44.000, 20.000, 12.000, 60.000, 100.000, 94.000, 78.000] €, `purchasesCashPct: 50`;
-- `supplies` = [24.000, 28.000, 29.000, 30.000, 28.000, 22.000, 18.000, 8.000, 5.000, 24.000, 40.000, 38.000, 31.000] €;
-- `leasing` 2.000; `asset` agosto (m = 7) 600.000; `loan` m = 7, 350.000, cuota 10.000; `grant` m = 10, 50.000; `corporateTax` m = 6, 40.000; `vat` y `payroll` `null`;
-- `given.wages` = 90.000 cada mes y 180.000 en julio y diciembre; `given.ss` = 25.000 cada mes; `given.vat` = [55, 55, 58, 51, 38, 29, 8, 0, 0, 8, 67, 52] miles; `given.irpf` = 14.000 cada mes y 29.000 en julio y diciembre.
+Escenario escrito a mano en la prueba, con una empresa ficticia (importes en céntimos, `startMonth: 0`, `months: 12`, `initialBalance: 1500000`):
+- `sales` = [200.000, 240.000, 260.000, 250.000, 230.000, 180.000, 150.000, 90.000, 50.000, 210.000, 380.000, 350.000, 300.000] €, `salesCashPct: 30`;
+- `purchases` = [50.000, 60.000, 64.000, 62.000, 56.000, 44.000, 36.000, 22.000, 12.000, 52.000, 94.000, 88.000, 74.000] €, `purchasesCashPct: 60`;
+- `supplies` = [16.000, 19.000, 21.000, 20.000, 18.000, 15.000, 12.000, 7.000, 4.000, 17.000, 30.000, 28.000, 24.000] €;
+- `leasing` 1.500; `asset` julio (m = 6) 450.000; `loan` m = 6, 300.000, cuota 9.000; `grant` m = 9, 40.000; `corporateTax` m = 6, 30.000; `vat` y `payroll` `null`;
+- `given.wages` = 70.000 cada mes y 140.000 en junio y diciembre; `given.ss` = 20.000 cada mes; `given.vat` = [38, 0, 0, 41, 0, 0, 9, 0, 0, 6, 0, 0] miles; `given.irpf` = [11, 0, 0, 11, 0, 0, 22, 0, 0, 11, 0, 0] miles.
 
 ```ts
-const t = solveSheet(buildBudgetExercise(empresaA, 'examen', { situations: false, seed: 1 }).sheet);
+const t = solveSheet(buildBudgetExercise(sella, 'examen', { situations: false, seed: 1 }).sheet);
 const col = (row: string) => Array.from({ length: 12 }, (_, m) => t[`${row}.${m}`] / 100);
-expect(col('cobros')).toEqual([320000, 354000, 368000, 368000, 322000, 256000, 172000, 84000, 156000, 380000, 488000, 438000]);
-expect(t['cobros.T']).toBe(370600000);
-expect(t['compras.T']).toBe(74300000);
-expect(t['suministros.T']).toBe(29400000);
-expect(col('saldoFinal')).toEqual([65000, 134000, 210000, 293000, 355000, 379000, 217000, -104000, -130000, -3000, 190000, 206000]);
-expect(t['entradas.T']).toBe(410600000);
-expect(t['salidas.T']).toBe(392000000);
-expect(t['saldoInicial.T']).toBe(2000000);
-expect(t['saldoFinal.T']).toBe(20600000);
+expect(col('cobros')).toEqual([212000, 246000, 257000, 244000, 215000, 171000, 132000, 78000, 98000, 261000, 371000, 335000]);
+expect(t['cobros.T']).toBe(262000000);
+expect(t['compras.T']).toBe(65440000);
+expect(t['suministros.T']).toBe(20700000);
+expect(col('saldoFinal')).toEqual([14500, 87600, 169300, 191400, 248100, 203400, -6700, -52200, -94700, -5400, 144700, 201600]);
+expect(t['entradas.T']).toBe(296000000);
+expect(t['salidas.T']).toBe(277340000);
+expect(t['saldoInicial.T']).toBe(1500000);
+expect(t['saldoFinal.T']).toBe(20160000);
 ```
 
 - [ ] **Step 2: Prueba en modo «calcula» (IVA trimestral y nóminas de pyme)**
@@ -301,7 +301,7 @@ expect(col('saldoFinal')).toEqual([114300, 84700, 63000, -290400]);
 
 - [ ] **Step 4: Implementar y ver pasar; registrar `presupuesto.completo` en el catálogo**
 
-El enunciado (`text.ts`) sigue al libro: un párrafo por departamento y una tabla de datos por mes («Ventas mensuales», «Compras de materiales»…), con el mes anterior incluido. Las tablas del cuadro llevan los nombres de fila del libro: «Cobros de ventas», «Ingresos préstamo concedido», «Cobro subvención de capital», «Flujo de entrada o cobros», «Compras de materiales», «Suministros», «Cuota leasing», «Adquisición de inmovilizado», «Cuota de préstamo», «Sueldos y salarios», «Seguridad Social», «IVA a pagar a Hacienda», «Impuesto sobre sociedades», «IRPF trabajadores», «Flujo de salida o pagos», «Flujo neto del período», «Saldo inicial de tesorería», «Saldo final de tesorería». Las de totales y saldos van en `strong`.
+El enunciado (`text.ts`) tiene un párrafo por departamento y una tabla de datos por mes («Ventas mensuales», «Compras de materiales»…), con el mes anterior incluido. Las tablas del cuadro llevan los nombres de fila habituales: «Cobros de ventas», «Ingresos préstamo concedido», «Cobro subvención de capital», «Flujo de entrada o cobros», «Compras de materiales», «Suministros», «Cuota leasing», «Adquisición de inmovilizado», «Cuota de préstamo», «Sueldos y salarios», «Seguridad Social», «IVA a pagar a Hacienda», «Impuesto sobre sociedades», «IRPF trabajadores», «Flujo de salida o pagos», «Flujo neto del período», «Saldo inicial de tesorería», «Saldo final de tesorería». Las de totales y saldos van en `strong`.
 
 Run: `npx vitest run tests/unit/finan/budget.test.ts`
 
@@ -509,7 +509,7 @@ git add -A && git commit -m "Pantalla de práctica con corrección, pista y expl
 - Produces: `SettingsEditor({ value, onChange })`:
   - por bloque, una sección; los bloques con `ready: false` se ven atenuados con «Próximamente»;
   - dentro, tres grupos con el nombre del nivel («Paso a paso», «Guiado», «Como en el examen») y una casilla de marcar por entrada (título y descripción); botones «Abrir todo el bloque» y «Cerrar todo»;
-  - «Opciones del presupuesto»: meses (3–12), partidas (`BUDGET_ITEMS` con sus nombres: «Cobros y pagos aplazados», «Suministros», «Leasing», «Compra de inmovilizado», «Préstamo», «Subvención», «IVA», «Nóminas y Seguridad Social», «Impuesto sobre sociedades»), impuestos y nóminas («Los calcula el alumnado» / «Dados en euros, como en el libro»), IVA (trimestral / mensual), «Pedir situación y medida»;
+  - «Opciones del presupuesto»: meses (3–12), partidas (`BUDGET_ITEMS` con sus nombres: «Cobros y pagos aplazados», «Suministros», «Leasing», «Compra de inmovilizado», «Préstamo», «Subvención», «IVA», «Nóminas y Seguridad Social», «Impuesto sobre sociedades»), impuestos y nóminas («Los calcula el alumnado» / «Dados ya calculados en euros (ejercicio más corto)»), IVA (trimestral / mensual), «Pedir situación y medida»;
   - «Corrección»: año comercial / civil / ambos; «Las casillas con arrastre puntúan» igual (100 %) o un porcentaje (0–100, se guarda como 0–1).
 - `BlocksPage`: título «Bloques y ajustes · OAGT 1»; carga, edita, «Guardar» (mensaje «Guardado» o el error en español). `ModuleDefaultsPage`: elige el módulo (solo los de `AVAILABLE_MODULES`), mismo editor, aviso «Se copian a los grupos que se creen a partir de ahora; los grupos que ya existen no cambian».
 

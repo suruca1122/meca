@@ -4,13 +4,13 @@
 
 **Goal:** El alumnado practica la liquidación de cuentas corrientes a la vista y de cuentas de crédito por el método hamburgués en tres niveles (paso a paso, guiado y como en el examen), con corrección con arrastre, explicación de los fallos típicos y «Ver cómo se calcula». El profesorado abre los ejercicios y elige las variantes del bloque.
 
-**Architecture:** Sigue el patrón del presupuesto (plan 2). Hay un modelo puro de la cuenta (`accounts/model.ts`) que ordena por fecha valor y calcula filas y liquidación con las reglas del libro, y un generador con semilla que inventa cuentas razonables. Una hoja de casillas por nivel añade su ayuda. El motor gana dos piezas comunes: casillas de fecha («dd/mm») y casillas que se dejan en blanco cuando valen 0 (Debe/Haber, números deudores/acreedores). La pantalla de práctica, los ajustes y el catálogo del plan 2 se reutilizan sin cambios de forma.
+**Architecture:** Sigue el patrón del presupuesto (plan 2). Hay un modelo puro de la cuenta (`accounts/model.ts`) que ordena por fecha valor y calcula filas y liquidación con las reglas habituales del método hamburgués, y un generador con semilla que inventa cuentas razonables. Una hoja de casillas por nivel añade su ayuda. El motor gana dos piezas comunes: casillas de fecha («dd/mm») y casillas que se dejan en blanco cuando valen 0 (Debe/Haber, números deudores/acreedores). La pantalla de práctica, los ajustes y el catálogo del plan 2 se reutilizan sin cambios de forma.
 
 **Tech Stack:** React 19, TypeScript, Vite, Vitest + Testing Library, Supabase (Postgres, RLS, pgTAP), Playwright.
 
 **Spec:** `docs/superpowers/specs/2026-12-10-finan-rey-design.md` (apartados 3, 3.3, 3.6, 3.7, 4, 4.1, 5, 10.4). Planes anteriores: plan 1 (motor: `money.ts`, `rng.ts`, `dates.ts`, `sheet.ts`) y plan 2 (`exercise.ts`, `catalog.ts`, `settings.ts`, `budget/`, pantalla de práctica, «Bloques y ajustes»).
 
-**Hoja de ruta:** la responsable ha cambiado el orden del apartado 12: el bloque 3 va antes que el 2 porque ya hay ejemplos resueltos del libro. Planes siguientes: 4 = préstamos (bloque 5, también con ejemplos); capitalización y descuento (bloque 2) y rentas (bloque 4) cuando lleguen sus ejemplos; después, exámenes y nota. La calculadora en pantalla que anunciaba el plan 2 se va con el bloque 2.
+**Hoja de ruta:** la responsable ha cambiado el orden del apartado 12: el bloque 3 va antes que el 2 porque sus reglas ya están contrastadas con ejemplos resueltos. Planes siguientes: 4 = préstamos (bloque 5); capitalización y descuento (bloque 2) y rentas (bloque 4) cuando se contrasten sus reglas; después, exámenes y nota. La calculadora en pantalla que anunciaba el plan 2 se va con el bloque 2.
 
 ## Global Constraints
 
@@ -19,15 +19,22 @@
 - Importes en céntimos enteros, redondeados al céntimo con el medio céntimo hacia arriba (`roundCents`). Tolerancia ±1 céntimo. Los días son enteros.
 - El motor no usa `Math.random`, `Date.now` ni el entorno. Misma semilla y mismos ajustes → mismo ejercicio. Los archivos de `_shared/finan/` no tienen dependencias y se importan con extensión `.ts`.
 - Año comercial (360), civil (365) o ambos (spec 3): **solo cambia el divisor; los días entre dos fechas se cuentan siempre reales** (sin contar el primero y contando el último). Con «ambos», a cada ejercicio le toca uno al azar y el enunciado dice cuál.
-- Convenciones del libro (spec 3.3, copiadas literalmente):
+- Convenciones del método hamburgués (spec 3.3):
   - las filas se ordenan por **fecha valor**; con la misma fecha valor, en el orden del enunciado (días 0);
   - **días** de una fila = fecha valor de la siguiente − la suya; la liquidación tiene fecha valor el **día 1 del mes siguiente** (fecha de operación, el día 2), y la última fila cuenta los días hasta ella;
-  - **números comerciales** = saldo en euros × días; se escriben como importes («5.000», «18.090»);
+  - **números comerciales** = saldo en euros × días; se escriben como importes («7.200», «18.075»);
   - **intereses** = suma de números ÷ divisor fijo (36.500 ÷ tipo, o 36.000 ÷ tipo con año comercial), redondeados al céntimo;
   - **retención** (19 %) solo sobre los intereses acreedores ya redondeados; nunca sobre intereses deudores, excedidos ni comisiones;
   - **cuenta corriente:** comisión de mantenimiento fija al mes y **comisión de descubierto fija** si hubo algún saldo deudor. Orden de la liquidación: intereses acreedores, retención, comisión de mantenimiento, intereses deudores, comisión de descubierto;
-  - **cuenta de crédito:** saldo dispuesto en positivo; números deudores = mín(saldo, límite) × días; números excedidos = (saldo − límite) × días; saldo medio = suma de números deudores ÷ días del período; comisión de no disposición = (límite − saldo medio) × tipo ÷ 100; comisión de excedidos fija si hubo excedido; los gastos iniciales (estudio, notario) son un movimiento más;
-  - erratas del libro (p. 96): Finan-Rey sigue el texto (6,05 € y 20.313,79 €), no la hoja de cálculo (6,13 € y 20.303,87 €).
+  - **cuenta de crédito:** saldo dispuesto en positivo; números deudores = mín(saldo, límite) × días; números excedidos = (saldo − límite) × días; saldo medio = suma de números deudores ÷ días del período; comisión de no disposición = (límite − saldo medio) × tipo ÷ 100; comisión de excedidos fija si hubo excedido; los gastos iniciales (estudio, notario) son el saldo inicial dispuesto;
+  - **saldo final de la cuenta de crédito** = último saldo + intereses del dispuesto + intereses de los excedidos + comisiones − intereses acreedores + retención. Todos los intereses usan el divisor del año del enunciado, también los de los excedidos.
+- **Sin referencias a libros de texto.** Ni el código, ni los enunciados, ni las pruebas, ni la documentación nombran un libro ni copian sus ejemplos. Los ejemplos de las pruebas son propios: empresas, bancos, fechas, importes y tipos inventados.
+- **Criterio didáctico** (mejoras sobre la presentación habitual):
+  - el cuadro muestra siempre las dos fechas, la de la operación y la fecha valor, para que se vea por qué cambia el orden;
+  - en la cuenta de crédito, «Ver cómo se calcula» enseña el tope: «mín(29.040; 30.000) × 2», y el excedido aparte;
+  - los intereses se explican con la fórmula directa (números × tipo ÷ 36.500) y con el divisor fijo (números ÷ divisor), que dan lo mismo;
+  - cada regla de fecha valor dice también el porqué: al pagador nunca se le carga antes de pagar y a quien cobra nunca se le abona después de que su banco reciba el dinero;
+  - las filas con 0 días tienen una pista propia: «Hay otro movimiento con la misma fecha valor: este saldo dura 0 días».
 - Variantes (spec 3.3): cuenta corriente o de crédito; fecha valor dada (por defecto) o deducida; de 4 a 10 movimientos (por defecto 8, spec 3.6); con o sin saldos deudores; en las de crédito, con o sin excedido.
 - Niveles (spec 3.6): en «Como en el examen» no hay pistas, explicaciones ni «Ver cómo se calcula».
 - Sin servicios de pago.
@@ -187,7 +194,7 @@ git add -A && git commit -m "Ajustes del bloque de cuentas"
 **Files:**
 - Create: `supabase/functions/_shared/finan/accounts/model.ts`
 - Modify: `tsconfig.app.json` (añadir `supabase/functions/_shared/finan/accounts/*.ts`)
-- Test: `tests/unit/finan/accounts.test.ts`, `tests/unit/finan/bookAccounts.ts`
+- Test: `tests/unit/finan/accounts.test.ts`, `tests/unit/finan/exampleAccounts.ts`
 
 **Interfaces:**
 - Consumes: `Cents`, `roundCents` (money); `IsoDate`, `YearBasis`, `daysBetween`, `addDays`, `daysInMonth` (dates); `MovementKind` y `Holder` (tarea 4; en esta tarea, decláralos en `model.ts` como `string` y la tarea 4 los estrecha).
@@ -195,8 +202,8 @@ git add -A && git commit -m "Ajustes del bloque de cuentas"
   - `type AccountKind = 'corriente' | 'credito'`;
   - `type Movement = { concept: string; kind: MovementKind; date: IsoDate; valueDate: IsoDate; amount: Cents; side: 'D' | 'H'; refDate?: IsoDate }`. `D` = cargo (Debe) y `H` = abono (Haber); `amount` es siempre positivo;
   - `type CurrentTerms = { creditRate: number; debitRate: number; maintenance: Cents; overdraftFee: Cents; withholdingPct: number }` (tipos en %, `withholdingPct` = 19);
-  - `type CreditTerms = { limit: Cents; rate: number; excessRate: number; creditRate: number; unusedPct: number; excessFee: Cents }` (`creditRate`: interés de los saldos a favor de la titular, poco habitual; el libro usa 0,5 %);
-  - `type Account = { kind: AccountKind; company: string; holder: Holder; bank: string; year: number; month: number; basis: YearBasis; valueDates: 'dada' | 'deducida'; opening: Cents; movements: Movement[]; current: CurrentTerms | null; credit: CreditTerms | null }`. `month` va de 1 a 12. `opening` lleva signo: en la cuenta corriente, positivo = acreedor; en la de crédito, el saldo dispuesto, y en el primer mes son los gastos iniciales (estudio y notario: «el saldo inicial dispuesto será igual a la suma de todos los gastos iniciales»). La fila del saldo anterior se rotula «Saldo inicial mes» en la corriente y «Gastos iniciales» o «Saldo anterior» en la de crédito. `movements` va en el orden del enunciado;
+  - `type CreditTerms = { limit: Cents; rate: number; excessRate: number; creditRate: number; unusedPct: number; excessFee: Cents }` (`creditRate`: interés de los saldos a favor de la titular, poco habitual; por ejemplo 0,5 %);
+  - `type Account = { kind: AccountKind; company: string; holder: Holder; bank: string; year: number; month: number; basis: YearBasis; valueDates: 'dada' | 'deducida'; opening: Cents; movements: Movement[]; current: CurrentTerms | null; credit: CreditTerms | null }`. `month` va de 1 a 12. `opening` lleva signo: en la cuenta corriente, positivo = acreedor; en la de crédito, el saldo dispuesto, y en el primer mes son los gastos iniciales (estudio y notario: el saldo inicial dispuesto es la suma de todos los gastos iniciales). La fila del saldo anterior se rotula «Saldo inicial mes» en la corriente y «Gastos iniciales» o «Saldo anterior» en la de crédito. `movements` va en el orden del enunciado;
   - `periodStart(a: Account): IsoDate` (día 1 del mes) y `liquidationDate(a: Account): IsoDate` (día 1 del mes siguiente);
   - `periodDays(a: Account): number` = `daysInMonth(a.year, a.month)`;
   - `sortedMovements(a: Account): Movement[]`: ordenación estable por `valueDate`;
@@ -207,82 +214,86 @@ git add -A && git commit -m "Ajustes del bloque de cuentas"
   - `type CurrentLiquidation = { creditorSum: Cents; debtorSum: Cents; creditInterest: Cents; withholding: Cents; maintenance: Cents; debitInterest: Cents; overdraftFee: Cents; finalBalance: Cents }`;
   - `liquidateCurrent(a: Account, rows?: HamburgRow[]): CurrentLiquidation`. `finalBalance` = último saldo + intereses acreedores − retención − mantenimiento − intereses deudores − comisión de descubierto. La comisión de descubierto se cobra solo si `debtorSum > 0`;
   - `type CreditLiquidation = { drawnSum: Cents; excessSum: Cents; creditorSum: Cents; drawnInterest: Cents; excessInterest: Cents; creditInterest: Cents; withholding: Cents; averageBalance: Cents; unusedFee: Cents; excessFee: Cents; finalBalance: Cents }`;
-  - `liquidateCredit(a: Account, rows?: HamburgRow[]): CreditLiquidation`. `averageBalance = roundCents(drawnSum / periodDays)`; `unusedFee = roundCents(máx(0, límite − saldo medio) × unusedPct / 100)`; la comisión de excedidos se cobra solo si `excessSum > 0`; `finalBalance` = último saldo + intereses del dispuesto + intereses de los excedidos + comisión de no disposición + comisión de excedidos − intereses acreedores + retención (fórmula de la p. 94).
+  - `liquidateCredit(a: Account, rows?: HamburgRow[]): CreditLiquidation`. `averageBalance = roundCents(drawnSum / periodDays)`; `unusedFee = roundCents(máx(0, límite − saldo medio) × unusedPct / 100)`; la comisión de excedidos se cobra solo si `excessSum > 0`; `finalBalance` = último saldo + intereses del dispuesto + intereses de los excedidos + comisión de no disposición + comisión de excedidos − intereses acreedores + retención.
 
-- [ ] **Step 1: Escribir las pruebas con los dos ejemplos del libro (p. 92–96)**
+- [ ] **Step 1: Escribir las pruebas con dos ejemplos propios resueltos**
 
-Son los ejemplos de EMPRESA DE EJEMPLO, con sus movimientos, en el orden de fecha valor del libro. El año es 2027 (el libro dice «martes 6 de abril»). Las dos cuentas (`cc`, `cr`) y el ayudante `e` van en `tests/unit/finan/bookAccounts.ts`, exportados, porque las tareas 4, 7 y 8 los reutilizan; las pruebas, en `accounts.test.ts`. En esta tarea `refDate` es un campo opcional de `Movement` (la tarea 4 le da uso).
+Dos cuentas inventadas y resueltas a mano (comprobadas aparte). Movimientos en el orden de fecha valor, que es el orden del enunciado. Las dos cuentas (`cc`, `cr`) y el ayudante `e` van en `tests/unit/finan/exampleAccounts.ts`, exportados, porque las tareas 4, 7 y 8 los reutilizan; las pruebas, en `accounts.test.ts`. En esta tarea `refDate` es un campo opcional de `Movement` (la tarea 4 le da uso).
 
 ```ts
-const e = (euros: number) => Math.round(euros * 100);
-const mv = (concept: string, kind: string, date: string, valueDate: string, euros: number, side: 'D' | 'H', refDate?: string) =>
+export const e = (euros: number) => Math.round(euros * 100);
+export const mv = (concept: string, kind: string, date: string, valueDate: string, euros: number, side: 'D' | 'H', refDate?: string) =>
   ({ concept, kind, date, valueDate, amount: e(euros), side, ...(refDate ? { refDate } : {}) });
 
-// Ejemplo 2 (p. 92–93): cuenta corriente, abril, microempresa; 0,5 % y 18 %, año civil; mantenimiento 5 €, descubierto 20 €.
-const cc: Account = {
-  kind: 'corriente', company: 'EMPRESA DE EJEMPLO', holder: 'microempresa', bank: 'BANCO DE EJEMPLO', year: 2027, month: 4,
-  basis: 365, valueDates: 'dada', opening: e(1000),
+// Cuenta corriente, octubre de 2027, microempresa; 0,25 % y 16 %, año civil; mantenimiento 4 €, descubierto 15 €.
+export const cc: Account = {
+  kind: 'corriente', company: 'Estudio Nalón, S.L.', holder: 'microempresa', bank: 'Banco Mirador', year: 2027, month: 10,
+  basis: 365, valueDates: 'dada', opening: e(2400),
   movements: [
-    mv('Ingreso efectivo (recibos en efectivo)', 'efectivo', '2027-04-06', '2027-04-06', 5000, 'H'),
-    mv('Cheque pago servicio limpieza', 'chequePagado', '2027-04-14', '2027-04-14', 3000, 'D'),
-    mv('Ingreso cheque compensado', 'chequeOtra', '2027-04-13', '2027-04-15', 1000, 'H', '2027-04-15'),
-    mv('Comisión cobro de cheque anterior', 'gastos', '2027-04-13', '2027-04-15', 30, 'D', '2027-04-15'),
-    mv('Ingreso recibos', 'remesaRecibos', '2027-04-15', '2027-04-16', 20000, 'H', '2027-04-16'),
-    mv('Devolución recibos', 'reciboDevuelto', '2027-04-27', '2027-04-16', 5000, 'D', '2027-04-16'),
-    mv('Compra valores', 'compraValores', '2027-04-16', '2027-04-16', 25000, 'D'),
-    mv('Ingresos recibo', 'remesaRecibos', '2027-04-15', '2027-04-19', 10000, 'H', '2027-04-19'),
-    mv('Pago nómina', 'transferenciaEmitida', '2027-04-20', '2027-04-20', 5000, 'D'),
+    mv('Ingreso en efectivo', 'efectivo', '2027-10-04', '2027-10-04', 3600, 'H'),
+    mv('Cheque pagado a un proveedor', 'chequePagado', '2027-10-07', '2027-10-07', 2900, 'D'),
+    mv('Ingreso de un cheque de otra entidad', 'chequeOtra', '2027-10-08', '2027-10-12', 1800, 'H', '2027-10-12'),
+    mv('Comisión por la compensación del cheque', 'gastos', '2027-10-08', '2027-10-12', 25, 'D', '2027-10-12'),
+    mv('Cobro de una remesa de recibos', 'remesaRecibos', '2027-10-11', '2027-10-13', 14000, 'H', '2027-10-13'),
+    mv('Devolución de recibos de la remesa', 'reciboDevuelto', '2027-10-27', '2027-10-13', 3500, 'D', '2027-10-13'),
+    mv('Compra de valores', 'compraValores', '2027-10-13', '2027-10-13', 18500, 'D'),
+    mv('Transferencia recibida de otra entidad', 'transferenciaOtra', '2027-10-15', '2027-10-18', 6000, 'H'),
+    mv('Pago de nóminas por transferencia', 'transferenciaEmitida', '2027-10-22', '2027-10-22', 4200, 'D'),
+    mv('Recibo de la luz', 'recibo', '2027-10-28', '2027-10-28', 600, 'D'),
   ],
-  current: { creditRate: 0.5, debitRate: 18, maintenance: e(5), overdraftFee: e(20), withholdingPct: 19 }, credit: null,
+  current: { creditRate: 0.25, debitRate: 16, maintenance: e(4), overdraftFee: e(15), withholdingPct: 19 }, credit: null,
 };
 
-test('cuenta corriente del libro: números, intereses, retención y saldo −1.068,80', () => {
+test('cuenta corriente de ejemplo: números, intereses, retención y saldo −1.957,39', () => {
   const rows = hamburgRows(cc);
-  expect(rows.map((r) => r.days)).toEqual([5, 8, 1, 0, 1, 0, 0, 3, 1, 11]);
+  expect(rows.map((r) => r.days)).toEqual([3, 3, 5, 0, 1, 0, 0, 5, 4, 6, 4]);
   expect(rows.map((r) => r.balance)).toEqual(
-    [1000, 6000, 3000, 4000, 3970, 23970, 18970, -6030, 3970, -1030].map(e));
+    [2400, 6000, 3100, 4900, 4875, 18875, 15375, -3125, 2875, -1325, -1925].map(e));
   const l = liquidateCurrent(cc);
-  expect(l.creditorSum).toBe(e(63940));
-  expect(l.debtorSum).toBe(e(29420));
-  expect(l.creditInterest).toBe(88);
-  expect(l.withholding).toBe(17);
-  expect(l.debitInterest).toBe(1451);
-  expect(l.finalBalance).toBe(e(-1068.80));
+  expect(l.creditorSum).toBe(e(57075));
+  expect(l.debtorSum).toBe(e(31275));
+  expect(l.creditInterest).toBe(39);
+  expect(l.withholding).toBe(7);
+  expect(l.debitInterest).toBe(1371);
+  expect(l.finalBalance).toBe(e(-1957.39));   // −1.925 + 0,39 − 0,07 − 4 − 13,71 − 15
 });
 
-// Ejemplo 3 (p. 95–96): cuenta de crédito, julio. Límite 21.000; 12 %, excedidos 24 %, acreedor 0,5 %,
-// no disposición 0,1 %, comisión de excedidos 10 €. Los gastos iniciales (150 €) son el saldo inicial dispuesto.
-const cr: Account = {
-  kind: 'credito', company: 'EMPRESA DE EJEMPLO', holder: 'microempresa', bank: 'BANCO DE EJEMPLO', year: 2027, month: 7,
-  basis: 365, valueDates: 'dada', opening: e(150),
+// Cuenta de crédito, noviembre de 2027 (30 días). Límite 30.000; 11 %, excedidos 22 %, acreedor 0,5 %,
+// no disposición 0,15 %, comisión de excedidos 12 €. Gastos iniciales de 240 € = saldo inicial dispuesto.
+export const cr: Account = {
+  kind: 'credito', company: 'Reformas Peñalba, S.L.', holder: 'empresa', bank: 'Banco Mirador', year: 2027, month: 11,
+  basis: 365, valueDates: 'dada', opening: e(240),
   movements: [
-    mv('Pago factura albañil', 'disposicion', '2027-07-02', '2027-07-02', 7000, 'D'),
-    mv('Pago factura fontanero', 'disposicion', '2027-07-10', '2027-07-10', 5000, 'D'),
-    mv('Pago nómina mes', 'transferenciaEmitida', '2027-07-20', '2027-07-20', 10000, 'D'),
-    mv('Cheque a compensar y cobrar', 'chequeOtra', '2027-07-26', '2027-07-28', 2000, 'H', '2027-07-28'),
+    mv('Disposición en efectivo', 'disposicion', '2027-11-03', '2027-11-03', 9500, 'D'),
+    mv('Transferencia a un proveedor', 'transferenciaEmitida', '2027-11-09', '2027-11-09', 12000, 'D'),
+    mv('Recibo del alquiler de maquinaria', 'recibo', '2027-11-16', '2027-11-16', 6300, 'D'),
+    mv('Ingreso de un cheque de otra entidad', 'chequeOtra', '2027-11-17', '2027-11-19', 3000, 'H', '2027-11-19'),
+    mv('Disposición para pagar nóminas', 'disposicion', '2027-11-24', '2027-11-24', 8000, 'D'),
+    mv('Transferencia recibida de un cliente', 'transferenciaOtra', '2027-11-26', '2027-11-29', 4000, 'H'),
   ],
-  current: null, credit: { limit: e(21000), rate: 12, excessRate: 24, creditRate: 0.5, unusedPct: 0.1, excessFee: e(10) },
+  current: null, credit: { limit: e(30000), rate: 11, excessRate: 22, creditRate: 0.5, unusedPct: 0.15, excessFee: e(12) },
 };
 
-test('cuenta de crédito del libro: 427.450 y 9.200; 140,53 y 6,05; saldo medio 13.788,71; 20.313,79', () => {
+test('cuenta de crédito de ejemplo: 628.500 y 15.200; 189,41 y 9,16; saldo medio 20.950,00; 29.264,15', () => {
   const rows = hamburgRows(cr);
-  expect(rows.map((r) => r.days)).toEqual([1, 8, 10, 8, 4]);
-  expect(rows[3].drawn).toBe(e(168000));      // 21.000 × 8: por encima del límite cuenta el límite
-  expect(rows[3].excess).toBe(e(9200));       // 1.150 × 8
+  expect(rows.map((r) => r.days)).toEqual([2, 6, 7, 3, 5, 5, 2]);
+  expect(rows[5].drawn).toBe(e(150000));      // 30.000 × 5: por encima del límite cuenta el límite
+  expect(rows[5].excess).toBe(e(15200));      // 3.040 × 5
   const l = liquidateCredit(cr);
-  expect(l.drawnSum).toBe(e(427450));
-  expect(l.excessSum).toBe(e(9200));
-  expect(l.drawnInterest).toBe(e(140.53));
-  expect(l.excessInterest).toBe(e(6.05));     // el texto del libro, no la errata de la hoja (6,13)
-  expect(l.averageBalance).toBe(e(13788.71));
-  expect(l.unusedFee).toBe(e(7.21));
-  expect(l.finalBalance).toBe(e(20313.79));   // el texto; la hoja del libro olvida la comisión de excedidos
+  expect(l.drawnSum).toBe(e(628500));
+  expect(l.excessSum).toBe(e(15200));
+  expect(l.drawnInterest).toBe(e(189.41));
+  expect(l.excessInterest).toBe(e(9.16));
+  expect(l.averageBalance).toBe(e(20950));
+  expect(l.unusedFee).toBe(e(13.58));
+  expect(l.excessFee).toBe(e(12));
+  expect(l.finalBalance).toBe(e(29264.15));   // 29.040 + 189,41 + 9,16 + 13,58 + 12
 });
 ```
 
 Más pruebas en el mismo archivo:
-- `'misma fecha valor: orden del enunciado, días 0 y números 0'`: en `cc`, los tres movimientos del 16/04 quedan en el orden del enunciado (ingreso recibos, devolución recibos, compra valores) aunque la devolución se hiciera el 27/04; las dos primeras filas tienen `days = 0`, `debtor = 0` y `creditor = 0`. Con los movimientos de `cc` barajados, `sortedMovements` da el mismo orden por fecha valor.
-- `'crédito justo en el límite: sin excedidos ni comisión'`: dispuesto exactamente 21.000 → `excessSum = 0`, `excessFee = 0` y `averageBalance ≤ limit`.
+- `'misma fecha valor: orden del enunciado, días 0 y números 0'`: en `cc`, los tres movimientos del 13/10 quedan en el orden del enunciado (remesa, devolución de recibos, compra de valores) aunque la devolución se hiciera el 27/10; las dos primeras filas tienen `days = 0`, `debtor = 0` y `creditor = 0`. Con los movimientos de `cc` barajados, `sortedMovements` da el mismo orden por fecha valor.
+- `'crédito justo en el límite: sin excedidos ni comisión'`: `cr` con la última disposición de 4.960 (dispuesto exactamente 30.000) → `excessSum = 0`, `excessFee = 0` y `averageBalance ≤ limit`.
 - `'año comercial: divisor 36.000'`: `interest(e(63940), 0.5, 360)` = `roundCents(6394000 × 0,5 / 36000)` = 89.
 - `'febrero de 2028 tiene 29 días y diciembre liquida el 1 de enero'`: `periodDays({ ...cr, year: 2028, month: 2 })` = 29; `liquidationDate({ ...cr, month: 12 })` = `'2028-01-01'`.
 - `'sin saldo deudor no hay comisión de descubierto'`: la cuenta `cc` sin la compra de valores → `debtorSum = 0` y `overdraftFee = 0`.
@@ -308,37 +319,37 @@ git add -A && git commit -m "Modelo de la cuenta: fecha valor, método hamburgu�
 
 ---
 
-### Task 4: Fecha valor según las normas de valoración del libro
+### Task 4: Fecha valor según las normas de valoración
 
 **Files:**
 - Create: `supabase/functions/_shared/finan/accounts/valueDate.ts`
 - Modify: `supabase/functions/_shared/finan/accounts/model.ts` (`MovementKind` pasa a ser el tipo de este archivo; `Movement` gana `refDate`)
 - Test: `tests/unit/finan/accounts-valuedate.test.ts`
 
-**Fuente:** libro, tema 5, apartado 1.2 «Normas de valoración de cargos y abonos» (p. 89–90), según la Ley de Servicios de Pagos. Al pagador se le carga cuando paga, nunca antes; a quien cobra se le abona el día hábil en que su entidad recibe el dinero, nunca después.
+**Fuente:** normas de valoración de cargos y abonos de la normativa de servicios de pago. Al pagador se le carga cuando paga, nunca antes; a quien cobra se le abona el día hábil en que su entidad recibe el dinero, nunca después.
 
 **Interfaces:**
 - Produces:
-  - `type MovementKind` con los tipos del libro que usa Finan-Rey:
+  - `type MovementKind` con los tipos que usa Finan-Rey:
     - abonos: `'efectivo' | 'chequePropio' | 'chequeOtra' | 'transferenciaPropia' | 'transferenciaOtra' | 'remesaRecibos' | 'ventaDivisas' | 'ventaValores' | 'dividendos'`;
     - cargos: `'chequePagado' | 'disposicion' | 'transferenciaEmitida' | 'recibo' | 'chequeDevuelto' | 'reciboDevuelto' | 'efectoDevuelto' | 'efectoDomiciliado' | 'compraDivisas' | 'compraValores' | 'gastos'`;
   - `type Holder = 'microempresa' | 'empresa'`: quién es la titular. Solo cambia las entregas de efectivo;
   - `Movement.refDate?: IsoDate`: la fecha que da el enunciado cuando la regla depende de ella (día en que la entidad recibe en firme un cheque de otra entidad, día en que se adeudan los recibos a los clientes, vencimiento de un efecto, fecha valor del abono de un cheque o de unos recibos devueltos, fecha valor de la operación a la que va unida una comisión);
   - `valueDateFor(kind: MovementKind, date: IsoDate, opts?: { holder?: Holder; refDate?: IsoDate }): IsoDate`;
-  - `VALUE_DATE_RULES: Record<MovementKind, string>`: la regla en una frase, con las palabras del libro, para pistas y enunciados;
+  - `VALUE_DATE_RULES: Record<MovementKind, string>`: la regla en una frase, redactada para el alumnado y con su porqué, para pistas y enunciados;
   - `INCOME_KINDS` y `CHARGE_KINDS: MovementKind[]`;
   - `CREDIT_KINDS: MovementKind[] = ['disposicion', 'transferenciaEmitida', 'chequePagado', 'recibo', 'gastos', 'efectivo', 'transferenciaOtra', 'chequeOtra', 'remesaRecibos']` (los que tienen sentido en una cuenta de crédito).
 
-**Reglas** (tabla del libro; `date` es la fecha de la operación):
+**Reglas** (`date` es la fecha de la operación):
 
-| Tipo | Clase de operación (libro) | Fecha valor |
+| Tipo | Clase de operación | Fecha valor |
 |---|---|---|
 | `efectivo` | Entrega de efectivo, consumidor o microempresa | el mismo día de la entrega |
 | `efectivo` | Entrega de efectivo, otras empresas | el día hábil siguiente a la entrega (el máximo que permite la norma; el enunciado lo dice) |
 | `chequePropio` | Cheque a cargo de la propia entidad | el mismo día de la entrega |
 | `chequeOtra` | Cheque a cargo de otras entidades | el día en que la entidad recibe el importe en firme (`refDate`, lo da el enunciado) |
 | `transferenciaPropia` | Transferencia con origen en la propia entidad | el mismo día de su adeudo al ordenante |
-| `remesaRecibos` | Cobro de recibos domiciliados (adeudos directos) presentados al cobro | el día en que se adeudan en la cuenta de los clientes (`refDate`; ejemplo de la p. 92) |
+| `remesaRecibos` | Cobro de recibos domiciliados (adeudos directos) presentados al cobro | el día en que se adeudan en la cuenta de los clientes (`refDate`) |
 | `transferenciaOtra` | Transferencia con origen en otra entidad, por vía electrónica | el día hábil siguiente al que el pagador dio la orden (`date` = día de la orden) |
 | `ventaDivisas` | Venta de divisas | el día hábil siguiente a la cesión |
 | `ventaValores` | Venta de valores | el día siguiente a la venta |
@@ -348,17 +359,17 @@ git add -A && git commit -m "Modelo de la cuenta: fecha valor, método hamburgu�
 | `transferenciaEmitida` | Orden de transferencia | el mismo día de su adeudo |
 | `recibo` | Recibo periódico a cargo del deudor | la fecha del adeudo |
 | `chequeDevuelto` | Cheque devuelto | la misma fecha valor que se dio al abonarlo (`refDate`) |
-| `reciboDevuelto` | Recibos devueltos que se habían cobrado | la misma fecha valor que se dio al cobrarlos (`refDate`; ejemplo de la p. 92) |
+| `reciboDevuelto` | Recibos devueltos que se habían cobrado | la misma fecha valor que se dio al cobrarlos (`refDate`) |
 | `efectoDevuelto` | Efecto descontado devuelto | el día de su vencimiento (`refDate`) |
 | `efectoDomiciliado` | Efecto domiciliado | el día de su vencimiento (`refDate`) |
 | `compraDivisas` | Compra de divisas | el mismo día de la entrega de las divisas |
 | `compraValores` | Compra de valores | el mismo día de la compra en bolsa |
-| `gastos` | Otras operaciones sin movimiento de fondos fuera de la entidad (comisiones, gastos de estudio) | el mismo día del apunte; la comisión unida a otra operación, la fecha valor de esa operación (`refDate`; comisión del cheque compensado, p. 92) |
+| `gastos` | Otras operaciones sin movimiento de fondos fuera de la entidad (comisiones, gastos de estudio) | el mismo día del apunte; la comisión unida a otra operación, la fecha valor de esa operación (`refDate`; p. ej. la comisión por compensar un cheque) |
 
 Decisiones:
-- **Días hábiles = de lunes a viernes, sin festivos.** La nota del libro dice que el sábado es hábil o inhábil según la operación. Finan-Rey lo toma siempre como inhábil para que la regla sea única, y el enunciado lo dice: «Los sábados y domingos no son días hábiles».
-- Quedan fuera las clases del libro que no se pueden deducir con una regla fija o que son de otro tema: descuento de efectos, tarjetas de crédito («según contrato») y «otras operaciones con movimiento de fondos».
-- Cuando el enunciado da la fecha valor (`valueDate: 'dada'`), las fechas salen igualmente de estas reglas, para que el ejercicio sea coherente con el libro.
+- **Días hábiles = de lunes a viernes, sin festivos.** En la práctica bancaria el sábado es hábil o inhábil según la operación. Finan-Rey lo toma siempre como inhábil para que la regla sea única, y el enunciado lo dice: «Los sábados y domingos no son días hábiles».
+- Quedan fuera las clases de operación que no se pueden deducir con una regla fija o que son de otro tema: descuento de efectos, tarjetas de crédito («según contrato») y «otras operaciones con movimiento de fondos».
+- Cuando el enunciado da la fecha valor (`valueDate: 'dada'`), las fechas salen igualmente de estas reglas, para que el ejercicio sea coherente.
 
 - [ ] **Step 1: Escribir las pruebas que fallan**
 
@@ -382,14 +393,14 @@ test('con la fecha que da el enunciado: cheque de otra entidad, devoluciones y e
   expect(valueDateFor('chequeOtra', '2027-03-04', { refDate: '2027-03-08' })).toBe('2027-03-08');
   expect(valueDateFor('chequeDevuelto', '2027-03-12', { refDate: '2027-03-08' })).toBe('2027-03-08');
   expect(valueDateFor('efectoDomiciliado', '2027-03-10', { refDate: '2027-03-15' })).toBe('2027-03-15');
-  expect(valueDateFor('remesaRecibos', '2027-04-15', { refDate: '2027-04-19' })).toBe('2027-04-19');
-  expect(valueDateFor('reciboDevuelto', '2027-04-27', { refDate: '2027-04-16' })).toBe('2027-04-16');
-  expect(valueDateFor('gastos', '2027-04-13', { refDate: '2027-04-15' })).toBe('2027-04-15');
+  expect(valueDateFor('remesaRecibos', '2027-03-09', { refDate: '2027-03-11' })).toBe('2027-03-11');
+  expect(valueDateFor('reciboDevuelto', '2027-03-25', { refDate: '2027-03-11' })).toBe('2027-03-11');
+  expect(valueDateFor('gastos', '2027-03-04', { refDate: '2027-03-08' })).toBe('2027-03-08');
   expect(() => valueDateFor('chequeOtra', '2027-03-04')).toThrow();
-  expect(() => valueDateFor('remesaRecibos', '2027-04-15')).toThrow();
+  expect(() => valueDateFor('remesaRecibos', '2027-03-09')).toThrow();
 });
-test('el ejemplo de la cuenta corriente del libro (p. 92) da sus fechas valor', () => {
-  // cc viene de tests/unit/finan/bookAccounts.ts
+test('la cuenta corriente de ejemplo da sus fechas valor (con la transferencia del viernes 15 valorada el lunes 18)', () => {
+  // cc viene de tests/unit/finan/exampleAccounts.ts
   for (const m of cc.movements) {
     expect(valueDateFor(m.kind, m.date, { holder: cc.holder, refDate: m.refDate }), m.concept).toBe(m.valueDate);
   }
@@ -414,7 +425,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add -A && git commit -m "Fecha valor según las normas de valoración del libro"
+git add -A && git commit -m "Fecha valor según las normas de valoración"
 ```
 
 ---
@@ -598,7 +609,7 @@ git add -A && git commit -m "Enunciado de las cuentas"
   - liquidación:
     - cuenta corriente: `sumD`, `sumA`, `intA`, `ret`, `mant`, `intD`, `desc`, `saldoFinal`;
     - cuenta de crédito: `sumD`, `sumX`, `intD`, `intX`, `saldoMedio`, `noDisp`, `comX`, `saldoFinal`;
-  - `saldoFinal` lleva signo (−1.068,80); el resto, sin signo.
+  - `saldoFinal` lleva signo (−1.957,39); el resto, sin signo.
 
 Cómo se calcula cada casilla (con el arrastre del plan 1, siempre con los valores del alumno):
 - La fila 0 es dato: fecha valor, «Saldo anterior», saldo y D/H van como `given`; sus casillas son `dias.0` y sus números.
@@ -610,7 +621,7 @@ Cómo se calcula cada casilla (con el arrastre del plan 1, siempre con los valor
 
 Tablas:
 - «Método hamburgués», con las columnas «Fecha valor», «Movimiento», «Debe», «Haber», «Saldo», «D/H», «Días», «Números deudores» y «Números acreedores». En la cuenta de crédito: «Saldo dispuesto», «Números del dispuesto» y «Números excedidos», sin D/H.
-- «Liquidación»: una fila por casilla, en el orden del libro.
+- «Liquidación»: una fila por casilla, en el orden de las convenciones.
 
 Fallos típicos (`help.ts`; ids estables para el mapa de errores):
 
@@ -637,25 +648,25 @@ La explicación de cada fallo es una frase en español, por ejemplo: «Los días
 ```ts
 const solved = (a: Account) => solveSheet(buildAccountExercise(a, 'examen', { seed: 1, exerciseId: 'cuentas.corriente' }).sheet);
 
-test('el cuadro de la cuenta corriente del libro da −1.068,80', () => {
-  const t = solved(cc);                // `cc` y `cr` vienen de tests/unit/finan/bookAccounts.ts
-  expect([...Array(10).keys()].map((i) => t[`dias.${i}`])).toEqual([5, 8, 1, 0, 1, 0, 0, 3, 1, 11]);
-  expect(t['saldo.7']).toBe(e(6030));
+test('el cuadro de la cuenta corriente de ejemplo da −1.957,39', () => {
+  const t = solved(cc);                // `cc` y `cr` vienen de tests/unit/finan/exampleAccounts.ts
+  expect([...Array(11).keys()].map((i) => t[`dias.${i}`])).toEqual([3, 3, 5, 0, 1, 0, 0, 5, 4, 6, 4]);
+  expect(t['saldo.7']).toBe(e(3125));
   expect(t['dh.7']).toBe(0);           // 0 = D (deudor), 1 = H
-  expect(t['sumA']).toBe(e(63940));
-  expect(t['sumD']).toBe(e(29420));
-  expect(t['saldoFinal']).toBe(e(-1068.80));
+  expect(t['sumA']).toBe(e(57075));
+  expect(t['sumD']).toBe(e(31275));
+  expect(t['saldoFinal']).toBe(e(-1957.39));
 });
-test('el de la cuenta de crédito del libro da 20.313,79', () => {
+test('el de la cuenta de crédito de ejemplo da 29.264,15', () => {
   const t = solved(cr);
-  expect(t['sumD']).toBe(e(427450));
-  expect(t['sumX']).toBe(e(9200));
-  expect(t['saldoMedio']).toBe(e(13788.71));
-  expect(t['saldoFinal']).toBe(e(20313.79));
+  expect(t['sumD']).toBe(e(628500));
+  expect(t['sumX']).toBe(e(15200));
+  expect(t['saldoMedio']).toBe(e(20950));
+  expect(t['saldoFinal']).toBe(e(29264.15));
 });
 test('saldo exactamente 0: vale D o H, y la fila siguiente sigue bien', () => {
   const zero: Account = { ...cc, opening: e(1000), movements: [
-    mv('Pago', 'chequePagado', '2027-04-05', '2027-04-05', 1000, 'D'), mv('Ingreso', 'efectivo', '2027-04-20', '2027-04-20', 300, 'H')] };
+    mv('Pago', 'chequePagado', '2027-10-05', '2027-10-05', 1000, 'D'), mv('Ingreso', 'efectivo', '2027-10-20', '2027-10-20', 300, 'H')] };
   const ex = buildAccountExercise(zero, 'examen', { seed: 1, exerciseId: 'x' });
   const truth = solveSheet(ex.sheet);
   for (const dh of ['0', '1']) {
@@ -668,14 +679,14 @@ test('un movimiento en el orden equivocado: sus casillas mal y el resto con arra
   // intercambiar mov.1 y mov.2 (y sus importes) en las respuestas del alumno → mov.1/mov.2 «wrong», saldos «carried»
 });
 test('fallos típicos', () => {
-  // con la cuenta `cc`: dias.0 = 6 → 'dias-contando-primero'; dias.9 = 10 (hasta el 30/04) → 'dias-fin-de-mes';
-  // fv.5 = 27/04 (la devolución de recibos) → 'fecha-operacion';
+  // con la cuenta `cc`: dias.0 = 4 → 'dias-contando-primero'; dias.10 = 3 (hasta el 31/10) → 'dias-fin-de-mes';
+  // fv.5 = 27/10 (la devolución de recibos) → 'fecha-operacion';
   // intA calculado con 360 → 'intereses-otro-año'; ret = 19 % de intD → 'retencion-sobre-deudores';
   // con `cr`: saldoMedio = suma ÷ 30 → 'saldo-medio-30-dias'; noDisp = límite × 0,1 % → 'no-disposicion-sobre-limite'.
 });
 test('diciembre: la última fila cuenta hasta el 01/01', () => {
-  const dec = { ...cc, month: 12, movements: cc.movements.map((m) => ({ ...m, date: m.date.replace('-04-', '-12-'), valueDate: m.valueDate.replace('-04-', '-12-'), ...(m.refDate ? { refDate: m.refDate.replace('-04-', '-12-') } : {}) })) };
-  expect(solved(dec)['dias.9']).toBe(12);  // del 20/12 al 01/01
+  const dec = { ...cc, month: 12, movements: cc.movements.map((m) => ({ ...m, date: m.date.replace('-10-', '-12-'), valueDate: m.valueDate.replace('-10-', '-12-'), ...(m.refDate ? { refDate: m.refDate.replace('-10-', '-12-') } : {}) })) };
+  expect(solved(dec)['dias.10']).toBe(4);  // del 28/12 al 01/01
 });
 test('100 semillas de cada tipo se resuelven sin errores y sin números negativos', () => { /* generateAccount + solveSheet */ });
 ```
@@ -713,7 +724,7 @@ git add -A && git commit -m "Cuadro hamburgués y liquidación como en el examen
 **Interfaces:**
 - Produces: `buildAccountExercise(a, 'guiado', …)`. Diferencias con el examen:
   - las filas ya vienen ordenadas: «Fecha valor» y «Movimiento» van como `given` (no hay casillas `fv.i` ni `mov.i`);
-  - casillas intermedias propias en la liquidación: `divA` y `divD` en la cuenta corriente, `divD` y `divX` en la de crédito (`amount`; divisor fijo = año ÷ tipo, p. ej. 36.500 ÷ 0,5 = 73.000,00). Se aceptan con ±0,01;
+  - casillas intermedias propias en la liquidación: `divA` y `divD` en la cuenta corriente, `divD` y `divX` en la de crédito (`amount`; divisor fijo = año ÷ tipo, p. ej. 36.500 ÷ 0,25 = 146.000,00). Se aceptan con ±0,01;
   - los intereses aceptan el resultado con el divisor exacto o con el divisor que ha escrito el alumno (`accepts`), como dice el spec 4.1 para los valores intermedios.
 
 - [ ] **Step 1: Escribir las pruebas que fallan**
@@ -723,10 +734,10 @@ test('guiado: filas ordenadas como datos, divisor en su casilla', () => {
   const ex = buildAccountExercise(cc, 'guiado', { seed: 1, exerciseId: 'cuentas.corriente.guiado' });
   const ids = ex.sheet.cells.map((c) => c.id);
   expect(ids.some((id) => id.startsWith('fv.') || id.startsWith('mov.'))).toBe(false);
-  expect(solveSheet(ex.sheet)['divA']).toBe(e(73000));
+  expect(solveSheet(ex.sheet)['divA']).toBe(e(146000));
 });
 test('intereses con el divisor escrito por el alumno, redondeado: se aceptan', () => {
-  // 18 % → 36.500 ÷ 18 = 2.027,78; 29.420 ÷ 2.027,78 = 14,51 → ok, y también con el exacto
+  // crédito al 11 % → 36.500 ÷ 11 = 3.318,18 (redondeado); 628.500 ÷ 3.318,18 = 189,41 → ok, y también con el divisor exacto
 });
 test('cada casilla tiene pista y «Ver cómo se calcula»', () => { /* help[c.id].hint y show */ });
 ```
@@ -778,14 +789,14 @@ const ROWS: Record<string, string[]> = {
 for (const [id, prefixes] of Object.entries(ROWS)) {
   test(`${id}: 30 semillas válidas, con ayuda y solo sus casillas`, () => { /* como budget-steps.test.ts */ });
 }
-test('liquidación con las cifras del libro', () => {
-  // con datos fijos (63.940 / 29.420 / −1.030; 0,5 % y 18 %; 5 € y 20 €): intA 0,88, ret 0,17, intD 14,51, saldoFinal −1.068,80
+test('liquidación con las cifras de la cuenta de ejemplo', () => {
+  // con datos fijos (57.075 / 31.275 / −1.925; 0,25 % y 16 %; 4 € y 15 €): intA 0,39, ret 0,07, intD 13,71, saldoFinal −1.957,39
 });
-test('liquidación de crédito con las cifras del libro', () => {
-  // con datos fijos (427.450 / 9.200; 31 días; saldo 20.150; límite 21.000; 12 %, 24 %, 0,1 %, 10 €):
-  // intD 140,53, intX 6,05, saldoMedio 13.788,71, noDisp 7,21, saldoFinal 20.313,79
+test('liquidación de crédito con las cifras de la cuenta de ejemplo', () => {
+  // con datos fijos (628.500 / 15.200; 30 días; saldo 29.040; límite 30.000; 11 %, 22 %, 0,15 %, 12 €):
+  // intD 189,41, intX 9,16, saldoMedio 20.950,00, noDisp 13,58, saldoFinal 29.264,15
 });
-test('¿Qué fecha valor?: los recibos presentados el 15/04 se valoran el día que se adeudan al cliente (19/04)', () => { /* datos fijos, como cc */ });
+test('¿Qué fecha valor?: la remesa presentada el 11/10 se valora el día que se adeuda a los clientes (13/10)', () => { /* datos fijos, como cc */ });
 test('¿Qué fecha valor?: la transferencia de otra entidad ordenada un viernes se valora el lunes', () => { /* datos fijos */ });
 ```
 
@@ -796,7 +807,7 @@ Expected: FAIL.
 
 - [ ] **Step 3: Implementar `steps.ts`**
 
-Separa en funciones `build…(data, seed)` con datos fijos (como `buildVatStep` en el presupuesto), para que las pruebas del libro no dependan del generador.
+Separa en funciones `build…(data, seed)` con datos fijos (como `buildVatStep` en el presupuesto), para que las pruebas con ejemplos fijos no dependan del generador.
 
 - [ ] **Step 4: Ejecutar**
 

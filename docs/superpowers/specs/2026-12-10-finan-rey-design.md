@@ -25,7 +25,7 @@ Resuelve tres problemas que la responsable ha descrito:
 ### Qué se considera un éxito
 - El alumnado practica por su cuenta, en clase y en casa, porque le resulta entretenido.
 - El profesorado ya no corrige a mano ni las prácticas ni los exámenes de los cinco bloques de la primera versión.
-- Las soluciones coinciden con las del material de clase: mismas fórmulas, mismo vocabulario y misma estructura de tablas.
+- Las soluciones siguen las fórmulas, el vocabulario y la estructura de tablas habituales del módulo, los mismos que se explican en clase. Finan-Rey no cita ni copia ningún libro de texto: todos sus ejemplos y enunciados son propios.
 - El profesorado ve enseguida en qué casillas o pasos falla más el grupo.
 
 ### Qué no es (objetivos descartados en la primera versión)
@@ -36,7 +36,7 @@ Resuelve tres problemas que la responsable ha descrito:
 - No comparte código ni base de datos con meca-rey. Es una copia independiente (apartado 10).
 
 ### Lo que lo convertiría en un fracaso aunque funcione
-- **Que las soluciones no coincidan con las del libro** o con lo que se explica en clase. El alumnado perdería la confianza en el programa. Por eso cada tipo de ejercicio se comprueba con ejemplos resueltos del libro (apartado 10.4).
+- **Que las soluciones no coincidan con lo que se explica en clase.** El alumnado perdería la confianza en el programa. Por eso cada tipo de ejercicio se comprueba con ejemplos resueltos propios, contrastados con los métodos de clase (apartado 10.4).
 - Que un único error al principio de una tabla deje toda la tabla en rojo y el alumno no sepa dónde está el fallo (apartado 5.2, corrección con arrastre).
 - Que la nota de un examen se pueda manipular desde el navegador del alumno.
 - Que los ejercicios sean repetitivos y se aprendan de memoria.
@@ -68,18 +68,18 @@ Para cada tipo se indica qué escribe el alumnado. Las casillas en blanco son la
 
 ### 3.1 Bloque 1 · Gestión y control de la tesorería: presupuesto de tesorería
 
-Modelo: el ejemplo de EMPRESA A del libro (tema 10, páginas 189–191), comprobado entero con el motor (saldo final de diciembre: 206.000 €).
+Modelo: un ejercicio propio de un año completo, con impuestos y nóminas dados en euros, comprobado entero con el motor (saldo final de diciembre: 201.600 €).
 
-**Enunciado:** como en el libro, los datos llegan de cada departamento **por el mes en que se producen** (devengo), con el saldo inicial de tesorería:
-- **comercial:** ventas de cada mes, incluido el último mes del año anterior, y la forma de cobro («40 % al contado y el 60 % a 30 días»);
-- **compras y producción:** compras de materiales y su forma de pago («50 % al contado y 50 % a 30 días»), suministros («se pagan el mes siguiente»), cuota de leasing, compra de inmovilizado, cuota de un préstamo;
+**Enunciado:** los datos llegan de cada departamento **por el mes en que se producen** (devengo), con el saldo inicial de tesorería:
+- **comercial:** ventas de cada mes, incluido el último mes del año anterior, y la forma de cobro («30 % al contado y el 70 % a 30 días»);
+- **compras y producción:** compras de materiales y su forma de pago («60 % al contado y 40 % a 30 días»), suministros («se pagan el mes siguiente»), cuota de leasing, compra de inmovilizado, cuota de un préstamo;
 - **recursos humanos:** sueldos y Seguridad Social (ver «Sueldos»);
 - **Administraciones públicas:** IVA, impuesto sobre sociedades, IRPF (ver «IVA» y «Sueldos»);
 - **otros cobros:** préstamo concedido, subvención de capital.
 
 El alumnado aplica el **criterio de caja**: pasa cada partida al mes en que se cobra o se paga.
 
-**Lo que rellena el alumnado:** la tabla del libro, con las filas ya puestas, un mes por columna y una columna de **TOTAL**:
+**Lo que rellena el alumnado:** la tabla del presupuesto, con las filas ya puestas, un mes por columna y una columna de **TOTAL**:
 
 ```
                                    Enero    Febrero   …   TOTAL
@@ -97,7 +97,7 @@ Saldo inicial de tesorería        [     ]  [      ]      [     ]
 Saldo final de tesorería          [     ]  [      ]      [     ]
 ```
 
-Solo aparecen las filas de las partidas del ejercicio. En la columna TOTAL, el saldo inicial es el de enero y el saldo final el del último mes. Los saldos negativos se escriben con signo menos y se ven en rojo, como en el libro.
+Solo aparecen las filas de las partidas del ejercicio. En la columna TOTAL, el saldo inicial es el de enero y el saldo final el del último mes. Los saldos negativos se escriben con signo menos y se ven en rojo.
 
 **IVA** (decidido por la responsable):
 - El enunciado da las ventas y las compras **sin IVA** y el **porcentaje de IVA**. **El alumno calcula el IVA**, y los cobros y pagos se hacen por el total con IVA.
@@ -109,10 +109,10 @@ Solo aparecen las filas de las partidas del ejercicio. En la columna TOTAL, el s
 - Cada mes se paga el **sueldo neto**.
 - La **Seguridad Social** (cuota de la empresa más la del trabajador) se paga **el mes siguiente**.
 - Las **retenciones de IRPF** se ingresan **cada trimestre**, en el mes siguiente al cierre del trimestre, como hacen las pymes con el modelo 111.
-- En la tabla son las filas del libro: «Sueldos y salarios» (neto), «Seguridad Social» (empresa y trabajador, mes siguiente) e «IRPF trabajadores» (trimestral).
+- En la tabla son las filas habituales: «Sueldos y salarios» (neto), «Seguridad Social» (empresa y trabajador, mes siguiente) e «IRPF trabajadores» (trimestral).
 - La responsable ha confirmado este reparto (IRPF trimestral). El enunciado da el bruto, el porcentaje de Seguridad Social de la empresa y del trabajador y el porcentaje de IRPF, y el alumno calcula el neto. **[propuesta]**
 
-**Después de la tabla** (apartado 3.2 del tema 10): cada mes se clasifica en una de tres situaciones, y para cada una se elige una medida de una lista cerrada:
+**Después de la tabla:** cada mes se clasifica en una de tres situaciones, y para cada una se elige una medida de una lista cerrada:
 - **Excedente** (flujo neto positivo): invertirlo en un instrumento que se convierta fácilmente en dinero, o devolver la financiación utilizada.
 - **Déficit cubierto con excedentes anteriores** (flujo neto negativo y saldo final positivo): no hace falta financiación.
 - **Necesidad de financiación** (saldo final negativo): cuenta de crédito; otra financiación bancaria a corto plazo (descuento, *factoring*, *confirming*); financiación de proveedores (ampliar plazos); préstamo a corto plazo si se prevé con tiempo. El **descubierto bancario** aparece en la lista como respuesta no adecuada, por su coste y mala imagen.
@@ -120,9 +120,9 @@ Solo aparecen las filas de las partidas del ejercicio. En la columna TOTAL, el s
 Se corrige que la clasificación sea la correcta y que la medida sea adecuada a la situación; cualquiera de las adecuadas vale. Cada clasificación y cada medida cuentan como una casilla, con el mismo peso que las de la tabla. **[propuesta]**
 
 **Variantes que elige el profesorado:**
-- número de meses: de 3 a 12; por defecto, 6. Con 12 es el ejercicio completo del libro; **[propuesta]**
+- número de meses: de 3 a 12; por defecto, 6. Con 12 es un ejercicio de un año completo; **[propuesta]**
 - qué partidas pueden aparecer: cobros y pagos aplazados, suministros del mes siguiente, leasing, inmovilizado, préstamo (ingreso y cuotas), subvención, IVA, nóminas y Seguridad Social, impuesto sobre sociedades;
-- **impuestos y nóminas:** calculados por el alumnado (por defecto, como decidió la responsable: ver «IVA» y «Sueldos») o **dados ya en euros por el área de tesorería, como en el libro**, para un ejercicio más corto;
+- **impuestos y nóminas:** calculados por el alumnado (por defecto, como decidió la responsable: ver «IVA» y «Sueldos») o **dados ya en euros por el área de tesorería**, para un ejercicio más corto;
 - con o sin la pregunta de situaciones y medidas.
 
 ### 3.2 Bloque 2 · Capitalización y descuento
@@ -138,11 +138,11 @@ El profesorado decide qué se practica. Tipos:
 | Descuento compuesto comercial | Las mismas incógnitas. |
 | Descuento compuesto racional | Las mismas incógnitas. |
 
-**Lo que rellena el alumnado:** el resultado pedido y, cuando el libro lo resuelve en varios pasos, los resultados intermedios clave (por ejemplo, los días entre dos fechas, el tipo equivalente o los intereses antes del capital final). Así la corrección dice en qué paso se equivocó. **[propuesta]**
+**Lo que rellena el alumnado:** el resultado pedido y, cuando se resuelve en varios pasos, los resultados intermedios clave (por ejemplo, los días entre dos fechas, el tipo equivalente o los intereses antes del capital final). Así la corrección dice en qué paso se equivocó. **[propuesta]**
 
 ### 3.3 Bloque 3 · Liquidación de cuentas corrientes y de crédito (método hamburgués)
 
-El profesorado elige si se practican cuentas corrientes a la vista, cuentas de crédito o ambas. Siempre por el **método hamburgués** y trabajando sobre la tabla de números comerciales del libro.
+El profesorado elige si se practican cuentas corrientes a la vista, cuentas de crédito o ambas. Siempre por el **método hamburgués** y trabajando sobre la tabla de números comerciales.
 
 **Enunciado:** los movimientos de la cuenta durante un período de liquidación (fecha, concepto, importe y fecha valor), el saldo inicial y las condiciones: tipo de interés acreedor y deudor, comisiones y retención. En las cuentas de crédito, además, el límite, el tipo del excedido y la comisión de disponibilidad.
 
@@ -156,20 +156,20 @@ Después, la liquidación:
 - **Cuenta corriente:** suma de números, intereses acreedores, retención, intereses deudores, comisiones y saldo después de liquidar.
 - **Cuenta de crédito:** además, números del dispuesto y del excedido, intereses de cada tramo, saldo medio no dispuesto y comisión de disponibilidad.
 
-**Convenciones del libro** (ejemplos de las páginas 92–96, comprobados con el motor):
+**Convenciones** (comprobadas con ejemplos propios resueltos):
 - Las filas se ordenan por **fecha valor**; con la misma fecha valor, en el orden del enunciado (días 0).
 - **Días** de una fila = fecha valor de la siguiente − la suya. La liquidación tiene fecha valor el **día 1 del mes siguiente** (fecha de operación, el día 2), y la última fila cuenta los días hasta ella.
-- **Números comerciales** = saldo en euros × días. Se escriben como importes («5.000», «18.090»).
-- **Intereses** = suma de números ÷ divisor fijo (36.500 ÷ tipo, o 36.000 ÷ tipo con año comercial), redondeados al céntimo. Ejemplo: 63.940 ÷ (36.500 ÷ 0,5) = 0,88 €.
-- **Retención** (19 %) solo sobre los intereses acreedores ya redondeados: 0,88 × 19 % = 0,17 €. Nunca sobre intereses deudores, excedidos ni comisiones.
-- **Cuenta corriente:** comisión de mantenimiento fija al mes y **comisión de descubierto fija** (p. ej. 20 €) si hubo algún saldo deudor. Orden de las filas de liquidación: intereses acreedores, retención, comisión de mantenimiento, intereses deudores, comisión de descubierto.
-- **Cuenta de crédito:** el saldo dispuesto se escribe en positivo. Números deudores = mín(saldo, límite) × días; números excedidos = (saldo − límite) × días. Saldo medio = suma de números deudores ÷ días del período (427.450 ÷ 31 = 13.788,71). Comisión de no disposición = (límite − saldo medio) × tipo ÷ 100. Comisión de excedidos fija si hubo excedido. Los gastos iniciales (estudio, notario) son un movimiento más.
-- Saldo final comprobado: cuenta corriente −1.068,80 €; cuenta de crédito 20.313,79 €.
-- **Erratas del libro (p. 96):** la hoja de cálculo da 6,13 € de intereses excedidos (usa 360 días) y no carga la comisión de excedidos (20.303,87 €). Finan-Rey sigue el texto: 6,05 € y 20.313,79 €.
+- **Números comerciales** = saldo en euros × días. Se escriben como importes («7.200», «18.075»).
+- **Intereses** = suma de números ÷ divisor fijo (36.500 ÷ tipo, o 36.000 ÷ tipo con año comercial), redondeados al céntimo. Ejemplo: 57.075 ÷ (36.500 ÷ 0,25) = 0,39 €.
+- **Retención** (19 %) solo sobre los intereses acreedores ya redondeados: 0,39 × 19 % = 0,07 €. Nunca sobre intereses deudores, excedidos ni comisiones.
+- **Cuenta corriente:** comisión de mantenimiento fija al mes y **comisión de descubierto fija** (p. ej. 15 €) si hubo algún saldo deudor. Orden de las filas de liquidación: intereses acreedores, retención, comisión de mantenimiento, intereses deudores, comisión de descubierto.
+- **Cuenta de crédito:** el saldo dispuesto se escribe en positivo. Números deudores = mín(saldo, límite) × días; números excedidos = (saldo − límite) × días. Saldo medio = suma de números deudores ÷ días del período (628.500 ÷ 30 = 20.950,00). Comisión de no disposición = (límite − saldo medio) × tipo ÷ 100. Comisión de excedidos fija si hubo excedido. Los gastos iniciales (estudio, notario) son el saldo inicial dispuesto. Todos los intereses usan el divisor del año del enunciado, también los de los excedidos.
+- Saldos finales de los ejemplos propios: cuenta corriente −1.957,39 €; cuenta de crédito 29.264,15 €.
+- **Saldo final de la cuenta de crédito** = último saldo + intereses del dispuesto + intereses de los excedidos + comisiones − intereses acreedores + retención. Sin olvidar ninguna comisión.
 
 **Variantes que elige el profesorado:**
 - cuenta corriente o cuenta de crédito;
-- **fecha valor:** dada en el enunciado (por defecto) o deducida por el alumnado a partir del relato, como en el libro (cheque de otra entidad, adeudos, devoluciones). En los dos casos el alumnado ordena las filas por fecha valor;
+- **fecha valor:** dada en el enunciado (por defecto) o deducida por el alumnado a partir del relato con las normas de valoración (cheque de otra entidad, adeudos, devoluciones). En los dos casos el alumnado ordena las filas por fecha valor;
 - número de movimientos: de 4 a 10;
 - con o sin saldos deudores (números deudores);
 - en las de crédito, con o sin excedido.
@@ -183,13 +183,13 @@ El profesorado decide qué tipos de renta se trabajan:
 - **qué se calcula:** valor actual, valor final o el término (la cuota);
 - **períodos anuales o fraccionados** (mensuales, trimestrales…), con tanto equivalente.
 
-**Lo que rellena el alumnado:** el tanto del período (si es fraccionada), el factor o valor de la renta si el libro lo calcula aparte, y el resultado final. **[propuesta]**
+**Lo que rellena el alumnado:** el tanto del período (si es fraccionada), el factor o valor de la renta cuando se calcula aparte, y el resultado final. **[propuesta]**
 
 Las rentas variables (en progresión geométrica o aritmética) quedan fuera de la primera versión, porque son más propias de Gestión Financiera de 2º GS. **[propuesta]**
 
 ### 3.5 Bloque 5 · Préstamos
 
-Términos del libro (tema 9): **término amortizativo** (aⱼ, lo que se paga), **cuota de interés** (Iⱼ), **cuota de amortización o capital amortizado en el período** (Aⱼ), **total amortizado** (Mⱼ) y **capital vivo o pendiente** (Cⱼ). Finan-Rey usa estos nombres, nunca «cuota» a secas, para no confundir término y cuota de amortización.
+Términos habituales: **término amortizativo** (aⱼ, lo que se paga), **cuota de interés** (Iⱼ), **cuota de amortización o capital amortizado en el período** (Aⱼ), **total amortizado** (Mⱼ) y **capital vivo o pendiente** (Cⱼ). Finan-Rey usa estos nombres, nunca «cuota» a secas, para no confundir término y cuota de amortización.
 
 El profesorado elige:
 - **sistema de amortización:** francés (términos constantes), italiano (cuotas de amortización constantes), americano y simple (reembolso único de principal e intereses);
@@ -197,7 +197,7 @@ El profesorado elige:
 - **carencia** (opción del profesorado, desactivada por defecto): total (no se paga nada y los intereses se suman al capital) o parcial (solo se pagan intereses), durante los períodos que se indiquen;
 - **tipo variable:** cuadro hasta la revisión, capital vivo, nuevo tipo (euríbor + diferencial) y nuevo término para los pagos que quedan;
 - **amortización anticipada:** sin ella, parcial manteniendo el plazo (cambia el término), parcial manteniendo el término (cambia el plazo) o total; con o sin comisión sobre el importe cancelado;
-- **TAE y coste efectivo (CEA):** con comisiones iniciales (TAE) y además gastos a terceros (CEA). Se resuelve como el libro, con la función TASA de la hoja de cálculo o la calculadora; Finan-Rey solo corrige el resultado;
+- **TAE y coste efectivo (CEA):** con comisiones iniciales (TAE) y además gastos a terceros (CEA). Se resuelve con la función TASA de la hoja de cálculo o la calculadora; Finan-Rey solo corrige el resultado;
 - **comparar ofertas:** tipo efectivo anual de cada una, o término de cada una;
 - **número de períodos:** hasta 12 filas en el cuadro, para que se pueda hacer en clase. Con más pagos (p. ej. 60 mensualidades) se pide el cuadro hasta la revisión o hasta la anticipada. **[propuesta]**
 
@@ -207,25 +207,25 @@ El profesorado elige:
 Período (k) | Término amortizativo | Cuota de interés | Capital amortizado en el período | Total amortizado | Capital vivo o pendiente
 ```
 
-Con amortización anticipada: el capital vivo en ese momento (por el cuadro o con Cⱼ = a · [1 − (1 + i)^−(n−j)] / i), la comisión y el importe pagado (50.000 + 2 % = 51.000 €), el nuevo capital vivo, el nuevo término o el nuevo plazo, y el cuadro desde ese período.
+Con amortización anticipada: el capital vivo en ese momento (por el cuadro o con Cⱼ = a · [1 − (1 + i)^−(n−j)] / i), la comisión y el importe pagado (p. ej. 40.000 + 1,5 % = 40.600 €), el nuevo capital vivo, el nuevo término o el nuevo plazo, y el cuadro desde ese período.
 
-**Convenciones del libro** (ejemplos de las páginas 160–174, comprobados con el motor):
+**Convenciones** (se comprobarán con ejemplos propios resueltos en el plan de préstamos):
 - El último término se ajusta para que el capital vivo quede en 0,00.
-- Los cuadros del libro salen de una hoja de cálculo que no redondea entre filas. Quien rellena a mano redondea cada casilla y puede diferir en 1–3 céntimos al cabo de varias filas (EJEMPLO: 311.224,16 en el libro, 311.224,14 fila a fila). La corrección con arrastre compara cada fila con la anterior del propio alumno y con ±1 céntimo, así que valen las dos formas.
-- Tipos del período: el libro escribe el tanto por uno con 9 decimales (0,007668183). Finan-Rey pide el tanto por ciento con 4 (0,7668 %) y acepta el término calculado con el exacto (2.718,88) o con el redondeado (2.718,86).
-- La TAE, el CEA y los tipos efectivos anuales de una comparación son resultados finales: se piden con **2 decimales** en tanto por ciento, como el libro (11,35 %, 11,56 %, 13,72 %), con tolerancia ±0,005.
-- Comprobados: francés 60.000 al 7,75 % en 3 años (23.177,06); italiano (24.650 / 23.100 / 21.550); americano (64.650); simple (75.059,05); EJEMPLO con anticipada (69.569,24 → 49.640,24); EJEMPLO y EJEMPLO (2.718,88 y 2.748,71); EJEMPLO (6.764,54 → 6.852,46); EJEMPLO (399.378,94 → 29.647,82); EJEMPLO (5.679,54; TAE 11,56 %; CEA 13,72 %).
+- Los cuadros hechos con hoja de cálculo no redondean entre filas. Quien rellena a mano redondea cada casilla y puede diferir en 1–3 céntimos al cabo de varias filas. La corrección con arrastre compara cada fila con la anterior del propio alumno y con ±1 céntimo, así que valen las dos formas.
+- Tipos del período: Finan-Rey pide el tanto por ciento con 4 decimales (no el tanto por uno con muchos decimales) y acepta el término calculado con el tipo exacto o con el redondeado.
+- La TAE, el CEA y los tipos efectivos anuales de una comparación son resultados finales: se piden con **2 decimales** en tanto por ciento, con tolerancia ±0,005.
+- Sistemas que se comprueban: francés, italiano (cuota de amortización constante), americano, reembolso único, amortización anticipada parcial (manteniendo plazo o término) y total, tipo variable, comparación de ofertas, TAE y CEA.
 
 ### 3.6 Niveles de ayuda y ejercicios de identificar (decidido por la responsable)
 
-Criterio general: **el libro es la referencia de nombres, fórmulas y redondeo**, para que el alumnado vea lo mismo en clase y en Finan-Rey; nos separamos de él cuando otra opción es mejor para aprender.
+Criterio general: **los nombres, fórmulas y redondeo habituales del módulo son la referencia**, para que el alumnado vea lo mismo en clase y en Finan-Rey; nos separamos de ellos cuando otra opción es mejor para aprender. Finan-Rey no cita libros de texto ni reproduce sus ejemplos o enunciados: todo es propio.
 
 Cada bloque tiene **tres niveles**, que el profesorado abre por separado:
 1. **Paso a paso:** ejercicios cortos de una sola destreza (solo la fila de cobros a partir de las ventas; solo una fila del método hamburgués; solo una fila del cuadro de amortización). Rápidos y repetibles.
-2. **Guiado:** el ejercicio completo con los cálculos intermedios separados en casillas propias (en el presupuesto, cobro al contado y cobro aplazado en filas distintas, como en las tablas intermedias del libro). Con pistas.
+2. **Guiado:** el ejercicio completo con los cálculos intermedios separados en casillas propias (en el presupuesto, cobro al contado y cobro aplazado en filas distintas, en tablas intermedias). Con pistas.
 3. **Como en el examen:** el cuadro tal cual, sin pistas ni explicaciones. Tareas y exámenes usan siempre este nivel.
 
-**Tamaño por defecto, corto:** presupuesto de 6 meses, cuentas de unos 8 movimientos, cuadros de 4 a 6 períodos. El ejercicio largo del libro queda como opción.
+**Tamaño por defecto, corto:** presupuesto de 6 meses, cuentas de unos 8 movimientos, cuadros de 4 a 6 períodos. El ejercicio largo queda como opción.
 
 **Ejercicios de identificar:** además de calcular, ejercicios rápidos de elegir (qué fórmula o sistema aplicar, qué fecha valor corresponde, en qué situación está un mes del presupuesto y qué financiación conviene). Van en el nivel paso a paso y en el minijuego «Cazador de errores».
 
@@ -242,8 +242,8 @@ Funciona como «abrir bloques al grupo» de meca-rey:
 
 Cada tipo de ejercicio tiene un **generador**, una «receta» que:
 1. **Se inventa los datos** dentro de rangos realistas: importes redondos o casi redondos, tipos de interés creíbles, fechas dentro del curso, nombres de empresas ficticias. Los rangos se eligen para que los resultados sean razonables: sin préstamos con cuotas negativas, sin tiempos de 0 días ni saldos absurdos.
-2. **Calcula la solución completa** con las reglas del libro, guardando todos los pasos y casillas.
-3. **Escribe el enunciado** en español, con el estilo del libro.
+2. **Calcula la solución completa** con las reglas del módulo, guardando todos los pasos y casillas.
+3. **Escribe el enunciado** en español, con redacción propia, clara y con lenguaje inclusivo.
 
 Cada ejercicio se genera a partir de una **semilla**, un número. Con la misma semilla y las mismas variantes se obtiene exactamente el mismo ejercicio. Así:
 - se puede repetir un ejercicio;
@@ -260,7 +260,7 @@ Para que no se repitan ni se aprendan de memoria:
 - **Cada importe que escribe el alumno se redondea al céntimo, y los cálculos siguientes usan el valor redondeado**, igual que en papel. Por ejemplo, los intereses de una fila del cuadro de amortización se calculan sobre el capital pendiente ya redondeado de la fila anterior.
 - Los factores intermedios que no se escriben (como (1 + i)ⁿ) no se redondean.
 - Redondeo «al más próximo; el medio céntimo, hacia arriba». **[propuesta]**
-- Los **tipos de interés** que el alumno usa después (tantos equivalentes del período) se piden en tanto por ciento con **4 decimales**, porque con 2 se pierde demasiada precisión. Los que son resultado final (TAE, CEA, efectivo anual para comparar ofertas) se piden con **2 decimales**, como en el libro, con tolerancia ±0,005.
+- Los **tipos de interés** que el alumno usa después (tantos equivalentes del período) se piden en tanto por ciento con **4 decimales**, porque con 2 se pierde demasiada precisión. Los que son resultado final (TAE, CEA, efectivo anual para comparar ofertas) se piden con **2 decimales**, con tolerancia ±0,005.
 - **Los cálculos siguientes se dan por buenos tanto si el alumno usa el tipo exacto como si usa el que ha escrito redondeado.** La casilla se acepta si coincide, con la tolerancia del apartado 5.3, con cualquiera de las dos versiones. Así no se penaliza a quien trabaja con el valor de la memoria de la calculadora ni a quien copia el redondeado. **[propuesta]**
 - Los **días** son números enteros.
 
@@ -291,7 +291,7 @@ Para que no se repitan ni se aprendan de memoria:
 
 - **Casillas con formato español:** se escribe con coma decimal y el punto de los miles es opcional («4728,42» y «4.728,42» valen igual). Se acepta también el punto como decimal cuando no hay duda.
 - **Comprobar:** en práctica, cada casilla se pone en verde o en rojo al comprobar. Se puede comprobar una casilla, una fila o todo. **[propuesta]**
-- **Pista:** muestra la fórmula o el razonamiento de la casilla seleccionada, con la notación del libro. Usar pistas no impide aprobar el ejercicio, pero da menos experiencia. **[propuesta]**
+- **Pista:** muestra la fórmula o el razonamiento de la casilla seleccionada, con la notación habitual del módulo. Usar pistas no impide aprobar el ejercicio, pero da menos experiencia. **[propuesta]**
 - **Explicación del error** (decidido por la responsable): cuando una casilla está mal, Finan-Rey busca el **fallo típico** que da exactamente ese número y lo dice en una frase. Por ejemplo, «has dividido entre 360 y el ejercicio es de año civil», «te falta el 60 % de las ventas del mes anterior», «has contado el primer día», «has usado el tipo nominal sin pasarlo al mensual». Cada generador declara sus fallos típicos, cada uno como un cálculo alternativo con su frase. Si ninguno coincide, solo se marca en rojo.
 - **Ver cómo se calcula:** en una casilla, muestra la fórmula con los números del propio alumno (los de las casillas de las que depende). Da menos experiencia, como la pista.
 - En los niveles «Como en el examen», en tareas y en exámenes no hay pistas, explicaciones ni «Ver cómo se calcula».
@@ -453,16 +453,16 @@ La responsable eligió **A1 + B1**.
 ### 10.3 Límites del plan gratuito
 Los mismos que meca-rey (diseño de meca-rey, apartado 10.3). Finan-Rey guarda menos datos por ejercicio que meca-rey (no hay registro de pulsaciones), así que cabe con margen.
 
-### 10.4 Comprobación con el libro
-- **Cada tipo de ejercicio** tiene pruebas automáticas con **ejemplos resueltos del material de referencia**: con los datos del libro, el generador debe dar exactamente las mismas cifras que la solución del libro.
+### 10.4 Comprobación con ejemplos resueltos
+- **Cada tipo de ejercicio** tiene pruebas automáticas con **ejemplos propios resueltos aparte** (empresas, bancos, fechas e importes inventados): el motor debe dar exactamente las mismas cifras. Si un material de referencia trae un error, se usa la versión corregida.
 - Además, pruebas de que los datos generados son siempre razonables (miles de semillas sin resultados absurdos) y de que la corrección con arrastre funciona.
-- Para esto hace falta que **la responsable facilite ejemplos resueltos del libro** de cada bloque (apartado 13).
+- La responsable facilita ejemplos resueltos de clase de cada bloque como referencia de los métodos (apartado 13); nunca se copian sus datos ni sus textos.
 
 ---
 
 ## 11. Qué queda en manos de quien lo programa
 - La organización interna del código, las tablas de la base de datos y los nombres.
-- Los rangos concretos de datos de cada generador, siempre realistas y comprobados con el libro.
+- Los rangos concretos de datos de cada generador, siempre realistas.
 - Las redacciones de los enunciados, en español correcto y con lenguaje inclusivo, como en meca-rey.
 - El diseño fino de los minijuegos, del avatar y de las animaciones.
 - La lista concreta de trofeos y piezas de avatar.
@@ -488,5 +488,5 @@ Después de la primera versión, cada uno con su plan:
 
 
 ## 13. Preguntas pendientes para la responsable
-- Ejemplos resueltos del material de referencia para cada bloque (fotos o páginas), para comprobar que las soluciones coinciden. **Recibidos:** presupuesto (bloque 1), liquidación de cuentas (bloque 3) y préstamos (bloque 5). Faltan capitalización y descuento, y rentas.
+- Ejemplos resueltos de cada bloque como referencia de los métodos de clase. **Recibidos:** presupuesto (bloque 1), liquidación de cuentas (bloque 3) y préstamos (bloque 5). Faltan capitalización y descuento, y rentas.
 - En rentas, si el alumnado usa solo la fórmula o también tablas financieras. Por defecto, solo la fórmula. **[propuesta]**
