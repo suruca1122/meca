@@ -12,7 +12,6 @@ const ids: Record<string, string> = {};
 let competitionId: string;
 
 const service = () => adminClient();
-const at = (ms: number) => new Date(Date.now() + ms).toISOString();
 
 async function newRound(position: number, opts: { duration?: number; riders?: string[]; body?: string } = {}) {
   const { data, error } = await admin.from('competition_rounds').insert({
