@@ -37,7 +37,7 @@
 1. **Dos movimientos con la misma fecha valor:** van en el orden del enunciado, el primero tiene 0 días y 0 números, y nada se rompe ni sale «mal» por escribir 0. Prueba en la tarea 3.
 2. **Un saldo que queda exactamente en 0,00:** se acepta «D» o «H», los números son 0 en las dos columnas, y la fila siguiente sigue el signo correcto. Prueba en la tarea 7.
 3. **Una cuenta de crédito que llega justo al límite, sin pasarse:** no hay números excedidos, no se cobra comisión de excedidos y el saldo medio no supera el límite. Prueba en la tarea 3.
-4. **Fecha valor deducida que cae en sábado o domingo, o que pasaría al mes siguiente:** los días hábiles saltan el fin de semana y el generador nunca deja una fecha valor fuera del período. Prueba en las tareas 4 y 5.
+4. **Fecha valor que cae en sábado o domingo, o que pasaría al mes siguiente** (transferencia de otra entidad un viernes, efectivo de una empresa el último día, cheque de otra entidad recibido en firme después de fin de mes): los días hábiles saltan el fin de semana y el generador nunca deja una fecha valor ni una `refDate` fuera del período. Prueba en las tareas 4 y 5.
 5. **Febrero, año bisiesto, diciembre y año «ambos»:** los días del período salen de las fechas reales (28, 29, 31), la liquidación de diciembre tiene fecha valor el 1 de enero del año siguiente, y el divisor del enunciado coincide con el de la corrección. Prueba en las tareas 3, 5 y 7.
 
 ---
@@ -190,13 +190,13 @@ git add -A && git commit -m "Ajustes del bloque de cuentas"
 - Test: `tests/unit/finan/accounts.test.ts`
 
 **Interfaces:**
-- Consumes: `Cents`, `roundCents` (money); `IsoDate`, `YearBasis`, `daysBetween`, `addDays`, `daysInMonth` (dates); `MovementKind` (tarea 4; en esta tarea, decláralo en `model.ts` como `string` y la tarea 4 lo estrecha).
+- Consumes: `Cents`, `roundCents` (money); `IsoDate`, `YearBasis`, `daysBetween`, `addDays`, `daysInMonth` (dates); `MovementKind` y `Holder` (tarea 4; en esta tarea, decláralos en `model.ts` como `string` y la tarea 4 los estrecha).
 - Produces:
   - `type AccountKind = 'corriente' | 'credito'`;
   - `type Movement = { concept: string; kind: MovementKind; date: IsoDate; valueDate: IsoDate; amount: Cents; side: 'D' | 'H' }`. `D` = cargo (Debe) y `H` = abono (Haber); `amount` es siempre positivo;
   - `type CurrentTerms = { creditRate: number; debitRate: number; maintenance: Cents; overdraftFee: Cents; withholdingPct: number }` (tipos en %, `withholdingPct` = 19);
   - `type CreditTerms = { limit: Cents; rate: number; excessRate: number; unusedPct: number; excessFee: Cents }`;
-  - `type Account = { kind: AccountKind; company: string; bank: string; year: number; month: number; basis: YearBasis; valueDates: 'dada' | 'deducida'; opening: Cents; movements: Movement[]; current: CurrentTerms | null; credit: CreditTerms | null }`. `month` va de 1 a 12. `opening` lleva signo: en la cuenta corriente, positivo = acreedor; en la de crédito, el saldo dispuesto (≥ 0). `movements` va en el orden del enunciado;
+  - `type Account = { kind: AccountKind; company: string; holder: Holder; bank: string; year: number; month: number; basis: YearBasis; valueDates: 'dada' | 'deducida'; opening: Cents; movements: Movement[]; current: CurrentTerms | null; credit: CreditTerms | null }`. `month` va de 1 a 12. `opening` lleva signo: en la cuenta corriente, positivo = acreedor; en la de crédito, el saldo dispuesto (≥ 0). `movements` va en el orden del enunciado;
   - `periodStart(a: Account): IsoDate` (día 1 del mes) y `liquidationDate(a: Account): IsoDate` (día 1 del mes siguiente);
   - `periodDays(a: Account): number` = `daysInMonth(a.year, a.month)`;
   - `sortedMovements(a: Account): Movement[]`: ordenación estable por `valueDate`;
@@ -220,7 +220,7 @@ const mv = (concept: string, valueDate: string, euros: number, side: 'D' | 'H') 
 
 // Cuenta corriente: sumas del libro 63.940 acreedores y 29.420 deudores; saldo −1.030; 0,5 % y 18 %; año civil.
 const cc: Account = {
-  kind: 'corriente', company: 'Prueba', bank: 'Banco', year: 2027, month: 3, basis: 365, valueDates: 'dada',
+  kind: 'corriente', company: 'Prueba', holder: 'microempresa', bank: 'Banco', year: 2027, month: 3, basis: 365, valueDates: 'dada',
   opening: e(2500),
   movements: [mv('Ingreso en efectivo', '2027-03-10', 2680, 'H'), mv('Pago de un recibo', '2027-03-18', 7710, 'D'),
               mv('Ingreso de un cheque', '2027-03-28', 1500, 'H')],
@@ -242,7 +242,7 @@ test('cuenta corriente del libro: números, intereses, retención y saldo −1.0
 
 // Cuenta de crédito del libro: límite 21.000; 12 %, excedido 24 %, no disposición 0,1 %, comisión de excedidos 10 €; 31 días.
 const cr: Account = {
-  kind: 'credito', company: 'Prueba', bank: 'Banco', year: 2027, month: 3, basis: 365, valueDates: 'dada', opening: 0,
+  kind: 'credito', company: 'Prueba', holder: 'microempresa', bank: 'Banco', year: 2027, month: 3, basis: 365, valueDates: 'dada', opening: 0,
   movements: [mv('Gastos de estudio', '2027-03-01', 150, 'D'), mv('Disposición', '2027-03-02', 7000, 'D'),
               mv('Disposición', '2027-03-10', 5000, 'D'), mv('Disposición', '2027-03-20', 10000, 'D'),
               mv('Ingreso', '2027-03-28', 2000, 'H')],
@@ -288,38 +288,79 @@ git add -A && git commit -m "Modelo de la cuenta: fecha valor, método hamburgu�
 
 ---
 
-### Task 4: Fecha valor deducida a partir del tipo de movimiento
+### Task 4: Fecha valor según las normas de valoración del libro
 
 **Files:**
 - Create: `supabase/functions/_shared/finan/accounts/valueDate.ts`
-- Modify: `supabase/functions/_shared/finan/accounts/model.ts` (`MovementKind` pasa a ser el tipo de este archivo)
+- Modify: `supabase/functions/_shared/finan/accounts/model.ts` (`MovementKind` pasa a ser el tipo de este archivo; `Movement` gana `refDate`)
 - Test: `tests/unit/finan/accounts-valuedate.test.ts`
+
+**Fuente:** libro, tema 5, apartado 1.2 «Normas de valoración de cargos y abonos» (p. 89–90), según la Ley de Servicios de Pagos. Al pagador se le carga cuando paga, nunca antes; a quien cobra se le abona el día hábil en que su entidad recibe el dinero, nunca después.
 
 **Interfaces:**
 - Produces:
-  - `type MovementKind = 'efectivo' | 'chequePropio' | 'chequeOtra' | 'transferenciaRecibida' | 'recibo' | 'transferenciaEmitida' | 'chequePagado' | 'tarjeta' | 'devolucionCheque' | 'disposicion' | 'gastos'`;
-  - `valueDateFor(kind: MovementKind, date: IsoDate, original?: IsoDate): IsoDate`;
-  - `VALUE_DATE_RULES: Record<MovementKind, string>`: la regla en una frase, para pistas y enunciados;
-  - `INCOME_KINDS` y `CHARGE_KINDS: MovementKind[]` (abonos y cargos de la cuenta corriente).
+  - `type MovementKind` con los tipos del libro que usa Finan-Rey:
+    - abonos: `'efectivo' | 'chequePropio' | 'chequeOtra' | 'transferenciaPropia' | 'transferenciaOtra' | 'ventaDivisas' | 'ventaValores' | 'dividendos'`;
+    - cargos: `'chequePagado' | 'disposicion' | 'transferenciaEmitida' | 'recibo' | 'chequeDevuelto' | 'efectoDevuelto' | 'efectoDomiciliado' | 'compraDivisas' | 'compraValores' | 'gastos'`;
+  - `type Holder = 'microempresa' | 'empresa'`: quién es la titular. Solo cambia las entregas de efectivo;
+  - `Movement.refDate?: IsoDate`: la fecha que da el enunciado cuando la regla depende de ella (día en que la entidad recibe en firme un cheque de otra entidad, vencimiento de un efecto, fecha valor del abono de un cheque devuelto);
+  - `valueDateFor(kind: MovementKind, date: IsoDate, opts?: { holder?: Holder; refDate?: IsoDate }): IsoDate`;
+  - `VALUE_DATE_RULES: Record<MovementKind, string>`: la regla en una frase, con las palabras del libro, para pistas y enunciados;
+  - `INCOME_KINDS` y `CHARGE_KINDS: MovementKind[]`;
+  - `CREDIT_KINDS: MovementKind[] = ['disposicion', 'transferenciaEmitida', 'chequePagado', 'recibo', 'gastos', 'efectivo', 'transferenciaOtra', 'chequeOtra']` (los que tienen sentido en una cuenta de crédito).
 
-**Reglas [propuesta: la responsable debe confirmarlas con el libro antes de programar].** El apartado 3.3 dice «como en el libro» y en este plan no están las páginas de las reglas.
+**Reglas** (tabla del libro; `date` es la fecha de la operación):
 
-| Movimiento | Fecha valor |
-|---|---|
-| Ingreso en efectivo, cheque de la propia entidad, transferencia recibida | el mismo día de la operación |
-| Ingreso de un cheque de otra entidad | 2 días hábiles después (de lunes a viernes) |
-| Recibo domiciliado, transferencia emitida, pago con tarjeta, cheque pagado, disposición, gastos | el mismo día del cargo |
-| Devolución de un cheque ingresado | la fecha valor de aquel ingreso (`original`) |
+| Tipo | Clase de operación (libro) | Fecha valor |
+|---|---|---|
+| `efectivo` | Entrega de efectivo, consumidor o microempresa | el mismo día de la entrega |
+| `efectivo` | Entrega de efectivo, otras empresas | el día hábil siguiente a la entrega (el máximo que permite la norma; el enunciado lo dice) |
+| `chequePropio` | Cheque a cargo de la propia entidad | el mismo día de la entrega |
+| `chequeOtra` | Cheque a cargo de otras entidades | el día en que la entidad recibe el importe en firme (`refDate`, lo da el enunciado) |
+| `transferenciaPropia` | Transferencia con origen en la propia entidad | el mismo día de su adeudo al ordenante |
+| `transferenciaOtra` | Transferencia con origen en otra entidad, por vía electrónica | el día hábil siguiente al que el pagador dio la orden (`date` = día de la orden) |
+| `ventaDivisas` | Venta de divisas | el día hábil siguiente a la cesión |
+| `ventaValores` | Venta de valores | el día siguiente a la venta |
+| `dividendos` | Abono de dividendos | el mismo día del abono |
+| `chequePagado` | Cheque pagado (por ventanilla, compensación o en firme por otras oficinas) | el mismo día de su pago |
+| `disposicion` | Reintegro o disposición | el mismo día de su pago |
+| `transferenciaEmitida` | Orden de transferencia | el mismo día de su adeudo |
+| `recibo` | Recibo periódico a cargo del deudor | la fecha del adeudo |
+| `chequeDevuelto` | Cheque devuelto | la misma fecha valor que se dio al abonarlo (`refDate`) |
+| `efectoDevuelto` | Efecto descontado devuelto | el día de su vencimiento (`refDate`) |
+| `efectoDomiciliado` | Efecto domiciliado | el día de su vencimiento (`refDate`) |
+| `compraDivisas` | Compra de divisas | el mismo día de la entrega de las divisas |
+| `compraValores` | Compra de valores | el mismo día de la compra en bolsa |
+| `gastos` | Otras operaciones sin movimiento de fondos fuera de la entidad (comisiones, gastos de estudio) | el mismo día del apunte |
+
+Decisiones:
+- **Días hábiles = de lunes a viernes, sin festivos.** La nota del libro dice que el sábado es hábil o inhábil según la operación. Finan-Rey lo toma siempre como inhábil para que la regla sea única, y el enunciado lo dice: «Los sábados y domingos no son días hábiles».
+- Quedan fuera las clases del libro que no se pueden deducir con una regla fija o que son de otro tema: descuento de efectos, tarjetas de crédito («según contrato»), devolución de recibos y «otras operaciones con movimiento de fondos».
+- Cuando el enunciado da la fecha valor (`valueDate: 'dada'`), las fechas salen igualmente de estas reglas, para que el ejercicio sea coherente con el libro.
 
 - [ ] **Step 1: Escribir las pruebas que fallan**
 
 ```ts
-test('mismo día salvo el cheque de otra entidad y la devolución', () => {
-  expect(valueDateFor('efectivo', '2027-03-04')).toBe('2027-03-04');
-  expect(valueDateFor('recibo', '2027-03-04')).toBe('2027-03-04');
-  expect(valueDateFor('chequeOtra', '2027-03-04')).toBe('2027-03-08');            // jueves → lunes
-  expect(valueDateFor('chequeOtra', '2027-03-06')).toBe('2027-03-09');            // sábado → martes
-  expect(valueDateFor('devolucionCheque', '2027-03-12', '2027-03-08')).toBe('2027-03-08');
+test('mismo día: efectivo de microempresa, cheque propio, recibos, transferencias emitidas, disposiciones y gastos', () => {
+  for (const k of ['chequePropio', 'transferenciaPropia', 'dividendos', 'chequePagado', 'disposicion', 'transferenciaEmitida',
+                   'recibo', 'compraDivisas', 'compraValores', 'gastos'] as const) {
+    expect(valueDateFor(k, '2027-03-04'), k).toBe('2027-03-04');
+  }
+  expect(valueDateFor('efectivo', '2027-03-04', { holder: 'microempresa' })).toBe('2027-03-04');
+});
+test('día hábil siguiente: efectivo de otras empresas, transferencia de otra entidad y venta de divisas', () => {
+  expect(valueDateFor('efectivo', '2027-03-04', { holder: 'empresa' })).toBe('2027-03-05');   // jueves → viernes
+  expect(valueDateFor('transferenciaOtra', '2027-03-05')).toBe('2027-03-08');                 // viernes → lunes
+  expect(valueDateFor('ventaDivisas', '2027-03-06')).toBe('2027-03-08');                      // sábado → lunes
+});
+test('venta de valores: el día siguiente, aunque sea sábado', () => {
+  expect(valueDateFor('ventaValores', '2027-03-05')).toBe('2027-03-06');
+});
+test('con la fecha que da el enunciado: cheque de otra entidad, devoluciones y efectos', () => {
+  expect(valueDateFor('chequeOtra', '2027-03-04', { refDate: '2027-03-08' })).toBe('2027-03-08');
+  expect(valueDateFor('chequeDevuelto', '2027-03-12', { refDate: '2027-03-08' })).toBe('2027-03-08');
+  expect(valueDateFor('efectoDomiciliado', '2027-03-10', { refDate: '2027-03-15' })).toBe('2027-03-15');
+  expect(() => valueDateFor('chequeOtra', '2027-03-04')).toThrow();
 });
 test('cada tipo tiene su regla escrita', () => {
   for (const k of [...INCOME_KINDS, ...CHARGE_KINDS]) expect(VALUE_DATE_RULES[k]).toMatch(/\S/);
@@ -331,7 +372,7 @@ test('cada tipo tiene su regla escrita', () => {
 Run: `npx vitest run tests/unit/finan/accounts-valuedate.test.ts`
 Expected: FAIL.
 
-- [ ] **Step 3: Implementar `valueDate.ts` con `addBusinessDays`**
+- [ ] **Step 3: Implementar `valueDate.ts` con `addDays` y `addBusinessDays`**
 
 - [ ] **Step 4: Ejecutar**
 
@@ -341,7 +382,7 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add -A && git commit -m "Fecha valor deducida a partir del tipo de movimiento"
+git add -A && git commit -m "Fecha valor según las normas de valoración del libro"
 ```
 
 ---
@@ -361,6 +402,8 @@ git add -A && git commit -m "Fecha valor deducida a partir del tipo de movimient
 
 Rangos (spec 4 y 11; elegidos para resultados razonables):
 - Año 2026–2028 y mes 1–12, al azar. Año comercial, civil o al azar, según `settings.yearBasis`.
+- Titular microempresa o empresa, al azar (solo cambia el efectivo).
+- Tipos de movimiento: en la cuenta corriente, de `INCOME_KINDS` y `CHARGE_KINDS`; en la de crédito, de `CREDIT_KINDS`. Cuando la regla pide `refDate`, el generador la sortea entre 1 y 4 días hábiles después de la operación (cheque de otra entidad, vencimiento de un efecto), o la toma de un abono anterior de la misma cuenta (cheque devuelto).
 - Cuenta corriente:
   - saldo anterior acreedor de 500 a 6.000 € (paso 10);
   - importes de 100 a 5.000 € (paso 10);
@@ -373,7 +416,9 @@ Rangos (spec 4 y 11; elegidos para resultados razonables):
 
 Garantías que se prueban:
 - `movements.length === settings.accounts.movements`;
-- todas las fechas de operación y fechas valor están dentro del mes;
+- todas las fechas de operación, fechas valor y `refDate` están dentro del mes;
+- cada `valueDate` es `valueDateFor(kind, date, { holder, refDate })`;
+- un `chequeDevuelto` devuelve un cheque ingresado antes, por el mismo importe, y su `refDate` es la fecha valor de aquel ingreso;
 - con `valueDate: 'dada'`, las fechas valor salen igualmente de `valueDateFor`;
 - con 4 movimientos o más, hay al menos un par cuyo orden por fecha de operación no coincide con su orden por fecha valor, para que ordenar sirva de algo;
 - cuenta corriente con `debit: true`: al menos una fila con saldo deudor; con `debit: false`, ninguna;
@@ -381,7 +426,7 @@ Garantías que se prueban:
 - `concept + importe` no se repite (las opciones de la casilla «Movimiento» deben distinguirse);
 - determinista.
 
-Algoritmo: construir los movimientos simulando el saldo. Si una garantía no se cumple, se reintenta con el mismo generador hasta `MAX_TRIES = 200`, como en el presupuesto. Las fechas de operación se sortean del día 1 al día del mes que deja al menos 4 días hábiles hasta fin de mes, para que «cheque de otra entidad» no salga del período.
+Algoritmo: construir los movimientos simulando el saldo. Si una garantía no se cumple, se reintenta con el mismo generador hasta `MAX_TRIES = 200`, como en el presupuesto. Las fechas de operación se sortean del día 1 al día del mes que deja al menos 5 días hábiles hasta fin de mes, para que ninguna fecha valor ni `refDate` salga del período.
 
 - [ ] **Step 1: Escribir las pruebas que fallan**
 
@@ -446,7 +491,7 @@ Contenido de `accountStatement`:
    - cuenta de crédito: límite, tipo, tipo del excedido, comisión de no disposición sobre el saldo medio no dispuesto y comisión de excedidos.
 3. El saldo anterior a 1 de mes (deudor o acreedor; en la de crédito, «dispuesto 0,00»).
 4. Una tabla «Movimientos» en el orden del enunciado, con las columnas «Fecha», «Concepto», «Importe», «Cargo o abono» y, solo si `valueDates === 'dada'`, «Fecha valor».
-5. Si `valueDates === 'deducida'`, un párrafo «Fechas valor» con las reglas de los tipos que aparecen (`VALUE_DATE_RULES`).
+5. Si `valueDates === 'deducida'`, un párrafo «Fechas valor» con las reglas de los tipos que aparecen (`VALUE_DATE_RULES`), la frase «Los sábados y domingos no son días hábiles» y, si hay efectivo y la titular es una empresa (no microempresa), «El banco valora las entregas de efectivo el día hábil siguiente». Los movimientos que necesitan `refDate` la dicen en su concepto: «Ingreso de un cheque de otra entidad (el banco recibe el importe en firme el 08/03)», «Devolución del cheque ingresado el 04/03», «Efecto domiciliado con vencimiento el 15/03».
 6. «La liquidación tiene fecha valor el 01/04 (fecha de operación, el 02/04).»
 
 `StatementBlock` de tabla tiene la forma `{ label, values }` por fila: la etiqueta es la fecha de operación y los valores, el resto de columnas.
@@ -476,6 +521,8 @@ test('las opciones de movimiento no se repiten', () => {
   expect(new Set(opts).size).toBe(opts.length);
 });
 ```
+
+Prueba también: con `valueDate: 'deducida'`, un `chequeOtra` muestra su `refDate` en el concepto (`/recibe el importe en firme el \d\d\/\d\d/`).
 
 - [ ] **Step 2: Ejecutar y ver que fallan**
 
@@ -537,6 +584,7 @@ Fallos típicos (`help.ts`; ids estables para el mapa de errores):
 
 | Id | Casilla | Valor que delata el fallo |
 |---|---|---|
+| `fecha-operacion` | `fv.i` | la fecha de la operación en vez de la fecha valor (solo si son distintas) |
 | `dias-contando-primero` | `dias.i` | días + 1 |
 | `dias-fin-de-mes` | última `dias.N` | días − 1 (contados hasta el último día del mes, no hasta el día 1 siguiente) |
 | `saldo-signo` | `saldo.i` | \|anterior − (haber − debe)\| (suma lo que resta) |
@@ -675,7 +723,7 @@ git add -A && git commit -m "Cuentas: nivel guiado"
 **Interfaces:**
 - Produces (todas con firma `(seed: number, settings: GroupSettings) => Exercise`, nivel `'paso'`):
   - `rowStep` (`cuentas.fila`, «Una fila del método hamburgués»). Datos: la fila anterior (fecha valor, saldo, D/H), un movimiento con su fecha valor y la fecha valor del siguiente. Casillas: `saldo`, `dh`, `dias`, `nd`, `na` (cuenta corriente). Fallos típicos: los de la tarea 7 que apliquen;
-  - `valueDateStep` (`cuentas.fechavalor`, «¿Qué fecha valor?»). Cinco movimientos de tipos distintos con su fecha de operación. Casillas `fv.0`…`fv.4` (`date`), con las reglas de la tarea 4 siempre, aunque el grupo tenga «dada»;
+  - `valueDateStep` (`cuentas.fechavalor`, «¿Qué fecha valor?»). Cinco movimientos de tipos distintos con su fecha de operación (y su `refDate` en el concepto cuando haga falta). Casillas `fv.0`…`fv.4` (`date`), con las reglas de la tarea 4 siempre, aunque el grupo tenga «dada». Al menos uno cae en día hábil siguiente sobre un fin de semana;
   - `currentLiquidationStep` (`cuentas.liquidacion`, «Liquidación de una cuenta corriente»). Datos: sumas de números, saldo antes de liquidar y condiciones. Casillas `intA`, `ret`, `mant`, `intD`, `desc`, `saldoFinal`;
   - `creditLiquidationStep` (`cuentas.liquidacion-credito`, «Liquidación de una cuenta de crédito»). Datos: sumas, días del período, saldo y condiciones. Casillas `intD`, `intX`, `saldoMedio`, `noDisp`, `comX`, `saldoFinal`.
 
@@ -696,7 +744,7 @@ for (const [id, prefixes] of Object.entries(ROWS)) {
 test('liquidación con las cifras del libro', () => {
   // con datos fijos (63.940 / 29.420 / −1.030; 0,5 % y 18 %; 5 € y 20 €): intA 0,88, ret 0,17, intD 14,51, saldoFinal −1.068,80
 });
-test('¿Qué fecha valor?: el cheque de otra entidad de un viernes se valora el martes', () => { /* datos fijos */ });
+test('¿Qué fecha valor?: la transferencia de otra entidad ordenada un viernes se valora el lunes', () => { /* datos fijos */ });
 ```
 
 - [ ] **Step 2: Ejecutar y ver que fallan**
