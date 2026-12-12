@@ -29,7 +29,7 @@ export default function Track({ riders }: { riders: PlacedRider[] }) {
           const slot = lanes.indexOf(r);
           return (
             <li key={r.key} className={`lane${r.status === 'absent' ? ' absent' : ''}`}
-              aria-label={`Carril ${r.position}: ${r.shortName}, ${r.centre}, ${r.netPpm} PPM netas`}
+              aria-label={`Puesto ${r.position}: ${r.shortName}, ${r.centre}, ${r.netPpm} PPM netas`}
               style={{ transform: `translateY(calc(var(--lane-h) * ${slot}))` }}>
               <span className="lane-pos">{r.position}</span>
               <span className="lane-who"><strong>{r.shortName}</strong><span className="lane-centre">{r.centre}</span></span>

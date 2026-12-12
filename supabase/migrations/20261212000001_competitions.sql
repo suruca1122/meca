@@ -197,15 +197,15 @@ begin
   end if;
 
   if c.finished_at is not null then
-    select coalesce(jsonb_agg(jsonb_build_object(
-             'key', dense_rank() over (order by p.full_name, e.student_id),
+    select coalesce(jsonb_agg(x.j || jsonb_build_object('key', x.k)), '[]'::jsonb) into fin from (
+    select dense_rank() over (order by p.full_name, e.student_id) as k, jsonb_build_object(
              'round', rr.position,
              'shortName', split_part(trim(p.full_name), ' ', 1)
                || case when split_part(trim(p.full_name), ' ', 2) <> ''
                        then ' ' || left(split_part(trim(p.full_name), ' ', 2), 1) || '.' else '' end,
              'centre', coalesce(cg.centre_label, ''),
              'avatar', a.config,
-             'netPpm', e.net_ppm, 'accuracy', e.accuracy, 'errors', e.errors, 'status', 'done')), '[]'::jsonb) into fin
+             'netPpm', e.net_ppm, 'accuracy', e.accuracy, 'errors', e.errors, 'status', 'done') as j
     from public.competition_entries e
     join public.competition_rounds rr on rr.id = e.round_id and rr.competition_id = c.id and rr.starts_at is not null
     join public.profiles p on p.id = e.student_id
@@ -215,7 +215,7 @@ begin
       join public.school_years y on y.id = en.school_year_id and y.status = 'active'
       join public.competition_groups g on g.group_id = en.group_id and g.competition_id = c.id
       where en.student_id = e.student_id limit 1) cg on true
-    where e.disqualified_reason is null;
+    where e.disqualified_reason is null) x;
   end if;
 
   return jsonb_build_object(

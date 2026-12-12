@@ -47,9 +47,9 @@ test('con más de 12 participantes: 10 carriles y el resto en lista, sin ids', a
   const now = Date.now();
   const riders = Array.from({ length: 15 }, (_, i) => rider(i + 1, 100 + i * 5));
   show(vi.fn().mockResolvedValue(board({ serverNow: now, startsAt: now - 10_000, riders })));
-  expect(await screen.findAllByRole('listitem', { name: /^Carril/ })).toHaveLength(10);
-  expect(screen.getAllByRole('listitem', { name: /^Puesto/ })).toHaveLength(5);
-  expect(screen.getByRole('listitem', { name: 'Carril 1: Persona 15., Centro A, 170 PPM netas' })).toBeInTheDocument();
+  expect(await screen.findAllByRole('listitem', { name: /PPM netas$/ })).toHaveLength(10);
+  expect(screen.getAllByRole('listitem', { name: /^Puesto \d+: [^,]+$/ })).toHaveLength(5);
+  expect(screen.getByRole('listitem', { name: 'Puesto 1: Persona 15., Centro A, 170 PPM netas' })).toBeInTheDocument();
   expect(document.body.innerHTML).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/);
 });
 

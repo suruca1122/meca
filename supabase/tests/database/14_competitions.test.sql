@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(26);
 
 truncate public.competitions, public.avatars, public.audit_log, public.enrollments, public.evaluations, public.groups,
   public.group_counters, public.school_years, public.profiles cascade;
@@ -88,6 +88,13 @@ select ok(public.competition_board('ABCD23')::text !~* '"(student_id|studentId|u
 select is((select count(*)::int from jsonb_path_query(public.competition_board('ABCD23'),
   '$.round.riders[*] ? (@.shortName == "Lucía G." && @.centre == "Centro A" && @.status == "absent")')), 1,
   'nombre corto, centro y estado');
+
+-- Al terminar, la pantalla recibe las filas de cada ronda corrida
+reset role;
+update public.competitions set finished_at = now();
+set local role anon;
+select is((public.competition_board('ABCD23') ->> 'finished')::boolean, true, 'la competición consta como terminada');
+select is(jsonb_array_length(public.competition_board('ABCD23') -> 'final'), 2, 'con las filas de la clasificación final');
 
 select * from finish();
 rollback;

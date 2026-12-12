@@ -6,15 +6,20 @@ export function skewFrom(serverNow: string, sentAt: number, receivedAt: number):
   return Date.parse(serverNow) + (receivedAt - sentAt) / 2 - receivedAt;
 }
 
-/** Hora del servidor, según el desfase medido, refrescada cada `everyMs`. */
+/** Hora del servidor, según el desfase medido, refrescada cada `everyMs`.
+ *  Un desfase nuevo renueva la hora local en el mismo render, para que la cuenta atrás no parpadee con la hora antigua. */
 export function useServerNow(skew: number, everyMs = 250): number {
-  const [now, setNow] = useState(() => Date.now() + skew);
+  const [tick, setTick] = useState(() => ({ local: Date.now(), skew }));
   useEffect(() => {
-    setNow(Date.now() + skew);
-    const t = setInterval(() => setNow(Date.now() + skew), everyMs);
+    const t = setInterval(() => setTick((x) => ({ local: Date.now(), skew: x.skew })), everyMs);
     return () => clearInterval(t);
-  }, [skew, everyMs]);
-  return now;
+  }, [everyMs]);
+  if (tick.skew !== skew) {
+    const fresh = { local: Date.now(), skew };
+    setTick(fresh);
+    return fresh.local + skew;
+  }
+  return tick.local + skew;
 }
 
 /** Cada cuánto se pregunta al servidor: 1 s cerca de la salida, 2 s en carrera y 5 s el resto del tiempo. */

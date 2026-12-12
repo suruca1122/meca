@@ -157,6 +157,21 @@ El profesorado ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha de
 - Para el alumnado dado de alta antes con nombre y apellidos: botón **«Cambiar nombre»** en la tabla del grupo o en su
   ficha. El usuario para entrar no cambia. Cada docente cambia los de su alumnado; Administración, cualquiera.
 
+### 4 nonies. Competiciones entre grupos y centros
+
+Solo Administración puede crearlas, en **Administración → Competiciones**.
+
+1. **+ Nueva competición**: ponle nombre. Cada competición tiene un código de pantalla de 6 letras y un enlace del tipo `https://<tu-web>/pantalla/<código>`. El enlace no pide sesión: se abre en el proyector o en el ordenador de cada centro, y sirve para toda la competición («Copiar enlace»).
+2. **Grupos y centros**: añade los grupos que participan y escribe el nombre de su centro (es lo que se ve en la pantalla). Pulsa «Guardar grupos».
+3. **Inscritos**: marca quién compite y pulsa «Guardar inscritos».
+4. **+ Añadir ronda**: nombre, duración (1, 2, 3 o 5 minutos), texto (lección de serie o un texto propio de examen) y participantes, de 2 a 50 por ronda. Los atajos «Todos los inscritos», «Los que no han corrido todavía» y «Los N primeros de la ronda…» ayudan a montar eliminatorias y finales.
+5. El alumnado ve el aviso «Competición: …» en su inicio, pulsa «Entrar» y espera.
+6. **Dar la salida**: empieza una cuenta atrás de 10 segundos en todas las pantallas a la vez (la del público y las del alumnado). Si algo falla, «Anular salida» funciona mientras dura la cuenta atrás.
+7. Gana quien más **PPM netas** consigue (cada error resta 5 pulsaciones). La pantalla muestra los coches de fórmula uno avanzando, y al acabar, el podio de la ronda.
+8. En **Resultado** se elige cómo se decide: «La última ronda decide» o «La mejor marca de cada estudiante». «Terminar competición» muestra la clasificación final en la pantalla. Cada ronda y la clasificación final se pueden descargar en CSV o imprimir.
+
+Si se ve a alguien haciendo trampa, «Descalificar» (con un motivo) lo quita de la clasificación; «Readmitir» lo devuelve.
+
 ## 5. Publicar la web en Cloudflare Pages
 
 1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).
