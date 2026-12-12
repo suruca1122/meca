@@ -195,6 +195,9 @@ export async function deleteRound(roundId: string, db: SupabaseClient = supabase
 export async function listEntries(roundId: string, db: SupabaseClient = supabase): Promise<Entry[]> {
   const { data: round, error: e1 } = await db.from('competition_rounds').select('competition_id').eq('id', roundId).single();
   if (e1) throw e1;
+  // Quien no entregó a tiempo pasa a contar sobre la duración completa antes de leer los resultados.
+  const closed = await db.rpc('competition_close', { comp: round.competition_id });
+  if (closed.error) throw closed.error;
   const { data, error } = await db.from('competition_entries').select(ENTRY_COLS).eq('round_id', roundId);
   if (error) throw error;
   const rows = data as Row[];

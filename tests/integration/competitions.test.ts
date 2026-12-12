@@ -1,6 +1,7 @@
 import { beforeAll, expect, test } from 'vitest';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { newScreenCode } from '../../supabase/functions/_shared/competition';
+import { listEntries } from '../../src/data/competitions';
 import { adminClient, callFn, ensureYear, seedAdmin, signIn } from './helpers';
 
 let admin: SupabaseClient;
@@ -124,6 +125,25 @@ test('al pasar la hora de fin se entrega con la duración completa y da el puest
   await startedAgo(r, 92_000);
   expect((await callFn(ana, 'competition-play', { roundId: r, action: 'join' })).body.position).toBe(1);
   expect((await callFn(bea, 'competition-play', { roundId: r, action: 'join' })).body.position).toBe(2);
+});
+
+test('quien deja de guardar a medias cuenta sobre la duración completa, no sobre lo que escribió', async () => {
+  const r = await newRound(nextPos(), { body: 'asdf asdf asdf asdf asdf asdf asdf asdf asdf asdf' });
+  await startedAgo(r, 20_000);
+  const keys = (s: string) => [...s].map((k, i) => [k, 500 + i * 400]);
+  // Ana escribe 20 pulsaciones en 20 s y cierra el navegador: 60 PPM netas en ese momento
+  const a = await callFn(ana, 'competition-play', { roundId: r, action: 'save', keyLog: keys('asdf asdf asdf asdf '), leftWindow: [] });
+  expect(a.body).toMatchObject({ submitted: false, netPpm: 60 });
+  // Bea aguanta el minuto entero y entrega 30 pulsaciones: 30 PPM netas
+  await startedAgo(r, 61_000);
+  const b = await callFn(bea, 'competition-play', { roundId: r, action: 'save', keyLog: keys('asdf asdf asdf asdf asdf asdf '), leftWindow: [] });
+  expect(b.body).toMatchObject({ submitted: true, netPpm: 30 });
+  await startedAgo(r, 92_000);
+  const rows = await listEntries(r, admin);
+  expect(rows.find((e) => e.studentId === ids.ana)).toMatchObject({ netPpm: 20 });
+  const joinAna = await callFn(ana, 'competition-play', { roundId: r, action: 'join' });
+  expect(joinAna.body).toMatchObject({ submitted: true, position: 2 });
+  expect((await callFn(bea, 'competition-play', { roundId: r, action: 'join' })).body.position).toBe(1);
 });
 
 test('la competición no crea prácticas, partidas ni XP', async () => {

@@ -144,9 +144,24 @@ grant select, insert, update, delete on public.competitions, public.competition_
 revoke execute on function public.runs_round(uuid), public.runs_competition(uuid) from public, anon;
 grant execute on function public.runs_round(uuid), public.runs_competition(uuid) to authenticated;
 
+-- Pasado el margen de entrega, quien no entregó (cerró el navegador o se quedó sin conexión) cuenta sobre la duración
+-- completa de la ronda, igual que quien entrega. Lo llaman la pantalla, el servidor y Administración antes de leer resultados.
+create function public.competition_close(comp uuid) returns void
+language sql security definer set search_path = public as $$
+  update public.competition_entries e
+     set net_ppm = greatest(0, round((e.keystrokes - 5 * e.errors) * 60.0 / r.duration_s)),
+         ppm = case when e.keystrokes = 0 then 0 else round(e.keystrokes * 60.0 / r.duration_s, 1) end,
+         submitted_at = r.ends_at
+    from public.competition_rounds r
+   where r.id = e.round_id and r.competition_id = comp and e.submitted_at is null
+     and r.ends_at is not null and r.ends_at + interval '30 seconds' < now();
+$$;
+revoke execute on function public.competition_close(uuid) from public, anon;
+grant execute on function public.competition_close(uuid) to authenticated, service_role;
+
 -- Pantalla pública: solo nombre corto, centro, avatar y cifras de la carrera. Sin ids ni datos personales.
 create function public.competition_board(code text) returns jsonb
-language plpgsql stable security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $$
 declare
   c public.competitions;
   r public.competition_rounds;
@@ -159,6 +174,7 @@ begin
   if not found then
     return null;
   end if;
+  perform public.competition_close(c.id);
   select count(*) into n_rounds from public.competition_rounds where competition_id = c.id;
   -- La ronda en curso (cuenta atrás o carrera); si no hay, la próxima preparada; si no, la última.
   select * into r from public.competition_rounds

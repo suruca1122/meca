@@ -24,6 +24,10 @@ Deno.serve(async (req) => {
     return json(403, { error: FORBIDDEN });
   }
   const round = await db.selectOne<RoundRow>('competition_rounds', `select=${ROUND_COLS}&id=eq.${roundId}`);
+  // Pasado el margen, quien no entregó cuenta sobre la duración completa (lo mismo que hace la pantalla).
+  if (round?.ends_at && Date.now() > Date.parse(round.ends_at) + GRACE_MS) {
+    await db.insert('rpc/competition_close', { comp: round.competition_id });
+  }
   const entry = round && await db.selectOne<EntryRow>('competition_entries', `select=${ENTRY_COLS}&round_id=eq.${roundId}&student_id=eq.${caller.id}`);
   if (!round || !entry) return json(403, { error: FORBIDDEN });
   const now = Date.now();
