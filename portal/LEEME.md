@@ -1,6 +1,6 @@
 # Web de acceso: https://reyapps.pages.dev
 
-Página única con enlaces a Meca-Rey, Skills-Rey, Conta-Rey y Finan-Rey.
+Página única con enlaces a Meca-Rey, Quiz-Rey, Conta-Rey y Finan-Rey.
 
 - **Añadir o cambiar una aplicación:** edita la lista `APPS` de `index.html`. Una aplicación sin
   enlaces (`links: []`) sale como «Próximamente».
