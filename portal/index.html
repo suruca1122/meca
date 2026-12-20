@@ -55,6 +55,7 @@
       font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
       background: var(--accent2); color: #1A1203;
     }
+    .badge.beta { background: transparent; color: var(--c); border: 1.5px solid var(--c); }
 
     footer { text-align: center; font-size: 13px; color: var(--muted); padding: 20px 24px 28px; }
     footer strong { color: var(--text); }
@@ -86,8 +87,8 @@
         links: [{ label: 'Profesorado: crear la partida', url: 'https://administracion-rdg.onrender.com/profe' }],
         // Render duerme las apps gratuitas sin visitas: la despertamos al abrir esta página.
         wake: 'https://administracion-rdg.onrender.com/' },
-      { name: 'Conta-Rey', color: '#E8590C', text: 'Prácticas de contabilidad.',
-        links: [{ label: 'Entrar', url: 'https://contarey.pages.dev' }] },
+      { name: 'Conta-Rey', color: '#E8590C', text: 'Prácticas de contabilidad. Versión en fase de pruebas.',
+        beta: true, links: [{ label: 'Entrar', url: 'https://contarey.pages.dev' }] },
       { name: 'Finan-Rey', color: '#AE3EC9', text: 'Prácticas de finanzas.', links: [] },
     ];
     // ───────────────────────────────────────────────────────────────────────
@@ -113,6 +114,7 @@
         for (const l of app.links) { const a = el('a', 'go', l.label + ' →'); a.href = l.url; box.append(a); }
         card.append(box);
       } else card.append(el('span', 'badge', 'Próximamente'));
+      if (ready && app.beta) card.append(el('span', 'badge beta', 'En pruebas'));
 
       const li = el('li'); li.append(card); list.append(li);
     }
