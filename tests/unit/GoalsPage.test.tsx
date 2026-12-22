@@ -56,6 +56,6 @@ test('las prácticas por debajo de la precisión mínima del grupo no cumplen ob
 
 test('con un mínimo del 80 % sí cuenta la práctica al 85 %', async () => {
   const results = [pr('2027-02-05T10:00:00Z', { studentId: 'a', ppm: 125, accuracy: 0.85 })];
-  setup(undefined, { results, settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8 } });
+  setup(undefined, { results, settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8, lessonMinPpm: 0 } });
   expect(await screen.findByRole('article', { name: 'Llegar a 120 PPM' })).toHaveTextContent('Lo han conseguido: 1 / 2');
 });

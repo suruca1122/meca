@@ -141,7 +141,7 @@ test('historial: PPM netas, «No cuenta» y prácticas anómalas en rojo con avi
 
 test('con un mínimo del 80 % la práctica al 85 % sí cuenta', async () => {
   const low = res('r4', '2027-02-09T10:00:00Z', { accuracy: 0.85 });
-  renderPage(async () => data({ results: [low], exams: [], settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8 } }));
+  renderPage(async () => data({ results: [low], exams: [], settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8, lessonMinPpm: 0 } }));
   const table = await screen.findByRole('table', { name: 'Historial' });
   expect(within(table).queryByText('No cuenta')).not.toBeInTheDocument();
   expect(screen.queryByRole('alert')).not.toBeInTheDocument();

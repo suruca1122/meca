@@ -153,7 +153,7 @@ test('las prácticas por debajo del mínimo no cuentan y las anómalas se avisan
 
 test('con un mínimo del 80 % cuenta una práctica al 85 %', async () => {
   const at85 = res('marcos', day(1), 150, { accuracy: 0.85 });
-  setup({ results: [...results, at85], settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8 } });
+  setup({ results: [...results, at85], settings: { comparison: 'improvement', showCars: false, minAccuracy: 0.8, lessonMinPpm: 0 } });
   const row = await screen.findByRole('row', { name: /Marcos Ruiz/ });
   expect(row.getElementsByTagName('td')[2]).toHaveTextContent('150');
   expect(within(row).queryByText('Revisar prácticas')).not.toBeInTheDocument();

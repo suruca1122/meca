@@ -15,7 +15,8 @@ import { getActiveYear } from '../data/years';
 import { supabase } from '../lib/supabase';
 import { isoToMadrid, madridToIso, todayInMadrid } from '../lib/madrid';
 import { currentEvaluation } from '../practice/estimate';
-import { effectiveUnlock } from '../practice/progress';
+import { passRuleOf } from '../practice/passRule';
+import { effectiveUnlock, type PassRule } from '../practice/progress';
 import { addDays } from '../motivation/streak';
 import { evaluationPeriod, type Period } from '../teacher/stats';
 
@@ -34,6 +35,8 @@ export type StudentContext = {
   evaluationName: string | null;
   period: Period;
   board: BoardRow[];
+  /** Regla para superar ejercicios de lección: precisión y velocidad mínimas del grupo. */
+  passRule?: PassRule;
   /** Minijuegos (plan 6). */
   games: GameResult[];
   gameBoard: GameBoardRow[];
@@ -56,8 +59,9 @@ export async function loadStudentContext(db: SupabaseClient = supabase): Promise
   let gradeConfig = defaultConfig(group?.level ?? 'basica', 1);
   let evaluationName: string | null = null;
   let period: Period = { from: null, to: null };
+  let evaluations: Awaited<ReturnType<typeof listEvaluations>> = [];
   if (group) {
-    const evaluations = await listEvaluations(group.id, db);
+    evaluations = await listEvaluations(group.id, db);
     const ev = currentEvaluation(evaluations, today);
     if (ev) {
       gradeConfig = ev.config;
@@ -79,5 +83,6 @@ export async function loadStudentContext(db: SupabaseClient = supabase): Promise
   return {
     group, gradeConfig, results, unlockedUpTo: effectiveUnlock(own, groupUnlock), texts: texts.filter((t) => t.forPractice), exams,
     settings, goals, avatar, evaluationName, period, board, games, gameBoard: gBoard,
+    passRule: passRuleOf(settings, evaluations, group?.level ?? 'basica'),
   };
 }

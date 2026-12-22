@@ -41,7 +41,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
 
   const lessonNo = Number(params.lesson);
   const exerciseNo = Number(params.exercise);
-  const progress = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.settings.minAccuracy) : []), [ctx]);
+  const progress = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.passRule ?? ctx.settings.minAccuracy) : []), [ctx]);
 
   const problem = useMemo((): string | null => {
     if (!ctx) return null;
@@ -100,7 +100,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
         ...p, accuracy, id: `local-${Date.now()}`, studentId: '', createdAt: new Date().toISOString(),
         ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 600_000) / r.durationMs) / 10 : 0,
       };
-      const after = lessonProgress([...ctx.results, saved], ctx.unlockedUpTo, ctx.settings.minAccuracy);
+      const after = lessonProgress([...ctx.results, saved], ctx.unlockedUpTo, ctx.passRule ?? ctx.settings.minAccuracy);
       const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
       tell(passedNow);
       setDone({ r, status, passedNow });

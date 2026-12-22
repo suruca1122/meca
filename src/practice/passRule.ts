@@ -19,5 +19,12 @@ export function passRuleOf(settings: { minAccuracy: number; lessonMinPpm: number
   };
 }
 
+/** Regla de un grupo vista por el profesorado: sin ajustes, la precisión por defecto y la del 5. */
+export function groupRule(
+  settings: { minAccuracy: number; lessonMinPpm?: number | null } | undefined, evaluations: Evaluation[] | undefined, level: Level,
+): PassRule {
+  return passRuleOf({ minAccuracy: settings?.minAccuracy ?? 0.9, lessonMinPpm: settings?.lessonMinPpm ?? null }, evaluations ?? [], level);
+}
+
 /** La velocidad mínima que hace falta hoy (para enseñarla antes de empezar y en los ajustes). */
 export const minPpmToday = (rule: PassRule) => rule.minPpm(new Date().toISOString());

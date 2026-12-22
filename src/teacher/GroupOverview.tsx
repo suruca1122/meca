@@ -15,6 +15,7 @@ import { exportFileName, groupWorkbook } from './exportGroup';
 import { toSpanishError } from '../lib/errors';
 import { isoToMadrid, todayInMadrid } from '../lib/madrid';
 import { currentEvaluation } from '../practice/estimate';
+import { groupRule } from '../practice/passRule';
 import { currentLesson, effectiveUnlock, lessonProgress } from '../practice/progress';
 import { evaluationPeriod, groupSummary, inPeriod, lastExam, lastSeenLabel, studentState, studentStats } from './stats';
 import StudentAside from './StudentAside';
@@ -115,7 +116,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         student: s,
         exam: examRow?.grade != null ? formatGrade(examRow.grade) : examRow?.status === 'absent' ? 'No presentado' : '—',
         bestPpm: st.bestPpm, errorRate: st.errorRate, practiceMs: st.practiceMs,
-        lesson: currentLesson(lessonProgress(mine, effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock), min)),
+        lesson: currentLesson(lessonProgress(mine, effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock), groupRule(data.settings, data.evaluations, data.group.level))),
         review: data.results.filter((r) => r.studentId === s.id && inPeriod(r.createdAt, period) && isAnomalous(r)).length,
         state: studentState({
           results: mine.filter((r) => !courseStart || isoToMadrid(r.createdAt).date >= courseStart),
@@ -184,7 +185,7 @@ export default function GroupOverview({ group, load = loadOverview, now: fixedNo
         {student && (
           <StudentAside student={student} config={ev.config}
             level={pilotLevel(data.results.filter((r) => r.studentId === student.id), data.goals, effectiveUnlock(data.unlocks[student.id] ?? 1, data.groupUnlock), todayInMadrid(),
-              (data.games ?? []).filter((g) => g.studentId === student.id), data.settings?.minAccuracy).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
+              (data.games ?? []).filter((g) => g.studentId === student.id), groupRule(data.settings, data.evaluations, data.group.level)).level} exams={data.exams} examRows={data.examRows} onChanged={reload}
             minAccuracy={data.settings?.minAccuracy}
             results={data.results.filter((r) => r.studentId === student.id && inPeriod(r.createdAt, period))} />
         )}

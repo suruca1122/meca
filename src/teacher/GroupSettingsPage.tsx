@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { defaultConfig } from '@shared/grade';
+import { listEvaluations } from '../data/grading';
 import { getGroup, type Group } from '../data/groups';
 import { getGroupSettings, saveGroupSettings, type Comparison, type GroupSettings } from '../data/motivation';
 import { toSpanishError } from '../lib/errors';
+import { todayInMadrid } from '../lib/madrid';
+import { currentEvaluation } from '../practice/estimate';
 import AppShell from '../ui/AppShell';
 
-type Loaded = { group: Group; settings: GroupSettings };
+/** `gradeFive`: PPM del 5 en la evaluación en curso del grupo (la velocidad mínima por defecto). */
+type Loaded = { group: Group; settings: GroupSettings; gradeFive: number };
 
 async function defaultLoad(groupId: string): Promise<Loaded> {
-  const [group, settings] = await Promise.all([getGroup(groupId), getGroupSettings(groupId)]);
+  const [group, settings, evaluations] = await Promise.all([getGroup(groupId), getGroupSettings(groupId), listEvaluations(groupId)]);
   if (!group) throw new Error('Ese grupo no existe o no es tuyo');
-  return { group, settings };
+  const ev = currentEvaluation(evaluations, todayInMadrid());
+  return { group, settings, gradeFive: (ev?.config ?? defaultConfig(group.level, 1)).minPpm[4] };
 }
+
+type SpeedMode = 'five' | 'fixed' | 'none';
+const speedModeOf = (v: number | null): SpeedMode => (v === null ? 'five' : v === 0 ? 'none' : 'fixed');
 
 const OPTIONS: [Comparison, string, string][] = [
   ['none', 'Sin comparación', 'Cada estudiante solo ve lo suyo.'],
@@ -28,9 +37,15 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [minText, setMinText] = useState('');
+  const [speedMode, setSpeedMode] = useState<SpeedMode>('five');
+  const [speedText, setSpeedText] = useState('');
 
   useEffect(() => {
-    load(groupId).then((d) => { setData(d); setDraft(d.settings); setMinText(String(Math.round(d.settings.minAccuracy * 100))); }, (e) => setError(toSpanishError(e)));
+    load(groupId).then((d) => {
+      setData(d); setDraft(d.settings); setMinText(String(Math.round(d.settings.minAccuracy * 100)));
+      setSpeedMode(speedModeOf(d.settings.lessonMinPpm));
+      setSpeedText(String(d.settings.lessonMinPpm || d.gradeFive));
+    }, (e) => setError(toSpanishError(e)));
   }, [groupId, load]);
 
   async function onSave() {
@@ -41,9 +56,15 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
       setError('La precisión mínima tiene que estar entre el 80 % y el 98 %.');
       return;
     }
+    const speed = Number(speedText);
+    if (speedMode === 'fixed' && (!Number.isInteger(speed) || speed < 10 || speed > 400)) {
+      setError('La velocidad mínima tiene que estar entre 10 y 400 PPM.');
+      return;
+    }
+    const lessonMinPpm = speedMode === 'five' ? null : speedMode === 'none' ? 0 : speed;
     setBusy(true);
     try {
-      await save(groupId, { ...draft, minAccuracy: min / 100 });
+      await save(groupId, { ...draft, minAccuracy: min / 100, lessonMinPpm });
       setNotice('Ajustes guardados.');
     } catch (e) {
       setError(toSpanishError(e));
@@ -89,6 +110,34 @@ export default function GroupSettingsPage({ load = defaultLoad, save = saveGroup
               la XP ni los objetivos. El profesorado la sigue viendo en el historial. Por defecto, 90 %.
             </p>
             <p className="small warn-text">Subir el mínimo puede quitar trofeos y récords ya conseguidos, porque se vuelven a calcular con el nuevo valor.</p>
+          </section>
+          <section className="card stack">
+            <fieldset className="stack" style={{ border: 0, padding: 0, gap: 10 }}>
+              <legend><h2>Velocidad mínima para superar ejercicios</h2></legend>
+              <label className="radio-row">
+                <input type="radio" name="speed" checked={speedMode === 'five'} onChange={() => setSpeedMode('five')} aria-label={`La del 5 de la evaluación (${data.gradeFive} PPM)`} />
+                <span><strong>{`La del 5 de la evaluación (${data.gradeFive} PPM)`}</strong><br />
+                  <span className="muted small">Cambia sola con cada evaluación. Lo superado en una evaluación no se pierde al pasar a la siguiente.</span></span>
+              </label>
+              <label className="radio-row">
+                <input type="radio" name="speed" checked={speedMode === 'fixed'} onChange={() => setSpeedMode('fixed')} aria-label="Un número fijo" />
+                <span><strong>Un número fijo</strong></span>
+              </label>
+              {speedMode === 'fixed' && (
+                <label className="field" style={{ maxWidth: 220, marginLeft: 28 }}>
+                  <span>PPM mínimas</span>
+                  <input type="number" min={10} max={400} step={1} value={speedText} onChange={(e) => setSpeedText(e.target.value)} />
+                </label>
+              )}
+              <label className="radio-row">
+                <input type="radio" name="speed" checked={speedMode === 'none'} onChange={() => setSpeedMode('none')} aria-label="Sin mínimo" />
+                <span><strong>Sin mínimo</strong><br /><span className="muted small">Basta con la precisión, como antes.</span></span>
+              </label>
+            </fieldset>
+            <p className="muted small">
+              Solo sirve para superar los ejercicios de las lecciones. Una práctica más lenta sigue contando para la XP, la racha,
+              los trofeos y las estadísticas. Lo que el alumnado ya tenía superado antes de este ajuste se respeta.
+            </p>
             {notice && <p role="status" className="ok">{notice}</p>}
             <div><button type="button" className="btn btn-primary" disabled={busy} onClick={onSave}>Guardar</button></div>
           </section>

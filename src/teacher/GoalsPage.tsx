@@ -8,7 +8,9 @@ import { toSpanishError } from '../lib/errors';
 import { formatDate } from '../lib/format';
 import { todayInMadrid } from '../lib/madrid';
 import { pieceName } from '../motivation/avatar';
+import { listEvaluations, type EvaluationConfig } from '../data/grading';
 import { goalProgress, rewardLabel } from '../motivation/goals';
+import { groupRule } from '../practice/passRule';
 import { effectiveUnlock } from '../practice/progress';
 import AppShell from '../ui/AppShell';
 import Dialog from '../ui/Dialog';
@@ -19,14 +21,18 @@ export type GoalsData = {
   unlocks: Record<string, number>; groupUnlock: number;
   /** Ajustes del grupo (precisión mínima). Sin ellos, los de por defecto. */
   settings?: GroupSettings;
+  /** Evaluaciones del grupo (velocidad mínima de cada práctica). */
+  evaluations?: EvaluationConfig[];
 };
 
 export async function loadGoals(groupId: string): Promise<GoalsData> {
   const [group, goals, students] = await Promise.all([getGroup(groupId), listGoals(groupId), listStudents(groupId)]);
   if (!group) throw new Error('Ese grupo no existe o no es tuyo');
   const ids = students.filter((s) => s.active).map((s) => s.id);
-  const [results, unlocks, groupUnlock, settings] = await Promise.all([listResultsOfStudents(ids), listUnlocks(ids), getGroupUnlock(groupId), getGroupSettings(groupId)]);
-  return { group, goals, students: students.filter((s) => s.active), results, unlocks, groupUnlock, settings };
+  const [results, unlocks, groupUnlock, settings, evaluations] = await Promise.all([
+    listResultsOfStudents(ids), listUnlocks(ids), getGroupUnlock(groupId), getGroupSettings(groupId), listEvaluations(groupId),
+  ]);
+  return { group, goals, students: students.filter((s) => s.active), results, unlocks, groupUnlock, settings, evaluations };
 }
 
 const KIND = { minutes: 'Practicar', ppm: 'Velocidad', lessons: 'Lecciones' } as const;
@@ -71,7 +77,7 @@ export default function GoalsPage({ load = loadGoals, remove = deleteGoal, today
           <p className="muted">El alumnado ve sus objetivos en su inicio. Al cumplirlos reciben el premio: XP, un trofeo o una pieza para su avatar. No cuenta para la nota.</p>
           {data.goals.length === 0 ? <section className="card"><p className="muted">Todavía no hay objetivos. Crea el primero con «+ Nuevo objetivo».</p></section> : data.goals.map((g) => {
             const rows = data.students.map((s) => ({
-              s, p: goalProgress(g, data.results.filter((r) => r.studentId === s.id), effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock), today, data.settings?.minAccuracy),
+              s, p: goalProgress(g, data.results.filter((r) => r.studentId === s.id), effectiveUnlock(data.unlocks[s.id] ?? 1, data.groupUnlock), today, groupRule(data.settings, data.evaluations, data.group.level)),
             }));
             const done = rows.filter((r) => r.p.done).length;
             return (

@@ -3,19 +3,24 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 
 export type Comparison = 'none' | 'ppm' | 'improvement';
-/** `minAccuracy`: precisión mínima (0,80–0,98) para superar un ejercicio y que la práctica cuente. */
-export type GroupSettings = { comparison: Comparison; showCars: boolean; minAccuracy: number };
-export const DEFAULT_SETTINGS: GroupSettings = { comparison: 'improvement', showCars: false, minAccuracy: 0.9 };
+/**
+ * `minAccuracy`: precisión mínima (0,80–0,98) para superar un ejercicio y que la práctica cuente.
+ * `lessonMinPpm`: velocidad mínima para superar un ejercicio de lección; null = la del 5 de la evaluación, 0 = sin mínimo.
+ */
+export type GroupSettings = { comparison: Comparison; showCars: boolean; minAccuracy: number; lessonMinPpm: number | null };
+export const DEFAULT_SETTINGS: GroupSettings = { comparison: 'improvement', showCars: false, minAccuracy: 0.9, lessonMinPpm: null };
 
 export async function getGroupSettings(groupId: string, db: SupabaseClient = supabase): Promise<GroupSettings> {
-  const { data, error } = await db.from('group_settings').select('comparison, show_cars, min_accuracy').eq('group_id', groupId).maybeSingle();
+  const { data, error } = await db.from('group_settings').select('comparison, show_cars, min_accuracy, lesson_min_ppm').eq('group_id', groupId).maybeSingle();
   if (error) throw error;
-  return data ? { comparison: data.comparison, showCars: data.show_cars, minAccuracy: data.min_accuracy / 100 } : { ...DEFAULT_SETTINGS };
+  return data
+    ? { comparison: data.comparison, showCars: data.show_cars, minAccuracy: data.min_accuracy / 100, lessonMinPpm: data.lesson_min_ppm ?? null }
+    : { ...DEFAULT_SETTINGS };
 }
 
 export async function saveGroupSettings(groupId: string, s: GroupSettings, db: SupabaseClient = supabase): Promise<void> {
   const { error } = await db.from('group_settings')
-    .upsert({ group_id: groupId, comparison: s.comparison, show_cars: s.showCars, min_accuracy: Math.round(s.minAccuracy * 100) }, { onConflict: 'group_id' });
+    .upsert({ group_id: groupId, comparison: s.comparison, show_cars: s.showCars, min_accuracy: Math.round(s.minAccuracy * 100), lesson_min_ppm: s.lessonMinPpm }, { onConflict: 'group_id' });
   if (error) throw error;
 }
 

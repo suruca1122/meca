@@ -10,6 +10,7 @@ import { listGames, type GameResult } from '../data/games';
 import { getAvatar, getGroupSettings, listGoals, type AvatarConfig, type Goal, type GroupSettings } from '../data/motivation';
 import { getGroupUnlock, getUnlock, listResultsOfStudents, type PracticeResult } from '../data/practice';
 import { motivationOf } from '../motivation/summary';
+import { groupRule } from '../practice/passRule';
 import { TROPHIES } from '../motivation/trophies';
 import { effectiveUnlock } from '../practice/progress';
 import { counts, countable, DEFAULT_MIN_ACCURACY, isAnomalous, netPpm } from '../practice/quality';
@@ -28,6 +29,8 @@ import { evaluationPeriod, inPeriod, lastSeenLabel } from './stats';
 
 export type StudentData = {
   student: Person; group: Group; evaluation: EvaluationConfig;
+  /** Todas las evaluaciones del grupo (para la velocidad mínima de cada práctica). */
+  evaluations?: EvaluationConfig[];
   /** Todas sus prácticas. */
   results: PracticeResult[];
   /** Todos los exámenes del grupo, con su fila. */
@@ -49,7 +52,7 @@ export async function loadStudent(studentId: string): Promise<StudentData | null
   if (!group) return null;
   const rows = await Promise.all(exams.map((e) => examResults(e, [enrolled.student], evaluations.find((ev) => ev.id === e.evaluationId)!.config)));
   return {
-    student: enrolled.student, group, evaluation: currentEvaluation(evaluations, todayInMadrid())!, results,
+    student: enrolled.student, group, evaluation: currentEvaluation(evaluations, todayInMadrid())!, evaluations, results,
     exams: exams.map((exam, i) => ({ exam, row: rows[i][0] })),
     motivation: { goals, avatar, unlockedUpTo: effectiveUnlock(own, groupUnlock), games }, settings,
   };
@@ -213,7 +216,7 @@ function MotivationSection({ data, motivation }: { data: StudentData; motivation
   const period = evaluationPeriod(data.evaluation, isoToMadrid(data.group.createdAt).date);
   const played = games.filter((g) => inPeriod(g.createdAt, period));
   const m = motivationOf({
-    results: data.results, games, settings: data.settings, unlockedUpTo: motivation.unlockedUpTo, goals: motivation.goals, gradeConfig: data.evaluation.config,
+    results: data.results, games, settings: data.settings, passRule: groupRule(data.settings, data.evaluations ?? [data.evaluation], data.group.level), unlockedUpTo: motivation.unlockedUpTo, goals: motivation.goals, gradeConfig: data.evaluation.config,
     period: evaluationPeriod(data.evaluation, isoToMadrid(data.group.createdAt).date),
     // El alumno solo cuenta los exámenes cuya nota le ha mostrado el profesor.
     exams: data.exams.map(({ exam, row }) => ({ exam, status: 'submitted' as const, grade: exam.showGrade ? row.grade : null })),

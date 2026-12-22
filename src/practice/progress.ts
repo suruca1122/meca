@@ -14,6 +14,9 @@ export const LEGACY_CUTOFF = '2026-12-23T00:00:00Z';
 /** Ejercicios que tenía cada lección antes del cambio. */
 export const LEGACY_EXERCISES = (lesson: number) => (lesson <= 9 ? 4 : 3);
 
+/** Precisión mínima de una regla (o del número, si solo es precisión). */
+export const minAccuracyOf = (rule: number | PassRule) => (typeof rule === 'number' ? rule : rule.minAccuracy);
+
 const asRule = (rule: number | PassRule): PassRule => (typeof rule === 'number' ? { minAccuracy: rule, minPpm: () => 0 } : rule);
 const isLegacy = (createdAt: string | undefined) => !!createdAt && createdAt < LEGACY_CUTOFF;
 

@@ -49,7 +49,7 @@ export default function GamePage({ load = loadStudentContext }: { load?: () => P
   const [seed] = useState(() => Date.now() % 1_000_000);
   useEffect(() => { load().then(setCtx).catch((e) => setError(toSpanishError(e))); }, [load]);
   const info = GAMES.find((g) => g.id === game);
-  const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.settings.minAccuracy) : []), [ctx]);
+  const lessons = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.passRule ?? ctx.settings.minAccuracy) : []), [ctx]);
   // Las teclas se fijan al cargar: no cambian a mitad de partida aunque se guarde una.
   const chars = useMemo(() => openChars(lessons), [lessons.map((l) => l.state).join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const onSaved = (g: GameResult) => setCtx((c) => (c ? { ...c, games: [...c.games, g] } : c));

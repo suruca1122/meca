@@ -167,7 +167,7 @@ test('aviso en rojo si escribe muy rápido y con muchos errores; la mejor marca 
 });
 
 test('la precisión mínima del grupo cambia el aviso de precisión', async () => {
-  const { send } = setup([], { comparison: 'improvement', showCars: false, minAccuracy: 0.8 });
+  const { send } = setup([], { comparison: 'improvement', showCars: false, minAccuracy: 0.8, lessonMinPpm: 0 });
   await screen.findByRole('heading', { name: 'En clase ahora' });
   await send(status('lucia', { accuracy: 0.85 }));
   expect(card('Lucía García')).not.toHaveTextContent('precisión por debajo');

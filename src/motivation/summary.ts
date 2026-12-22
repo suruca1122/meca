@@ -1,6 +1,6 @@
 // Resumen de la motivación de un alumno a partir de su contexto. Lo usan el inicio, el avatar y las celebraciones.
 import type { StudentContext } from '../student/context';
-import { lessonProgress, type LessonStatus } from '../practice/progress';
+import { lessonProgress, minAccuracyOf, type LessonStatus, type PassRule } from '../practice/progress';
 import { unlockedPieces } from './avatar';
 import { goalProgress, goalRewards, type GoalProgress } from './goals';
 import { raceStanding } from './race';
@@ -10,7 +10,7 @@ import { earnedTrophies } from './trophies';
 import { countable, DEFAULT_MIN_ACCURACY } from '../practice/quality';
 import { levelOf, totalXp } from './xp';
 
-export type MotivationCtx = Pick<StudentContext, 'results' | 'unlockedUpTo' | 'exams' | 'goals' | 'gradeConfig' | 'period'> & Partial<Pick<StudentContext, 'games'>> & { settings?: { minAccuracy: number } };
+export type MotivationCtx = Pick<StudentContext, 'results' | 'unlockedUpTo' | 'exams' | 'goals' | 'gradeConfig' | 'period'> & Partial<Pick<StudentContext, 'games'>> & { settings?: { minAccuracy: number }; passRule?: PassRule };
 
 export type Motivation = {
   xp: number; level: { level: number; into: number; need: number }; streak: number;
@@ -22,9 +22,11 @@ export type Motivation = {
 export function motivationOf(ctx: MotivationCtx, today: string): Motivation {
   // Solo cuentan las prácticas que llegan a la precisión mínima del grupo.
   const min = ctx.settings?.minAccuracy ?? DEFAULT_MIN_ACCURACY;
+  // Superar lecciones usa además la velocidad mínima del grupo, si la hay.
+  const rule: number | PassRule = ctx.passRule ?? min;
   const results = countable(ctx.results, min);
-  const lessons = lessonProgress(results, ctx.unlockedUpTo, min);
-  const goals = ctx.goals.map((g) => goalProgress(g, results, ctx.unlockedUpTo, today, min));
+  const lessons = lessonProgress(results, ctx.unlockedUpTo, rule);
+  const goals = ctx.goals.map((g) => goalProgress(g, results, ctx.unlockedUpTo, today, rule));
   const rewards = goalRewards(goals);
   const games = ctx.games ?? [];
   const xp = totalXp(results, rewards.xp + gamesXp(games));
@@ -44,10 +46,10 @@ export function motivationOf(ctx: MotivationCtx, today: string): Motivation {
 /** Nivel de piloto de un alumno visto por el profesor (sus prácticas + XP de objetivos cumplidos y de juegos). */
 export function pilotLevel(
   all: StudentContext['results'], goals: StudentContext['goals'], unlockedUpTo: number, today: string, games: StudentContext['games'] = [],
-  minAccuracy = DEFAULT_MIN_ACCURACY,
+  rule: number | PassRule = DEFAULT_MIN_ACCURACY,
 ): { level: number; into: number; need: number; xp: number } {
-  const results = countable(all, minAccuracy);
-  const bonus = goalRewards(goals.map((g) => goalProgress(g, results, unlockedUpTo, today, minAccuracy))).xp + gamesXp(games);
+  const results = countable(all, minAccuracyOf(rule));
+  const bonus = goalRewards(goals.map((g) => goalProgress(g, results, unlockedUpTo, today, rule))).xp + gamesXp(games);
   const xp = totalXp(results, bonus);
   return { ...levelOf(xp), xp };
 }
