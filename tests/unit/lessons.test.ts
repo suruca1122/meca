@@ -1,11 +1,28 @@
 import { normalizeText, untypableChars } from '../../src/practice/chars';
 import { allowedChars, LESSONS } from '../../src/practice/lessons';
+import { LEGACY_EXERCISES } from '../../src/practice/progress';
 
-test('hay 20 lecciones numeradas del 1 al 20, cada una con 3 a 6 ejercicios', () => {
+test('hay 20 lecciones numeradas del 1 al 20, cada una con 8 ejercicios', () => {
   expect(LESSONS.map((l) => l.number)).toEqual(Array.from({ length: 20 }, (_, i) => i + 1));
+  for (const l of LESSONS) expect(l.exercises.length, `lección ${l.number}`).toBe(8);
+});
+
+/** Huella FNV-1a de 32 bits: basta para notar cualquier cambio en un texto. */
+function fingerprint(s: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0;
+  return h.toString(16);
+}
+
+test('los ejercicios de antes siguen igual y en su sitio (el historial y lo superado dependen de ello)', () => {
+  const s = LESSONS.map((l) => l.exercises.slice(0, LEGACY_EXERCISES(l.number)).map((e) => `${e.title}\u0000${e.text}`).join('\u0001')).join('\u0002');
+  expect(fingerprint(s)).toBe('62b5adde');
+});
+
+test('no hay dos ejercicios con el mismo título ni el mismo texto dentro de una lección', () => {
   for (const l of LESSONS) {
-    expect(l.exercises.length, `lección ${l.number}`).toBeGreaterThanOrEqual(3);
-    expect(l.exercises.length, `lección ${l.number}`).toBeLessThanOrEqual(6);
+    expect(new Set(l.exercises.map((e) => e.title)).size, `lección ${l.number}`).toBe(l.exercises.length);
+    expect(new Set(l.exercises.map((e) => e.text)).size, `lección ${l.number}`).toBe(l.exercises.length);
   }
 });
 

@@ -1,6 +1,7 @@
 // Lecciones de serie (apartado 4.1 de la spec). Cada lección añade teclas; una prueba garantiza
 // que sus ejercicios solo usan las teclas enseñadas hasta ese momento.
 import { TYPEABLE } from './chars';
+import { MORE_EXERCISES } from './lessonsMore';
 
 export type Exercise = { title: string; text: string };
 export type Lesson = { number: number; title: string; description: string; newKeys: string; exercises: Exercise[] };
@@ -10,7 +11,8 @@ export const PASS_ACCURACY = 0.9;
 
 const LOWER_1_4 = 'asdfjklñghqwertyuiopzxcvbnm';
 
-export const LESSONS: Lesson[] = [
+/** Las lecciones con sus ejercicios de siempre (no se tocan: el historial depende de su posición). */
+const BASE: Lesson[] = [
   {
     number: 1,
     title: 'Fila guía',
@@ -340,6 +342,9 @@ export const LESSONS: Lesson[] = [
     ],
   },
 ];
+
+/** Las 20 lecciones, con 8 ejercicios cada una: los de siempre y, detrás, los añadidos para afianzar. */
+export const LESSONS: Lesson[] = BASE.map((l) => ({ ...l, exercises: [...l.exercises, ...(MORE_EXERCISES[l.number] ?? [])] }));
 
 /** Caracteres que se pueden usar en la lección n: el espacio y las teclas de las lecciones 1..n. */
 export function allowedChars(n: number): Set<string> {
