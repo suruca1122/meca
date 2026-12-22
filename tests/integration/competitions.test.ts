@@ -11,6 +11,7 @@ let bea: SupabaseClient;
 let cris: SupabaseClient;
 const ids: Record<string, string> = {};
 let competitionId: string;
+let groupId: string;
 
 const service = () => adminClient();
 
@@ -58,6 +59,7 @@ beforeAll(async () => {
     .select('id').single();
   if (c.error) throw c.error;
   competitionId = c.data.id;
+  groupId = g.id;
   await admin.from('competition_groups').insert({ competition_id: competitionId, group_id: g.id, centre_label: 'Centro A' });
 });
 
@@ -66,6 +68,29 @@ test('solo Administración da la salida, con 2 participantes como mínimo', asyn
   expect((await callFn(teacher, 'competition-start', { roundId: one, action: 'start' })).status).toBe(403);
   expect((await callFn(admin, 'competition-start', { roundId: one, action: 'start' })).status).toBe(400);
   await admin.from('competition_rounds').delete().eq('id', one);
+});
+
+test('un docente da la salida en su competición, con su grupo, y no en la de Administración', async () => {
+  const c = await teacher.from('competitions').insert({ name: 'Carrera de clase', screen_code: newScreenCode() }).select('id').single();
+  if (c.error) throw c.error;
+  const steps = [
+    await teacher.from('competition_groups').insert({ competition_id: c.data.id, group_id: groupId, centre_label: 'Liga' }),
+    await teacher.from('competition_members').insert([ids.ana, ids.bea].map((s) => ({ competition_id: c.data.id, student_id: s }))),
+  ];
+  for (const st of steps) if (st.error) throw st.error;
+  const r = await teacher.from('competition_rounds').insert({
+    competition_id: c.data.id, position: 1, name: 'Ronda 1', duration_s: 60, source: 'lesson', lesson_number: 1, exercise_number: 1, body: 'asdf jklñ',
+  }).select('id').single();
+  if (r.error) throw r.error;
+  const e = await teacher.from('competition_entries').insert([ids.ana, ids.bea].map((s) => ({ round_id: r.data.id, student_id: s })));
+  if (e.error) throw e.error;
+  const mine = await callFn(teacher, 'competition-start', { roundId: r.data.id, action: 'start' });
+  expect(mine.status).toBe(200);
+  expect((await callFn(teacher, 'competition-start', { roundId: r.data.id, action: 'cancel' })).status).toBe(200);
+  const theirs = await newRound(nextPos());
+  expect((await callFn(teacher, 'competition-start', { roundId: theirs, action: 'start' })).status).toBe(403);
+  await admin.from('competition_rounds').delete().eq('id', theirs);
+  await service().from('competitions').delete().eq('id', c.data.id);
 });
 
 test('la salida es 10 s después, se puede anular antes y no se solapan rondas', async () => {

@@ -1,4 +1,4 @@
-// Administración da (o anula) la salida de una ronda: el servidor fija la hora, 10 s después, con su propio reloj.
+// Administración, o el docente que creó la competición, da (o anula) la salida de una ronda: el servidor fija la hora, 10 s después, con su propio reloj.
 import { corsHeaders, FORBIDDEN, getCaller, json, readBody, serviceClient } from '../_shared/auth.ts';
 import { MAX_RIDERS, MIN_RIDERS, START_DELAY_MS } from '../_shared/competition.ts';
 import { ROUND_COLS, type RoundRow } from '../_shared/competitions-server.ts';
@@ -9,12 +9,16 @@ Deno.serve(async (req) => {
   const db = serviceClient();
   const caller = await getCaller(req, db);
   const { roundId, action } = await readBody(req);
-  if (!caller || !caller.active || caller.role !== 'admin' || typeof roundId !== 'string' || !UUID.test(roundId)
+  if (!caller || !caller.active || (caller.role !== 'admin' && caller.role !== 'teacher') || typeof roundId !== 'string' || !UUID.test(roundId)
     || (action !== 'start' && action !== 'cancel')) {
     return json(403, { error: FORBIDDEN });
   }
   const round = await db.selectOne<RoundRow>('competition_rounds', `select=${ROUND_COLS}&id=eq.${roundId}`);
   if (!round) return json(404, { error: 'Esa ronda no existe' });
+  if (caller.role === 'teacher') {
+    const comp = await db.selectOne<{ created_by: string | null }>('competitions', `select=created_by&id=eq.${round.competition_id}`);
+    if (comp?.created_by !== caller.id) return json(403, { error: FORBIDDEN });
+  }
   const now = Date.now();
 
   if (action === 'cancel') {
