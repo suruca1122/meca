@@ -63,6 +63,7 @@ export default function TeacherPage() {
             <MyGroupsNav groups={groups} activeId={active?.id} linkSuffix={suffix} onCreate={() => setCreating(true)} />
             {active && <div style={{ marginTop: 16 }}><GroupNav groupId={active.id} suffix={suffix} showTexts={!como} /></div>}
             {!active && !como && <p style={{ marginTop: 16 }}><Link to="/profesor/textos">Mis textos</Link></p>}
+            {!como && profile?.role === 'teacher' && <p style={{ marginTop: 16 }}><Link to="/profesor/competiciones">Competiciones</Link></p>}
           </aside>
           <section className="grow stack" style={{ gap: 20 }}>
             {notice && <p className="ok" role="status">{notice}</p>}

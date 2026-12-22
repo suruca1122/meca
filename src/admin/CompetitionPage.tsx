@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
+import { useAuth } from '../auth/AuthProvider';
 import { finalStanding, rank, roundPhase, type Scoring } from '@shared/competition';
 import * as data from '../data/competitions';
 import type { Competition, CompetitionGroup, Entry, Person, Round } from '../data/competitions';
@@ -41,6 +42,7 @@ function download(name: string, csv: string) {
 /** Una competición: grupos y centros, inscritos, rondas con su salida y tabla en directo, y resultado final. */
 export default function CompetitionPage({ api = defaultApi, pollMs = 2000 }: { api?: CompetitionApi; pollMs?: number }) {
   const { id = '' } = useParams();
+  const teacherMode = useAuth().profile?.role === 'teacher';
   const [comp, setComp] = useState<Competition | null | undefined>(undefined);
   const [groups, setGroups] = useState<CompetitionGroup[]>([]);
   const [candidates, setCandidates] = useState<Person[]>([]);
@@ -105,7 +107,7 @@ export default function CompetitionPage({ api = defaultApi, pollMs = 2000 }: { a
   return (
     <AppShell>
       <div className="stack" style={{ gap: 20 }}>
-        <Link to="/admin/competiciones">← Competiciones</Link>
+        <Link to={teacherMode ? '/profesor/competiciones' : '/admin/competiciones'}>← Competiciones</Link>
         <div className="section-head">
           <div>
             <h1>{comp.name}</h1>
@@ -119,7 +121,7 @@ export default function CompetitionPage({ api = defaultApi, pollMs = 2000 }: { a
         </div>
         {error && <p role="alert" className="error">{error}</p>}
 
-        <GroupsSection groups={groups} allGroups={allGroups} disabled={finished}
+        <GroupsSection groups={groups} allGroups={allGroups} disabled={finished} teacherMode={teacherMode}
           save={(gs) => act(() => api.setCompetitionGroups(id, gs))} />
         <MembersSection candidates={candidates} members={members} disabled={finished}
           save={(ids) => act(() => api.setMembers(id, ids))} />
@@ -154,7 +156,8 @@ export default function CompetitionPage({ api = defaultApi, pollMs = 2000 }: { a
                       <button type="button" className="btn" onClick={() => void act(() => api.createRound(id, {
                         name: `Ronda ${rounds.length + 1}`, durationS: r.round.durationS, source: r.round.source, lessonNumber: r.round.lessonNumber ?? undefined,
                         exerciseNumber: r.round.exerciseNumber ?? undefined, customTextId: r.round.customTextId ?? undefined,
-                        body: bodyOf(r.round, texts), allowBackspace: r.round.allowBackspace, studentIds: r.entries.map((e) => e.studentId),
+                        body: bodyOf(r.round, texts), allowBackspace: r.round.allowBackspace,
+                        studentIds: r.entries.map((e) => e.studentId).filter((s) => members.some((m) => m.studentId === s)),
                       }))}>Repetir ronda</button>
                       <button type="button" className="btn" onClick={() => download(`${comp.name} - ${r.round.name}.csv`,
                         data.entriesCsv(rows.map((e) => ({ ...e, position: pos.get(e.studentId) ?? null })), r.round.endsAt))}>Descargar CSV</button>
@@ -264,30 +267,40 @@ function ReasonDialog({ title, label, action, initial = '', onClose, onSubmit }:
   );
 }
 
-function GroupsSection({ groups, allGroups, disabled, save }: {
-  groups: CompetitionGroup[]; allGroups: Group[]; disabled: boolean; save: (g: { groupId: string; centreLabel: string }[]) => Promise<void>;
+function GroupsSection({ groups, allGroups, disabled, teacherMode, save }: {
+  groups: CompetitionGroup[]; allGroups: Group[]; disabled: boolean; teacherMode: boolean;
+  save: (g: { groupId: string; centreLabel: string }[]) => Promise<void>;
 }) {
   const [draft, setDraft] = useState(groups.map((g) => ({ groupId: g.groupId, centreLabel: g.centreLabel })));
   const [adding, setAdding] = useState('');
   useEffect(() => { setDraft(groups.map((g) => ({ groupId: g.groupId, centreLabel: g.centreLabel }))); }, [groups]);
+  const groupName = (gid: string) => {
+    const g = allGroups.find((x) => x.id === gid) ?? groups.find((x) => x.groupId === gid);
+    return g ? ('name' in g ? g.name : g.groupName) : '';
+  };
   const nameOf = (gid: string) => {
     const g = allGroups.find((x) => x.id === gid) ?? groups.find((x) => x.groupId === gid);
-    return g ? `${'name' in g ? g.name : g.groupName} · ${g.teacherName}` : gid;
+    if (!g) return gid;
+    return teacherMode ? groupName(gid) : `${groupName(gid)} · ${g.teacherName}`;
   };
+  // En las competiciones del profesorado no hay centros: cada grupo se etiqueta con su nombre (se ve en la pantalla).
+  const toSave = () => (teacherMode ? draft.map((d) => ({ ...d, centreLabel: groupName(d.groupId).slice(0, 80) || d.centreLabel })) : draft);
   const free = allGroups.filter((g) => !draft.some((d) => d.groupId === g.id));
-  const changed = JSON.stringify(draft) !== JSON.stringify(groups.map((g) => ({ groupId: g.groupId, centreLabel: g.centreLabel })));
+  const changed = JSON.stringify(toSave()) !== JSON.stringify(groups.map((g) => ({ groupId: g.groupId, centreLabel: g.centreLabel })));
   return (
     <section className="card stack" aria-labelledby="h-grupos">
-      <h2 id="h-grupos">Grupos y centros</h2>
-      {draft.length === 0 && <p className="muted">Añade los grupos que participan. Cada grupo lleva el nombre de su centro, que se verá en la pantalla.</p>}
+      <h2 id="h-grupos">{teacherMode ? 'Grupos' : 'Grupos y centros'}</h2>
+      {draft.length === 0 && <p className="muted">{teacherMode
+        ? 'Añade los grupos que participan. En la pantalla, debajo de cada nombre, se verá su grupo.'
+        : 'Añade los grupos que participan. Cada grupo lleva el nombre de su centro, que se verá en la pantalla.'}</p>}
       <ul className="plain-list stack" style={{ gap: 6 }}>
         {draft.map((d, i) => (
           <li key={d.groupId} className="row" style={{ gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <span className="grow">{nameOf(d.groupId)}</span>
-            <label className="row" style={{ gap: 6, alignItems: 'center' }}><span className="small">Centro</span>
+            {!teacherMode && <label className="row" style={{ gap: 6, alignItems: 'center' }}><span className="small">Centro</span>
               <input value={d.centreLabel} disabled={disabled} maxLength={80}
                 onChange={(e) => setDraft(draft.map((x, j) => (j === i ? { ...x, centreLabel: e.target.value } : x)))} />
-            </label>
+            </label>}
             {!disabled && <button type="button" className="btn" onClick={() => setDraft(draft.filter((_, j) => j !== i))}>Quitar</button>}
           </li>
         ))}
@@ -297,11 +310,11 @@ function GroupsSection({ groups, allGroups, disabled, save }: {
           <label className="field"><span>Añadir grupo</span>
             <select value={adding} onChange={(e) => setAdding(e.target.value)}>
               <option value="">Elige un grupo…</option>
-              {free.map((g) => <option key={g.id} value={g.id}>{`${g.name} · ${g.teacherName}`}</option>)}
+              {free.map((g) => <option key={g.id} value={g.id}>{teacherMode ? g.name : `${g.name} · ${g.teacherName}`}</option>)}
             </select>
           </label>
           <button type="button" className="btn" disabled={!adding} onClick={() => { setDraft([...draft, { groupId: adding, centreLabel: 'IES Rey Don García' }]); setAdding(''); }}>+ Añadir grupo</button>
-          <button type="button" className="btn btn-primary" disabled={!changed} onClick={() => void save(draft)}>Guardar grupos</button>
+          <button type="button" className="btn btn-primary" disabled={!changed} onClick={() => void save(toSave())}>Guardar grupos</button>
         </div>
       )}
     </section>

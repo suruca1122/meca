@@ -54,6 +54,8 @@ export default function App() {
             <Route path="/admin/competiciones" element={<RequireRole roles={['admin']}><CompetitionsPage /></RequireRole>} />
             <Route path="/admin/competiciones/:id" element={<RequireRole roles={['admin']}><CompetitionPage /></RequireRole>} />
             <Route path="/admin/nota" element={<RequireRole roles={['admin']}><GradeDefaultsPage /></RequireRole>} />
+            <Route path="/profesor/competiciones" element={<RequireRole roles={['teacher']}><CompetitionsPage /></RequireRole>} />
+            <Route path="/profesor/competiciones/:id" element={<RequireRole roles={['teacher']}><CompetitionPage /></RequireRole>} />
             <Route path="/profesor/textos" element={<RequireRole roles={['teacher', 'admin']}><TextsPage /></RequireRole>} />
             <Route path="/profesor/grupo/:groupId/en-clase" element={<RequireRole roles={['teacher', 'admin']}><LivePage /></RequireRole>} />
             <Route path="/profesor/grupo/:groupId/objetivos" element={<RequireRole roles={['teacher', 'admin']}><GoalsPage /></RequireRole>} />

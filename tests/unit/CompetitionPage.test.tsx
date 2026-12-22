@@ -7,7 +7,7 @@ import type { Competition, Entry, Person, Round } from '../../src/data/competiti
 import { WithAuth, profile } from './auth-test-utils';
 
 const at = (s: number) => new Date(Date.now() + s * 1000).toISOString();
-const comp: Competition = { id: 'k', name: 'Liga', screenCode: 'ABC234', scoring: 'last_round', finishedAt: null, createdAt: at(-9999) };
+const comp: Competition = { id: 'k', name: 'Liga', screenCode: 'ABC234', scoring: 'last_round', finishedAt: null, createdAt: at(-9999), createdByName: 'Admin' };
 const round = (id: string, position: number, startsAt: string | null, endsAt: string | null): Round => ({
   id, competitionId: 'k', position, name: `Ronda ${position}`, durationS: 60, source: 'lesson', lessonNumber: 1, exerciseNumber: 1,
   customTextId: null, allowBackspace: false, startsAt, endsAt,
@@ -18,13 +18,13 @@ const entry = (roundId: string, p: Person, netPpm: number): Entry => ({ ...p, ro
 const ana = person('a', 'Ana Ruiz');
 const blas = person('b', 'Blas Gil');
 
-function setup(rounds: Round[]) {
+function setup(rounds: Round[], role: 'admin' | 'teacher' = 'admin', members: Person[] = [ana, blas]) {
   const api: CompetitionApi = {
     getCompetition: vi.fn().mockResolvedValue(comp),
     listCompetitionGroups: vi.fn().mockResolvedValue([{ groupId: 'g', groupName: 'Grupo A', teacherName: 'Profe', centreLabel: 'Centro A' }]),
     setCompetitionGroups: vi.fn().mockResolvedValue(undefined),
     listCandidates: vi.fn().mockResolvedValue([ana, blas]),
-    listMembers: vi.fn().mockResolvedValue([ana, blas]),
+    listMembers: vi.fn().mockResolvedValue(members),
     setMembers: vi.fn().mockResolvedValue(undefined),
     listRounds: vi.fn().mockResolvedValue(rounds),
     listEntries: vi.fn().mockImplementation(async (rid: string) => [entry(rid, ana, 200), entry(rid, blas, 150)]),
@@ -32,12 +32,12 @@ function setup(rounds: Round[]) {
     startRound: vi.fn(), cancelStart: vi.fn().mockResolvedValue(undefined),
     disqualify: vi.fn().mockResolvedValue(undefined),
     renameCompetition: vi.fn(), setScoring: vi.fn().mockResolvedValue(undefined), finishCompetition: vi.fn().mockResolvedValue(undefined),
-    listGroups: vi.fn().mockResolvedValue([]), listTexts: vi.fn().mockResolvedValue([]),
+    listGroups: vi.fn().mockResolvedValue([{ id: 'g2', name: 'Grupo B', teacherName: 'Profe' }]), listTexts: vi.fn().mockResolvedValue([]),
   };
   render(
-    <MemoryRouter initialEntries={['/admin/competiciones/k']}>
-      <WithAuth value={{ session: {} as never, profile: profile('admin') }}>
-        <Routes><Route path="/admin/competiciones/:id" element={<CompetitionPage api={api} pollMs={60_000} />} /></Routes>
+    <MemoryRouter initialEntries={[`/${role === 'admin' ? 'admin' : 'profesor'}/competiciones/k`]}>
+      <WithAuth value={{ session: {} as never, profile: profile(role) }}>
+        <Routes><Route path={`/${role === 'admin' ? 'admin' : 'profesor'}/competiciones/:id`} element={<CompetitionPage api={api} pollMs={60_000} />} /></Routes>
       </WithAuth>
     </MemoryRouter>,
   );
@@ -72,4 +72,22 @@ test('criterio del resultado y terminar la competición', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Terminar competición' }));
   await userEvent.click(screen.getByRole('button', { name: 'Sí, terminar' }));
   expect(api.finishCompetition).toHaveBeenCalledWith('k');
+});
+
+test('en una competición del profesorado no hay centro: cada grupo se etiqueta con su nombre', async () => {
+  const api = setup([], 'teacher');
+  expect(await screen.findByRole('heading', { name: 'Grupos' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: '← Competiciones' })).toHaveAttribute('href', '/profesor/competiciones');
+  expect(screen.queryByLabelText('Centro')).not.toBeInTheDocument();
+  await userEvent.selectOptions(screen.getByLabelText('Añadir grupo'), 'g2');
+  expect(screen.getByRole('option', { name: 'Grupo B' })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: '+ Añadir grupo' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar grupos' }));
+  expect(api.setCompetitionGroups).toHaveBeenCalledWith('k', [{ groupId: 'g', centreLabel: 'Grupo A' }, { groupId: 'g2', centreLabel: 'Grupo B' }]);
+});
+
+test('repetir una ronda solo apunta a quien sigue inscrito', async () => {
+  const api = setup([round('r1', 1, at(-200), at(-100))], 'admin', [ana]);
+  await userEvent.click(await screen.findByRole('button', { name: 'Repetir ronda' }));
+  expect(api.createRound).toHaveBeenCalledWith('k', expect.objectContaining({ studentIds: ['a'] }));
 });

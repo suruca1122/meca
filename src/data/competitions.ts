@@ -9,7 +9,7 @@ import type { AvatarConfig } from './motivation';
 import { invoke } from './people';
 import { getActiveYear } from './years';
 
-export type Competition = { id: string; name: string; screenCode: string; scoring: Scoring; finishedAt: string | null; createdAt: string };
+export type Competition = { id: string; name: string; screenCode: string; scoring: Scoring; finishedAt: string | null; createdAt: string; createdByName: string };
 export type CompetitionGroup = { groupId: string; groupName: string; teacherName: string; centreLabel: string };
 export type Round = {
   id: string; competitionId: string; position: number; name: string; durationS: number; source: 'lesson' | 'custom';
@@ -30,12 +30,13 @@ export const RIDERS_ERROR = 'Una ronda admite de 2 a 50 participantes';
 
 type Row = Record<string, any>;
 
-const COMP_COLS = 'id, name, screen_code, scoring, finished_at, created_at';
+const COMP_COLS = 'id, name, screen_code, scoring, finished_at, created_at, creator:profiles!competitions_created_by_fkey(full_name)';
 const ROUND_COLS = 'id, competition_id, position, name, duration_s, source, lesson_number, exercise_number, custom_text_id, allow_backspace, starts_at, ends_at';
 const ENTRY_COLS = 'round_id, student_id, joined_at, saved_at, keystrokes, errors, net_ppm, ppm, accuracy, left_window, submitted_at, disqualified_reason';
 
 const toCompetition = (r: Row): Competition => ({
   id: r.id, name: r.name, screenCode: r.screen_code, scoring: r.scoring, finishedAt: r.finished_at, createdAt: r.created_at,
+  createdByName: r.creator?.full_name ?? '',
 });
 const toRound = (r: Row): Round => ({
   id: r.id, competitionId: r.competition_id, position: r.position, name: r.name, durationS: r.duration_s, source: r.source,
