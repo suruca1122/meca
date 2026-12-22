@@ -10,7 +10,7 @@ type ResultLike = Pick<PracticeResult, 'source' | 'lessonNumber' | 'exerciseNumb
 export type PassRule = { minAccuracy: number; minPpm: (createdAt: string) => number };
 
 /** Día en que se pasó de 4 (lecciones 1–9) o 3 (10–20) ejercicios a 8 y entró la velocidad mínima. Lo hecho antes se respeta. */
-export const LEGACY_CUTOFF = '2026-12-23T00:00:00Z';
+export const LEGACY_CUTOFF = '2026-12-22T18:05:00Z';
 /** Ejercicios que tenía cada lección antes del cambio. */
 export const LEGACY_EXERCISES = (lesson: number) => (lesson <= 9 ? 4 : 3);
 
