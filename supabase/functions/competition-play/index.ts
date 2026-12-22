@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
       serverNow: stamp, startsAt: round.starts_at, endsAt: round.ends_at, durationS: round.duration_s, name: round.name,
       competitionName: comp?.name ?? '', allowBackspace: round.allow_backspace, text: round.starts_at ? round.body : null,
       keyLog: entry.key_log ?? [], leftWindow: entry.left_window ?? [], submitted: !!entry.submitted_at, position,
+      mine: entry.submitted_at ? { netPpm: entry.net_ppm, keystrokes: entry.keystrokes, errors: entry.errors, accuracy: Number(entry.accuracy) } : null,
     });
   }
 

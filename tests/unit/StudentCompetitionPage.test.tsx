@@ -12,7 +12,7 @@ const iso = (t: number) => new Date(t).toISOString();
 function joined(extra: Partial<JoinedRound> = {}): JoinedRound {
   return {
     serverNow: iso(Date.now() + 180_000), startsAt: iso(SERVER + 5000), endsAt: iso(SERVER + 65_000), durationS: 60, name: 'Ronda 1', competitionName: 'Liga',
-    allowBackspace: false, text: 'asdf jklñ asdf jklñ', keyLog: [], leftWindow: [], submitted: false, position: null, ...extra,
+    allowBackspace: false, text: 'asdf jklñ asdf jklñ', keyLog: [], leftWindow: [], submitted: false, position: null, mine: null, ...extra,
   };
 }
 
@@ -77,4 +77,14 @@ test('al recargar sigue con lo que llevaba', async () => {
   fireEvent.keyDown(screen.getByRole('application', { name: 'Zona de escritura' }), { key: 'd' });
   await advance(2000);
   expect(save.mock.calls.at(-1)![1].map(([k]) => k)).toEqual(['a', 's', 'd']);
+});
+
+test('al reabrir una ronda ya entregada se ven las cifras guardadas y el puesto', async () => {
+  setup(async () => joined({ submitted: true, position: 2, mine: { netPpm: 87, keystrokes: 90, errors: 1, accuracy: 0.989 } }));
+  await advance(0);
+  expect(screen.getByRole('heading', { name: 'Tu resultado' })).toBeInTheDocument();
+  expect(screen.getByText('87')).toBeInTheDocument();
+  expect(screen.getByText('90')).toBeInTheDocument();
+  expect(screen.getByText('98,9 %')).toBeInTheDocument();
+  expect(screen.getByText('Has quedado en el puesto 2')).toBeInTheDocument();
 });

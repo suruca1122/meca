@@ -127,6 +127,16 @@ test('al pasar la hora de fin se entrega con la duración completa y da el puest
   expect((await callFn(bea, 'competition-play', { roundId: r, action: 'join' })).body.position).toBe(2);
 });
 
+test('al volver a entrar tras entregar, la persona recibe sus cifras; antes de entregar, no', async () => {
+  const r = await newRound(nextPos(), { body: 'asdf asdf asdf asdf asdf asdf asdf asdf' });
+  expect((await callFn(ana, 'competition-play', { roundId: r, action: 'join' })).body.mine).toBeNull();
+  await startedAgo(r, 61_000);
+  const keys = (s: string) => [...s].map((k, i) => [k, 1000 + i * 200]);
+  await callFn(ana, 'competition-play', { roundId: r, action: 'save', keyLog: keys('asdf asdf asdf asdx'), leftWindow: [] });
+  const j = await callFn(ana, 'competition-play', { roundId: r, action: 'join' });
+  expect(j.body.mine).toEqual({ netPpm: 14, keystrokes: 19, errors: 1, accuracy: expect.closeTo(18 / 19, 5) });
+});
+
 test('quien deja de guardar a medias cuenta sobre la duración completa, no sobre lo que escribió', async () => {
   const r = await newRound(nextPos(), { body: 'asdf asdf asdf asdf asdf asdf asdf asdf asdf asdf' });
   await startedAgo(r, 20_000);

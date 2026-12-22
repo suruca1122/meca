@@ -243,6 +243,8 @@ export async function listMyRounds(db: SupabaseClient = supabase): Promise<MyRou
 export type JoinedRound = {
   serverNow: string; startsAt: string | null; endsAt: string | null; durationS: number; name: string; competitionName: string;
   allowBackspace: boolean; text: string | null; keyLog: KeyLog; leftWindow: number[]; submitted: boolean; position: number | null;
+  /** Las cifras guardadas de quien llama, una vez entregada la ronda (para verlas al volver a entrar). */
+  mine: { netPpm: number; keystrokes: number; errors: number; accuracy: number } | null;
 };
 
 export function joinRound(roundId: string, db: SupabaseClient = supabase) {

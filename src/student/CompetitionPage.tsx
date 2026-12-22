@@ -52,6 +52,9 @@ export default function CompetitionPage({ join = joinRound, save = saveRound }: 
     return () => clearInterval(t);
   }, [waiting, phase, refresh]);
 
+  // Lo recién entregado, o lo guardado si se vuelve a abrir la ronda más tarde.
+  const mine = result ?? j?.mine ?? null;
+
   let body;
   if (!j) {
     body = <section className="card">{error ? <p role="alert" className="error">{error}</p> : <p className="loading">Cargando…</p>}</section>;
@@ -60,12 +63,12 @@ export default function CompetitionPage({ join = joinRound, save = saveRound }: 
       <section className="card stack" style={{ maxWidth: 560 }}>
         <h1>Tu resultado</h1>
         <p className="muted">{`${j.competitionName} · ${j.name}`}</p>
-        {result && (
+        {mine && (
           <dl className="stats-bar">
-            <div><dt>PPM netas</dt><dd>{result.netPpm}</dd></div>
-            <div><dt>Pulsaciones</dt><dd>{result.keystrokes}</dd></div>
-            <div><dt>Errores</dt><dd>{result.errors}</dd></div>
-            <div><dt>Precisión</dt><dd>{pct(result.accuracy)}</dd></div>
+            <div><dt>PPM netas</dt><dd>{mine.netPpm}</dd></div>
+            <div><dt>Pulsaciones</dt><dd>{mine.keystrokes}</dd></div>
+            <div><dt>Errores</dt><dd>{mine.errors}</dd></div>
+            <div><dt>Precisión</dt><dd>{pct(mine.accuracy)}</dd></div>
           </dl>
         )}
         <p className="result-position">{j.position != null ? `Has quedado en el puesto ${j.position}` : 'Calculando tu puesto…'}</p>
