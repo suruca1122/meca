@@ -91,3 +91,9 @@ test('repetir una ronda solo apunta a quien sigue inscrito', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Repetir ronda' }));
   expect(api.createRound).toHaveBeenCalledWith('k', expect.objectContaining({ studentIds: ['a'] }));
 });
+
+test('en una competición del profesorado las tablas no repiten el grupo como centro', async () => {
+  setup([round('r1', 1, at(-200), at(-100))], 'teacher');
+  expect(await screen.findAllByRole('columnheader', { name: 'Nombre' })).toHaveLength(2);
+  expect(screen.queryByRole('columnheader', { name: 'Centro' })).not.toBeInTheDocument();
+});

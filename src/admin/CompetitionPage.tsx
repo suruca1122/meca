@@ -167,12 +167,12 @@ export default function CompetitionPage({ api = defaultApi, pollMs = 2000 }: { a
                 {phase !== 'ready' && (
                   <div className="table-wrap">
                     <table>
-                      <thead><tr><th>Puesto</th><th>Nombre</th><th>Centro</th><th>Grupo</th><th>PPM netas</th><th>PPM</th><th>Errores</th><th>Precisión</th><th>Salidas de la ventana</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
+                      <thead><tr><th>Puesto</th><th>Nombre</th>{!teacherMode && <th>Centro</th>}<th>Grupo</th><th>PPM netas</th><th>PPM</th><th>Errores</th><th>Precisión</th><th>Salidas de la ventana</th><th>Estado</th><th><span className="sr-only">Acciones</span></th></tr></thead>
                       <tbody>
                         {rows.map((e) => (
                           <tr key={e.studentId} className={e.disqualifiedReason ? 'row-bad' : undefined}>
                             <td>{pos.get(e.studentId) ?? '—'}</td>
-                            <td>{e.fullName}</td><td>{e.centre}</td><td>{e.groupName}</td>
+                            <td>{e.fullName}</td>{!teacherMode && <td>{e.centre}</td>}<td>{e.groupName}</td>
                             <td><strong>{e.netPpm}</strong></td><td>{e.ppm.toLocaleString('es-ES')}</td><td>{e.errors}</td><td>{pct(e.accuracy)}</td>
                             <td>{e.leftWindow}</td><td>{data.entryStatus(e, r.round.endsAt, now)}</td>
                             <td>{e.disqualifiedReason
@@ -201,7 +201,7 @@ export default function CompetitionPage({ api = defaultApi, pollMs = 2000 }: { a
           {standing.length > 0 ? (
             <div className="table-wrap">
               <table>
-                <thead><tr><th>Puesto</th><th>Nombre</th><th>Centro</th><th>PPM netas</th><th>Precisión</th><th>Errores</th></tr></thead>
+                <thead><tr><th>Puesto</th><th>Nombre</th><th>{teacherMode ? 'Grupo' : 'Centro'}</th><th>PPM netas</th><th>Precisión</th><th>Errores</th></tr></thead>
                 <tbody>{standing.map((s) => (
                   <tr key={s.studentId}><td>{s.position}</td><td>{s.fullName}</td><td>{s.centre}</td><td><strong>{s.netPpm}</strong></td><td>{pct(s.accuracy)}</td><td>{s.errors}</td></tr>
                 ))}</tbody>
