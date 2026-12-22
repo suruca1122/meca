@@ -84,7 +84,7 @@ export default function StudentHome({ load = loadStudentContext, today = todayIn
           {ctx.exams.length > 0 && <ExamsCard exams={ctx.exams} />}
           <section className="card stack" aria-labelledby="h-lecciones">
             <h2 id="h-lecciones">Lecciones</h2>
-            <LessonMap statuses={statuses} />
+            <LessonMap statuses={statuses} results={ctx.results} rule={ctx.passRule ?? ctx.settings.minAccuracy} canReinforce={weak.length >= 2} />
           </section>
 
           <div className="home-grid">

@@ -4,7 +4,8 @@ import { savePractice, type NewPractice, type PracticeResult } from '../data/pra
 import { toSpanishError } from '../lib/errors';
 import { LESSONS } from '../practice/lessons';
 import { countable, counts } from '../practice/quality';
-import { lessonProgress } from '../practice/progress';
+import { exerciseVerdict, lessonProgress, minAccuracyOf } from '../practice/progress';
+import { lessonWeakKeys, resists } from '../practice/tips';
 import { buildReinforcement, weakKeys } from '../practice/reinforcement';
 import { achievementsOf, snapshotOf, type Achievement } from '../motivation/celebrate';
 import { motivationOf } from '../motivation/summary';
@@ -18,6 +19,7 @@ import type { FinishedPractice } from '../practice/useTyping';
 import { WORDS } from '../practice/words';
 import AppShell from '../ui/AppShell';
 import { loadStudentContext, type StudentContext } from './context';
+import LessonTips from './LessonTips';
 
 type Props = {
   mode: 'lesson' | 'text' | 'reinforcement';
@@ -31,7 +33,8 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
   const params = useParams();
   const [ctx, setCtx] = useState<StudentContext | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState<{ r: FinishedPractice; status: 'saved' | 'pending' | 'failed'; passedNow: boolean } | null>(null);
+  /** `minPpm`: velocidad que pedía este intento; `stuck`: tras él, la lección se resiste. */
+  const [done, setDone] = useState<{ r: FinishedPractice; status: 'saved' | 'pending' | 'failed'; passedNow: boolean; minPpm: number; stuck: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [seed] = useState(() => Date.now());
 
@@ -41,7 +44,11 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
 
   const lessonNo = Number(params.lesson);
   const exerciseNo = Number(params.exercise);
+  const rule = ctx ? ctx.passRule ?? ctx.settings.minAccuracy : 0.9;
   const progress = useMemo(() => (ctx ? lessonProgress(ctx.results, ctx.unlockedUpTo, ctx.passRule ?? ctx.settings.minAccuracy) : []), [ctx]);
+  /** Lo que hace falta hoy para superar un ejercicio de lección. */
+  const needPpm = typeof rule === 'number' ? 0 : rule.minPpm(new Date().toISOString());
+  const needText = `Para superarlo: ${Math.round(minAccuracyOf(rule) * 100)} % de precisión${needPpm > 0 ? ` y ${needPpm} PPM` : ''}`;
 
   const problem = useMemo((): string | null => {
     if (!ctx) return null;
@@ -100,17 +107,18 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
         ...p, accuracy, id: `local-${Date.now()}`, studentId: '', createdAt: new Date().toISOString(),
         ppm: r.durationMs > 0 ? Math.round((r.keystrokes * 600_000) / r.durationMs) / 10 : 0,
       };
-      const after = lessonProgress([...ctx.results, saved], ctx.unlockedUpTo, ctx.passRule ?? ctx.settings.minAccuracy);
+      const all = [...ctx.results, saved];
+      const after = lessonProgress(all, ctx.unlockedUpTo, rule);
       const passedNow = mode === 'lesson' && progress[lessonNo - 1].state !== 'passed' && after[lessonNo - 1].state === 'passed';
       tell(passedNow);
-      setDone({ r, status, passedNow });
+      setDone({ r, status, passedNow, minPpm: exerciseVerdict(saved, rule).minPpm, stuck: mode === 'lesson' && resists(all, lessonNo, rule) });
       const day = todayInMadrid();
       setCelebrate(achievementsOf(snapshotOf(motivationOf(ctx, day)), snapshotOf(motivationOf({ ...ctx, results: [saved, ...ctx.results] }, day))));
       setCtx({ ...ctx, results: [saved, ...ctx.results] });
     } catch {
       // El servidor lo ha rechazado (no es un corte de red): se enseña el resultado igualmente.
       tell(false);
-      setDone({ r, status: 'failed', passedNow: false });
+      setDone({ r, status: 'failed', passedNow: false, minPpm: 0, stuck: false });
     }
   }
 
@@ -135,7 +143,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       )}
       {exercise && !done && (
         <TypingScreen key={`${attempt}-${lessonNo}-${exerciseNo}-${params.textId}`} title={exercise.title} subtitle={exercise.subtitle} text={exercise.text} gradeConfig={ctx!.gradeConfig} onFinish={finish}
-          onKey={() => live.key()} onProgress={(pr) => live.progress(pr)}
+          onKey={() => live.key()} onProgress={(pr) => live.progress(pr)} note={mode === 'lesson' ? needText : undefined}
           actions={(
             <>
               <button type="button" className="btn" onClick={() => setAttempt((a) => a + 1)}>Reiniciar</button>
@@ -146,12 +154,16 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
       {exercise && done && (
         <ResultPanel
           keystrokes={done.r.keystrokes} errors={done.r.errors} durationMs={done.r.durationMs} gradeConfig={ctx!.gradeConfig}
-          minAccuracy={ctx!.settings.minAccuracy} lesson={mode === 'lesson'}
+          minAccuracy={ctx!.settings.minAccuracy} lesson={mode === 'lesson'} minPpm={done.minPpm}
           message={
             <>
               {done.passedNow && <p className="ok">{`¡Lección ${lessonNo} superada!`}</p>}
               {done.status === 'pending' && <p className="error">Sin conexión: tu resultado se enviará en cuanto vuelva.</p>}
               {done.status === 'failed' && <p role="alert" className="error">No se ha podido guardar este resultado. Repite el ejercicio o avisa a tu profesor/a.</p>}
+              {done.stuck && (
+                <LessonTips lesson={lessonNo} weakKeys={lessonWeakKeys(ctx!.results, lessonNo)}
+                  canReinforce={weakKeys(countable(ctx!.results, ctx!.settings.minAccuracy).slice(0, 30)).length >= 2} />
+              )}
             </>
           }
         >

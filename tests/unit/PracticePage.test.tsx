@@ -128,3 +128,61 @@ test('el resultado y la barra en directo muestran las PPM netas', async () => {
   const result = await screen.findByRole('region', { name: 'Resultado' });
   expect(within(result).getByText('PPM netas')).toBeInTheDocument();
 });
+
+describe('velocidad mínima y consejos', () => {
+  const rule = { minAccuracy: 0.9, minPpm: () => 80 };
+  const withRule = (results: StudentContext['results'] = []): StudentContext => ({ ...ctx, results, passRule: rule });
+  function setupCtx(c: StudentContext, path = '/alumno/leccion/1/1') {
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <WithAuth value={{ session: {} as never, profile: profile('student') }}>
+          <LiveProvider session={live} open={() => ({ send: () => {}, onWatchers: () => {}, close: () => {} })}>
+            <Routes>
+              <Route path="/alumno/leccion/:lesson/:exercise" element={<PracticePage mode="lesson" loadContext={async () => c} save={vi.fn().mockResolvedValue('saved')} />} />
+            </Routes>
+          </LiveProvider>
+        </WithAuth>
+      </MemoryRouter>,
+    );
+  }
+  let t = 0;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2027-01-15T10:00:00Z'));
+    t = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => (t += 1000));
+  });
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
+
+  test('antes de empezar dice qué hace falta para superar el ejercicio', async () => {
+    setupCtx(withRule());
+    expect(await screen.findByText('Para superarlo: 90 % de precisión y 80 PPM')).toBeInTheDocument();
+  });
+
+  test('sin velocidad mínima solo pide la precisión', async () => {
+    setupCtx({ ...ctx, passRule: { minAccuracy: 0.9, minPpm: () => 0 } });
+    expect(await screen.findByText('Para superarlo: 90 % de precisión')).toBeInTheDocument();
+  });
+
+  test('si no llega a la velocidad, lo explica con sus PPM y da un consejo', async () => {
+    setupCtx(withRule());
+    await typeAll(LESSONS[0].exercises[0].text);
+    expect(await screen.findByText(/No llegas a la velocidad mínima: has hecho \d+ PPM y hacen falta 80\./)).toBeInTheDocument();
+    expect(screen.getByText(/Repite el ejercicio: cada vuelta te saldrá más rápido/)).toBeInTheDocument();
+    expect(screen.queryByText(/Esta práctica no cuenta/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Consejos para esta lección')).not.toBeInTheDocument();
+  });
+
+  test('cuando la lección se resiste, ofrece consejos y practicar las teclas difíciles', async () => {
+    const fail = (i: number) => ({
+      id: `f${i}`, studentId: 's', source: 'lesson' as const, lessonNumber: 1, exerciseNumber: 1, title: 'x', startedAt: '2027-01-10T10:00:00Z',
+      durationMs: 120_000, keystrokes: 80, errors: 5, accuracy: 0.94, ppm: 40, keyErrors: { a: 3, s: 2 }, createdAt: '2027-01-10T10:00:00Z',
+    });
+    setupCtx(withRule(Array.from({ length: 4 }, (_, i) => fail(i)) as StudentContext['results']));
+    await typeAll(LESSONS[0].exercises[0].text);
+    const box = await screen.findByRole('region', { name: 'Consejos para esta lección' });
+    expect(within(box).getByText(/F y J/)).toBeInTheDocument();
+    expect(within(box).getByText(/«a»/)).toBeInTheDocument();
+    expect(within(box).getByRole('link', { name: 'Practicar mis teclas difíciles' })).toHaveAttribute('href', '/alumno/refuerzo');
+  });
+});

@@ -27,12 +27,14 @@ type Props = {
   onProgress?: (p: LiveProgress) => void;
   /** Botones extra en la cabecera (en la práctica: «Reiniciar» y «Salir»). */
   actions?: ReactNode;
+  /** Una línea bajo el título (por ejemplo, qué hace falta para superar el ejercicio). */
+  note?: ReactNode;
 };
 
 const KB_KEY = 'meca.keyboard';
 
 export default function TypingScreen({
-  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay, onProgress, actions,
+  title, subtitle, text, gradeConfig, allowBackspace = true, onFinish, showKeyboard = true, hideLiveGrade = false, onKey, clock, replay, onProgress, actions, note,
 }: Props) {
   const { state, stats, press } = useTyping(text, allowBackspace, onFinish, { clock, replay });
   const [kbPref, setShowKb] = useState(() => localStorage.getItem(KB_KEY) !== 'hidden');
@@ -77,6 +79,7 @@ export default function TypingScreen({
         <div>
           <p className="muted small">{subtitle}</p>
           <h1>{title}</h1>
+          {note && <p className="small">{note}</p>}
         </div>
         <div className="row typing-actions">
           {actions}
