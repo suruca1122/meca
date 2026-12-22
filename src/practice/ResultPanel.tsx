@@ -12,6 +12,12 @@ type Props = {
   minPpm?: number;
 };
 
+/** La cifra de la casilla (redondeada); con un decimal si redondeando ya llegaría al mínimo. */
+function shownPpm(ppm: number, minPpm: number): string {
+  const r = Math.round(ppm);
+  return r < minPpm ? String(r) : (Math.floor(ppm * 10) / 10).toLocaleString('es-ES', { maximumFractionDigits: 1 });
+}
+
 export default function ResultPanel({ keystrokes, errors, durationMs, gradeConfig, message, children, minAccuracy = DEFAULT_MIN_ACCURACY, lesson = false, minPpm = 0 }: Props) {
   const ppm = Math.round((keystrokes * 60000) / durationMs * 10) / 10;
   const accuracy = (keystrokes - errors) / keystrokes;
@@ -31,7 +37,7 @@ export default function ResultPanel({ keystrokes, errors, durationMs, gradeConfi
       </dl>
       {slow && !inaccurate && (
         <p className="error" role="status">
-          {`No llegas a la velocidad mínima: has hecho ${Math.floor(ppm)} PPM y hacen falta ${minPpm}. `}
+          {`No llegas a la velocidad mínima: has hecho ${shownPpm(ppm, minPpm)} PPM y hacen falta ${minPpm}. `}
           {`Esta práctica suma XP y racha, pero no supera el ejercicio. ${failTip({ slow, inaccurate })}`}
         </p>
       )}
