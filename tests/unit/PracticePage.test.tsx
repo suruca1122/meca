@@ -186,3 +186,26 @@ describe('velocidad mínima y consejos', () => {
     expect(within(box).getByRole('link', { name: 'Practicar mis teclas difíciles' })).toHaveAttribute('href', '/alumno/refuerzo');
   });
 });
+
+test('al superar la lección, da la enhorabuena y ofrece empezar la siguiente', async () => {
+  const before = LESSONS[0].exercises.slice(0, 7).map((_, i) => ({
+    id: `p${i}`, studentId: 's', source: 'lesson' as const, lessonNumber: 1, exerciseNumber: i + 1, title: 'x', startedAt: '2027-01-10T10:00:00Z',
+    durationMs: 60_000, keystrokes: 100, errors: 1, accuracy: 0.99, ppm: 100, keyErrors: {}, createdAt: '2027-01-10T10:00:00Z',
+  }));
+  const c: StudentContext = { ...ctx, results: before as StudentContext['results'] };
+  render(
+    <MemoryRouter initialEntries={['/alumno/leccion/1/8']}>
+      <WithAuth value={{ session: {} as never, profile: profile('student') }}>
+        <LiveProvider session={live} open={() => ({ send: () => {}, onWatchers: () => {}, close: () => {} })}>
+          <Routes>
+            <Route path="/alumno/leccion/:lesson/:exercise" element={<PracticePage mode="lesson" loadContext={async () => c} save={vi.fn().mockResolvedValue('saved')} />} />
+          </Routes>
+        </LiveProvider>
+      </WithAuth>
+    </MemoryRouter>,
+  );
+  await typeAll(LESSONS[0].exercises[7].text);
+  const card = await screen.findByRole('region', { name: '¡Enhorabuena!' });
+  expect(within(card).getByRole('link', { name: 'Empezar la lección 2' })).toHaveAttribute('href', '/alumno/leccion/2/1');
+  expect(screen.queryByRole('link', { name: 'Siguiente lección' })).not.toBeInTheDocument();
+});

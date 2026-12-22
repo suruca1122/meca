@@ -19,6 +19,7 @@ import type { FinishedPractice } from '../practice/useTyping';
 import { WORDS } from '../practice/words';
 import AppShell from '../ui/AppShell';
 import { loadStudentContext, type StudentContext } from './context';
+import LessonCongrats from './LessonCongrats';
 import LessonTips from './LessonTips';
 
 type Props = {
@@ -157,7 +158,7 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
           minAccuracy={ctx!.settings.minAccuracy} lesson={mode === 'lesson'} minPpm={done.minPpm}
           message={
             <>
-              {done.passedNow && <p className="ok">{`¡Lección ${lessonNo} superada!`}</p>}
+              {done.passedNow && <LessonCongrats lesson={lessonNo} results={ctx!.results} rule={rule} />}
               {done.status === 'pending' && <p className="error">Sin conexión: tu resultado se enviará en cuanto vuelva.</p>}
               {done.status === 'failed' && <p role="alert" className="error">No se ha podido guardar este resultado. Repite el ejercicio o avisa a tu profesor/a.</p>}
               {done.stuck && (
@@ -168,7 +169,9 @@ export default function PracticePage({ mode, loadContext = loadStudentContext, s
           }
         >
           <button type="button" className="btn" onClick={() => { setDone(null); setCelebrate([]); setAttempt((a) => a + 1); }}>Repetir</button>
-          {nextLink && <Link className="btn btn-primary" to={nextLink.to} onClick={() => setDone(null)}>{nextLink.label}</Link>}
+          {nextLink && !(done.passedNow && nextLink.label === 'Siguiente lección') && (
+            <Link className="btn btn-primary" to={nextLink.to} onClick={() => setDone(null)}>{nextLink.label}</Link>
+          )}
           <Link className="btn" to="/alumno">Volver al inicio</Link>
         </ResultPanel>
       )}
