@@ -1,0 +1,35 @@
+# Publica la web en Cloudflare Pages (https://mecarey.pages.dev) cada vez que cambia main.
+# Necesita el secreto CLOUDFLARE_API_TOKEN (token de Cloudflare con permiso "Cloudflare Pages: Edit").
+# La URL y la clave anon de Supabase son públicas: ya van dentro de la web publicada. Nunca pongas aquí la service_role.
+name: Publicar en Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar-pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      VITE_SUPABASE_URL: https://jzxglevxpbibuqryjcqn.supabase.co
+      VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imp6eGdsZXZ4cGJpYnVxcnlqY3FuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjYxNjgsImV4cCI6MjExMTkwMjE2OH0.GWbsPMeIC9gB8UUBIO2HYZ95hpJBoPAHsHTmI1q2X6M
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Subir a Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 9fc04676d22bbe3148d9bd215ce473cf
+        run: npx -y wrangler@4 pages deploy dist --project-name mecarey --branch main --commit-dirty=true
