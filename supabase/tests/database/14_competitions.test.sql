@@ -55,7 +55,8 @@ update public.competition_entries set disqualified_reason = null;
 
 -- Docente
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000aa","role":"authenticated"}', true);
-select throws_ok($$ insert into public.competitions (name, screen_code) values ('Mía', 'ZZZZ22') $$, '42501', null, 'un docente no crea competiciones');
+select throws_ok($$ insert into public.competitions (name, screen_code, created_by) values ('Mía', 'ZZZZ22', '00000000-0000-0000-0000-0000000000ad') $$,
+  '42501', null, 'un docente no crea competiciones a nombre de otra persona');
 select is((select count(*)::int from public.competitions), 0, 'un docente no ve competiciones');
 
 -- Lucía (participa)
