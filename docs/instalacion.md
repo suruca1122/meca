@@ -149,6 +149,28 @@ El profesorado ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha de
   «En clase ahora» mientras escribe así.
 - Los exámenes y los minijuegos no cambian.
 
+### 4 septies bis. Lecciones: 8 ejercicios, velocidad mínima, enhorabuena y consejos
+
+- Cada una de las 20 lecciones tiene **8 ejercicios**. Los de siempre siguen en su sitio (del 1 al 4 en las lecciones
+  1–9 y del 1 al 3 en las 10–20); los nuevos van detrás.
+- **Lo ya superado se respeta:** una lección superada antes de este cambio, con sus ejercicios de entonces, sigue
+  superada y las siguientes siguen abiertas. Lo hecho antes del cambio no necesita velocidad mínima.
+- **Velocidad mínima para superar ejercicios** («Ajustes del grupo»):
+  - «La del 5 de la evaluación» (por defecto): las PPM que dan un 5 en la evaluación en curso del grupo. Cada práctica
+    se compara con la evaluación en que se hizo, así que lo superado en la 1ª no se pierde cuando el 5 sube en la 2ª.
+    Si el grupo no tiene evaluaciones con fechas, se usa la 1ª.
+  - «Un número fijo», entre 10 y 400 PPM.
+  - «Sin mínimo»: basta con la precisión, como antes.
+  - Solo sirve para superar los ejercicios de las lecciones. Una práctica más lenta sigue sumando XP, racha, trofeos y
+    estadísticas si llega a la precisión mínima.
+- Antes de empezar, el ejercicio dice qué hace falta («Para superarlo: 90 % de precisión y 80 PPM»). Si no se llega a la
+  velocidad, el resultado lo explica con las PPM conseguidas y da un consejo.
+- Al superar una lección sale una **enhorabuena** con la mejor marca, la precisión media, lo que enseña la siguiente
+  lección y el botón para empezarla.
+- Si una lección **se resiste** (5 intentos o más sin superar su ejercicio y la lección sin superar), el resultado y el
+  mapa de lecciones muestran «Consejos para esta lección»: consejos de esa lección, las teclas que más se fallan en ella
+  y, si hay datos, el botón «Practicar mis teclas difíciles».
+
 ### 4 octies. Protección de datos: estudiantes solo con su nombre
 
 - Al dar de alta a un estudiante, el campo es «Nombre»: escribe **solo el nombre, sin apellidos**. Si hay dos con el mismo
