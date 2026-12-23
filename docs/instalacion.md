@@ -192,7 +192,11 @@ Cada vez que se suban cambios al repositorio, Cloudflare vuelve a publicar la we
 
 ### 5 bis. Alternativa: publicar como Worker con un script
 
-Es la forma en que está publicada ahora mismo, en https://meca-rey.meca-rey.workers.dev. Funciona igual
+Ahora Meca-Rey está publicada en Cloudflare Pages, en https://mecarey.pages.dev. La dirección antigua,
+https://meca-rey.meca-rey.workers.dev, redirige a la nueva con `scripts/redirect-meca-rey-worker.js`:
+**no ejecutes** `deploy-cloudflare.sh` con el nombre `meca-rey`, porque quitaría esa redirección.
+
+Esta forma funciona igual
 para el usuario y también es gratis (hasta 100.000 visitas al día). La diferencia es que no se publica sola
 al subir cambios: hay que ejecutar el script.
 
