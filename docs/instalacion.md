@@ -181,7 +181,10 @@ El profesorado ve «Minijuego: <juego>» en **En clase ahora**, y en la ficha de
 
 ### 4 nonies. Competiciones entre grupos y centros
 
-Solo Administración puede crearlas, en **Administración → Competiciones**.
+Administración las crea en **Administración → Competiciones** y ve todas, con quién creó cada una.
+El profesorado también puede crearlas, solo entre el alumnado de sus propios grupos, en **Mi zona →
+Competiciones**: allí ve solo las suyas, y en lugar de «Grupos y centros» elige entre sus grupos (no se escribe
+centro). El resto funciona igual.
 
 1. **+ Nueva competición**: ponle nombre. Cada competición tiene un código de pantalla de 6 letras y un enlace del tipo `https://<tu-web>/pantalla/<código>`. El enlace no pide sesión: se abre en el proyector o en el ordenador de cada centro, y sirve para toda la competición («Copiar enlace»).
 2. **Grupos y centros**: añade los grupos que participan y escribe el nombre de su centro (es lo que se ve en la pantalla). Pulsa «Guardar grupos».
@@ -196,38 +199,38 @@ Si se ve a alguien haciendo trampa, «Descalificar» (con un motivo) lo quita de
 
 ## 5. Publicar la web en Cloudflare Pages
 
+La web está publicada en **https://mecarey.pages.dev**. GitHub la compila y la sube a Cloudflare Pages cada vez
+que cambia la rama `main` (tarea `.github/workflows/publicar-pages.yml`). Para montarlo desde cero:
+
 1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).
-2. Ve a **Workers & Pages → Create → Pages → Connect to Git** y elige el repositorio `suruca1122/meca`.
-3. Configuración de la compilación:
-   - **Framework preset:** `None`.
-   - **Build command:** `npm run build`.
-   - **Build output directory:** `dist`.
-4. En **Environment variables** añade dos variables:
-   - `VITE_SUPABASE_URL` = la Project URL del paso 2;
-   - `VITE_SUPABASE_ANON_KEY` = la clave anon / public del paso 2.
-
-   **Nunca** pongas aquí la clave service_role.
-5. Pulsa **Save and Deploy**. Al terminar, Cloudflare te da la dirección de la web (algo como `https://meca-rey.pages.dev`).
-6. Entra con la cuenta de administración, crea el curso escolar y da de alta al profesorado.
-
-Cada vez que se suban cambios al repositorio, Cloudflare vuelve a publicar la web sola.
-
-### 5 bis. Alternativa: publicar como Worker con un script
-
-Es la forma en que está publicada ahora mismo, en https://meca-rey.meca-rey.workers.dev. Funciona igual
-para el usuario y también es gratis (hasta 100.000 visitas al día). La diferencia es que no se publica sola
-al subir cambios: hay que ejecutar el script.
-
-1. Crea un token en Cloudflare (**Mi perfil → Tokens de API → Crear token → plantilla «Editar Cloudflare
-   Workers»**) y en **Recursos de la cuenta** elige `Incluir` · tu cuenta.
-2. Crea el archivo `.env.local` con `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` (ver `.env.example`).
-3. Ejecuta:
+2. Crea el proyecto de Pages (vacío). El panel nuevo de Cloudflare ya no ofrece Pages en **Workers y Pages →
+   Crear aplicación** (por ahí solo se crean Workers, con dirección `.workers.dev`), así que se crea con Wrangler:
 
    ```bash
-   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... ./scripts/deploy-cloudflare.sh
+   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler pages project create mecarey --production-branch main
    ```
 
-4. En Supabase, **Authentication → URL Configuration**, pon la dirección de la web en **Site URL**.
+   El nombre del proyecto da la dirección: `mecarey` → `https://mecarey.pages.dev`.
+3. Crea un token en Cloudflare: **Mi perfil → Tokens de la API → Crear token → Empezar desde cero (Custom)**,
+   con un solo permiso: **Cuenta · Cloudflare Pages · Editar**, y en recursos, tu cuenta.
+4. Guarda el token en GitHub: en el repositorio, **Settings → Secrets and variables → Actions → New repository
+   secret**, con el nombre `CLOUDFLARE_API_TOKEN`. El token no se vuelve a ver; si caduca, crea otro y
+   sustitúyelo aquí.
+5. Si usas otro proyecto de Supabase u otra cuenta de Cloudflare, cambia en `publicar-pages.yml` los valores de
+   `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (la clave anon / public del paso 2), `CLOUDFLARE_ACCOUNT_ID` y
+   `--project-name`. **Nunca** pongas ahí la clave service_role.
+6. Sube el cambio a `main`. En la pestaña **Actions** de GitHub aparece «Publicar en Cloudflare Pages»; con el
+   tick verde, la web ya está publicada (unos 2 minutos). También se puede lanzar a mano con **Run workflow**.
+7. En Supabase, **Authentication → URL Configuration**, pon `https://mecarey.pages.dev` en **Site URL** y
+   `https://mecarey.pages.dev/**` en **Redirect URLs**.
+8. Entra con la cuenta de administración, crea el curso escolar y da de alta al profesorado.
+
+### 5 bis. Dirección antigua (Worker)
+
+Hasta diciembre de 2026 la web estaba en `https://meca-rey.meca-rey.workers.dev`, publicada como Worker con
+`./scripts/deploy-cloudflare.sh`. Ese Worker se ha borrado y esa dirección ya no funciona: usa siempre
+https://mecarey.pages.dev. El script sigue en el repositorio por si algún día se quisiera volver a publicar
+como Worker, pero crearía de nuevo una dirección `.workers.dev`.
 
 ## 5 ter. Actualizar Meca-Rey a una versión nueva
 
@@ -245,8 +248,8 @@ Cuando haya cambios nuevos en el repositorio:
    El script mira qué migraciones tiene ya el proyecto y aplica, en orden, solo las que faltan. Cada una
    se aplica entera o no se aplica. Si ya están todas, lo dice y no hace nada.
 3. Si alguna función del servidor ha cambiado, vuelve a subirla con `npx supabase functions deploy <nombre>`.
-4. Vuelve a publicar la web: con Cloudflare Pages se publica sola; con el Worker (5 bis), ejecuta otra vez
-   `./scripts/deploy-cloudflare.sh`.
+4. La web se publica sola al subir los cambios a `main` (ver apartado 5). Compruébalo en la pestaña
+   **Actions** de GitHub.
 
 ## 6. Si Supabase pausa el proyecto
 
