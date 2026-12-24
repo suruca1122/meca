@@ -274,7 +274,7 @@
   | `examlevel` | Como en el examen | 5 de nivel examen con 9 o más |
   | `budget` | Presupuesto cuadrado | `presupuesto.completo` perfecto |
   | `liq10` | 10 liquidaciones sin error | 10 perfectos entre `cuentas.corriente`, `cuentas.credito`, `cuentas.corriente.guiado` y `cuentas.credito.guiado` |
-  | `frances` | Maestro del francés | 3 perfectos entre `prestamos.cuadro` y `prestamos.cuadro.guiado` |
+  | `prestamos` | Maestro de los préstamos | 3 perfectos entre `prestamos.cuadro` y `prestamos.cuadro.guiado` |
   | `interes` | Interés al día | 10 perfectos del bloque `capitalizacion` |
   | `rentista` | Rentista | 10 perfectos del bloque `rentas` |
   | `b-presupuesto` | Bloque completado: Presupuesto de tesorería | todos los ejercicios abiertos del bloque con 5 o más al menos una vez (con al menos uno abierto) |
