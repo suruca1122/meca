@@ -4,7 +4,7 @@
 
 **Goal:** El alumnado tiene motivación con temática financiera:
 - experiencia (XP) calculada en el servidor;
-- cinco ascensos, de Ahorrador/a a Tesorero/a;
+- cinco ascensos, de Ahorrador/a a Director/a financiero/a;
 - un avatar que crece de la hucha al rascacielos del banco;
 - 30 trofeos de la práctica;
 - la mejor marca por bloque y la barra de ahorro;
@@ -70,7 +70,7 @@
    | Cajero / Cajera | 300 | 2. La caja fuerte |
    | Gestor / Gestora de cuentas | 900 | 3. La sucursal bancaria |
    | Analista financiero / financiera | 2.000 | 3. La sucursal bancaria (se abren más mejoras) |
-   | Tesorero / Tesorera | 4.000 | 4. El rascacielos del banco |
+   | Director financiero / Directora financiera | 4.000 | 4. El rascacielos del banco |
 
 5. **Avatar:**
    - cuatro partes: «Chica o chico» (solo para el nombre del ascenso), «Color», «Mejora» y «Pegatina»;
@@ -211,8 +211,8 @@
     - `type Phase = 'hucha' | 'caja' | 'sucursal' | 'rascacielos'`;
     - `type Body = 'chica' | 'chico' | 'neutro'`;
     - `RANKS: { id: string; xp: number; phase: Phase; names: Record<Body, string> }[]`, con los cinco de la decisión 4:
-      - ids `ahorrador`, `cajero`, `gestor`, `analista`, `tesorero`;
-      - `names.neutro`: «Ahorrador/a», «Cajero/a», «Gestor/a de cuentas», «Analista financiero/a», «Tesorero/a»;
+      - ids `ahorrador`, `cajero`, `gestor`, `analista`, `director`;
+      - `names.neutro`: «Ahorrador/a», «Cajero/a», «Gestor/a de cuentas», «Analista financiero/a», «Director/a financiero/a»;
     - `PHASE_NAMES: Record<Phase, string>` = «La hucha», «La caja fuerte», «La sucursal bancaria», «El rascacielos del banco»;
     - `rankOf(xp: number): { rank: (typeof RANKS)[number]; index: number; next: (typeof RANKS)[number] | null; toNext: number | null }`.
   - En `summary.ts`:
@@ -229,7 +229,7 @@
     - `rankOf(299)` → Ahorrador/a, `toNext` 1;
     - `rankOf(300)` → Cajero/a;
     - `rankOf(2000)` → Analista con fase `sucursal`;
-    - `rankOf(10000)` → Tesorero/a, `next` `null`, `toNext` `null`;
+    - `rankOf(10000)` → Director/a financiero/a, `next` `null`, `toNext` `null`;
     - nombres de `cajero`: «Cajera», «Cajero», «Cajero/a».
   - `summary.test.ts`:
     - dos prácticas de 18 y 7 XP → `xp` 25;
@@ -293,7 +293,7 @@
   | `mean9` | Sobresaliente | media de 9 o más en las 10 últimas (con al menos 10) |
   | `exam5` | Examen superado | 5 o más en un examen o tarea con la nota visible |
   | `exam9` | Matrícula | 9 o más en un examen o tarea con la nota visible |
-  | `top` | Rascacielos | llegar a Tesorero/a |
+  | `top` | Rascacielos | llegar a Director/a financiero/a |
 
 - [ ] **Step 1: Escribir las pruebas** (`trophies.test.ts`):
   - hay 30 trofeos y los ids no se repiten;
