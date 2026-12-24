@@ -51,6 +51,7 @@
   - `GRACE_MS = 30_000` tras la hora límite. Pasado el margen se corrige lo último guardado a tiempo.
 - **Guardar es corregir:** cada guardado vuelve a generar y corregir, y guarda la nota y los resultados. Así un intento que nadie entrega tiene nota al pasar la hora límite.
 - **Para ver un examen antiguo no hace falta el generador** (spec 10.2). El intento guarda la vista del ejercicio (enunciado y tablas) y los resultados casilla a casilla (estado, valor esperado, fallo típico). La versión del generador se guarda con cada ejercicio.
+- **Nota visible:** por defecto el alumnado no ve la nota de exámenes ni tareas (`exams.show_grade default false`); solo si el profesorado lo marca (decidido por la responsable).
 - **Nota de la evaluación:** `evaluationGrade` (ya existe, métodos media, mejor, última y ponderada), con exámenes y tareas juntos. Los no presentados y no entregados no cuentan, como ahora.
   - Las notas a mano van de 0 a 10, con motivo, en el registro de cambios.
 - **Desaparece** (spec 6.1):
@@ -350,7 +351,7 @@
   - **Fechas:** «Disponible desde» y «Hasta» (examen) o «Fecha límite» (tarea).
   - **Opciones:**
     - «El mismo ejercicio para todo el grupo»;
-    - «Enseñar la nota al entregar»;
+    - «Enseñar la nota al entregar», **sin marcar por defecto** (decidido por la responsable: el alumnado no ve la nota salvo que el profesorado lo marque);
     - «Las correctas por arrastre valen (%)», de 0 a 100, por defecto el del grupo × 100.
   - **Peso en la evaluación.**
   - `settings` se guarda como copia de los del grupo con ese `carriedWeight`.
@@ -364,6 +365,7 @@
   - `ExamDialog`:
     - marcar «Valor actual de una renta», poner 2 y peso 3, y 45 minutos → `create` recibe `{ kind: 'exam', items: [{ exerciseId: 'rentas.actual', count: 2, weight: 3 }], timeLimitS: 2700, settings: { ...grupo, carriedWeight: 1 } }`;
     - en tarea no hay tiempo y `timeLimitS` es `null`;
+    - «Enseñar la nota al entregar» empieza sin marcar y, si no se toca, `showGrade` es `false`;
     - con 50 % de arrastre, `settings.carriedWeight` es 0,5;
     - sin ejercicios, el aviso y no se crea;
     - no aparece ninguna entrada guiada ni paso a paso.
