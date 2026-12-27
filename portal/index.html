@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aplicaciones · IES Rey Don García</title>
-  <meta name="description" content="Acceso a las aplicaciones educativas del IES Rey Don García: Meca-Rey, Quiz-Rey, Conta-Rey, Finan-Rey, Escape-Rey y RH-Rey." />
+  <meta name="description" content="Acceso a las aplicaciones educativas del IES Rey Don García: Meca-Rey, Quiz-Rey, Conta-Rey, Finan-Rey, Escape-Rey y RRHH-Rey." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     :root {
@@ -105,7 +105,7 @@
                '1.º GS Administración y Finanzas: Proceso Integral de la Actividad Comercial',
                '2.º GS Administración y Finanzas: Gestión Financiera'],
         beta: true, links: [{ label: 'Entrar', url: 'https://finanrey.pages.dev' }] },
-      { name: 'RH-Rey', logo: 'RH', color: '#C92A2A', text: 'Cálculo de nóminas, desde las bases de cotización y las aportaciones hasta el recibo de salarios, con documentos parecidos a los de una empresa. Aún en desarrollo: todavía no se puede usar.',
+      { name: 'RRHH-Rey', logo: 'RRHH', color: '#C92A2A', text: 'Cálculo de nóminas, desde las bases de cotización y las aportaciones hasta el recibo de salarios, con documentos parecidos a los de una empresa. Aún en desarrollo: todavía no se puede usar.',
         uses: ['2.º GM Gestión Administrativa: Operaciones Administrativas de Recursos Humanos',
                'Más adelante, 1.º GS Administración y Finanzas: Recursos Humanos y Responsabilidad Social Corporativa',
                'Más adelante, 2.º GS Administración y Finanzas: Gestión de Recursos Humanos'],
@@ -135,6 +135,7 @@
 
       const logo = el('span', 'logo', app.logo ?? app.name[0]);
       logo.setAttribute('aria-hidden', 'true');
+      if (logo.textContent.length > 2) logo.style.fontSize = '16px';
       card.append(logo, el('h2', '', app.name), el('p', '', app.text));
       if (app.uses) {
         const box = el('div', 'uses');
