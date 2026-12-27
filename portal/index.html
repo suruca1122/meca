@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aplicaciones · IES Rey Don García</title>
-  <meta name="description" content="Acceso a las aplicaciones educativas del IES Rey Don García: Meca-Rey, Quiz-Rey, Conta-Rey, Finan-Rey y Escape-Rey." />
+  <meta name="description" content="Acceso a las aplicaciones educativas del IES Rey Don García: Meca-Rey, Quiz-Rey, Conta-Rey, Finan-Rey, Escape-Rey y RH-Rey." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     :root {
@@ -41,7 +41,7 @@
     a.app:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 10px 28px -14px var(--c); }
     .logo {
       width: 52px; height: 52px; border-radius: 14px; background: var(--c); color: #fff;
-      display: grid; place-items: center; font: 700 26px "Space Grotesk", Inter, system-ui, sans-serif;
+      display: grid; place-items: center; letter-spacing: -.02em; font: 700 26px "Space Grotesk", Inter, system-ui, sans-serif;
     }
     h2 { font-size: 22px; }
     .app p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
@@ -79,7 +79,7 @@
   <script>
     // ─── Lista de aplicaciones ─────────────────────────────────────────────
     // Cada aplicación tiene una o varias entradas («links»).
-    // Si no tiene ninguna, la tarjeta sale como «Próximamente».
+    // Si no tiene ninguna, la tarjeta sale como «Próximamente» (o con el texto de «status»).
     const APPS = [
       { name: 'Meca-Rey', color: '#3B5BDB', text: 'Mecanografía: prácticas, retos y competiciones en clase.',
         links: [{ label: 'Entrar', url: 'https://mecarey.pages.dev' }] },
@@ -93,6 +93,8 @@
         beta: true, links: [{ label: 'Entrar', url: 'https://finanrey.pages.dev' }] },
       { name: 'Escape-Rey', color: '#C2255C', text: 'Escape room educativo para la clase. Versión en fase de pruebas.',
         beta: true, links: [{ label: 'Entrar', url: 'https://escape-rey.pages.dev' }] },
+      { name: 'RH-Rey', logo: 'RH', color: '#0B7285', text: 'Prácticas de recursos humanos. Aún en desarrollo: todavía no se puede usar.',
+        status: 'En desarrollo', links: [] },
     ];
     // ───────────────────────────────────────────────────────────────────────
 
@@ -105,9 +107,10 @@
       const card = el(single ? 'a' : 'div', 'app' + (ready ? '' : ' soon'));
       card.style.setProperty('--c', app.color);
       if (single) card.href = app.links[0].url;
-      if (!ready) card.setAttribute('aria-label', app.name + ' (próximamente)');
+      const status = app.status ?? 'Próximamente';
+      if (!ready) card.setAttribute('aria-label', app.name + ' (' + status.toLowerCase() + ')');
 
-      const logo = el('span', 'logo', app.name[0]);
+      const logo = el('span', 'logo', app.logo ?? app.name[0]);
       logo.setAttribute('aria-hidden', 'true');
       card.append(logo, el('h2', '', app.name), el('p', '', app.text));
 
@@ -116,7 +119,7 @@
         const box = el('div', 'links');
         for (const l of app.links) { const a = el('a', 'go', l.label + ' →'); a.href = l.url; box.append(a); }
         card.append(box);
-      } else card.append(el('span', 'badge', 'Próximamente'));
+      } else card.append(el('span', 'badge', status));
       if (ready && app.beta) card.append(el('span', 'badge beta', 'En pruebas'));
 
       const li = el('li'); li.append(card); list.append(li);
