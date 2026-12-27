@@ -48,14 +48,17 @@
     .go { font-weight: 700; color: var(--c); font-size: 15px; text-decoration: none; }
     .links { display: flex; flex-direction: column; gap: 6px; }
     .links .go:hover { text-decoration: underline; }
-    .soon { opacity: .62; }
-    .soon .logo { filter: grayscale(.5); }
+    .soon h2, .soon p { opacity: .62; }
     .badge {
       position: absolute; top: 18px; right: 18px; padding: 3px 8px; border-radius: 6px;
       font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
       background: var(--accent2); color: #1A1203;
     }
     .badge.beta { background: transparent; color: var(--c); border: 1.5px solid var(--c); }
+    /* En modo oscuro, el texto con el color de la aplicación se aclara para que se lea bien. */
+    @media (prefers-color-scheme: dark) {
+      .go, .badge.beta { color: color-mix(in srgb, var(--c) 55%, white); border-color: color-mix(in srgb, var(--c) 55%, white); }
+    }
 
     footer { text-align: center; font-size: 13px; color: var(--muted); padding: 20px 24px 28px; }
     footer strong { color: var(--text); }
@@ -81,19 +84,19 @@
     // Cada aplicación tiene una o varias entradas («links»).
     // Si no tiene ninguna, la tarjeta sale como «Próximamente» (o con el texto de «status»).
     const APPS = [
-      { name: 'Meca-Rey', color: '#3B5BDB', text: 'Mecanografía: prácticas, retos y competiciones en clase.',
+      { name: 'Meca-Rey', color: '#6741D9', text: 'Mecanografía: prácticas, retos y competiciones en clase.',
         links: [{ label: 'Entrar', url: 'https://mecarey.pages.dev' }] },
-      { name: 'Quiz-Rey', color: '#0CA678', text: 'Juego de preguntas para la clase.',
+      { name: 'Quiz-Rey', color: '#E8590C', text: 'Juego de preguntas para la clase.',
         links: [{ label: 'Profesorado: crear la partida', url: 'https://administracion-rdg.onrender.com/profe' }],
         // Render duerme las apps gratuitas sin visitas: la despertamos al abrir esta página.
         wake: 'https://administracion-rdg.onrender.com/' },
-      { name: 'Conta-Rey', color: '#E8590C', text: 'Prácticas de contabilidad. Versión en fase de pruebas.',
+      { name: 'Conta-Rey', color: '#18794E', text: 'Prácticas de contabilidad. Versión en fase de pruebas.',
         beta: true, links: [{ label: 'Entrar', url: 'https://contarey.pages.dev' }] },
-      { name: 'Finan-Rey', color: '#AE3EC9', text: 'Prácticas de finanzas. Versión en fase de pruebas.',
+      { name: 'Finan-Rey', color: '#1971C2', text: 'Prácticas de finanzas. Versión en fase de pruebas.',
         beta: true, links: [{ label: 'Entrar', url: 'https://finanrey.pages.dev' }] },
-      { name: 'Escape-Rey', color: '#C2255C', text: 'Escape room educativo para la clase. Versión en fase de pruebas.',
+      { name: 'Escape-Rey', color: '#0C8599', text: 'Escape room educativo para la clase. Versión en fase de pruebas.',
         beta: true, links: [{ label: 'Entrar', url: 'https://escape-rey.pages.dev' }] },
-      { name: 'RH-Rey', logo: 'RH', color: '#0B7285', text: 'Prácticas de recursos humanos. Aún en desarrollo: todavía no se puede usar.',
+      { name: 'RH-Rey', logo: 'RH', color: '#C92A2A', text: 'Prácticas de recursos humanos. Aún en desarrollo: todavía no se puede usar.',
         status: 'En desarrollo', links: [] },
     ];
     // ───────────────────────────────────────────────────────────────────────
