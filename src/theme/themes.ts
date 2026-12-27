@@ -9,19 +9,19 @@ export type Palette = {
   selBg: string; glow: string; level: Record<Level, [bg: string, fg: string]>;
 };
 
-// Colores de los bocetos aprobados.
+// Colores de los bocetos aprobados. Meca-Rey es violeta (el azul queda para Finan-Rey).
 export const THEMES: Record<PaletteId, Palette> = {
   claro: {
-    bg: '#F3F5FA', surface: '#FFFFFF', surface2: '#F1F3F9', text: '#151A2D', muted: '#596079', border: '#E1E5EF',
-    accent: '#3B5BDB', onAccent: '#FFFFFF', accent2: '#F59F00', ok: '#2B8A3E', err: '#C92A2A', errBorder: '#F0B4B4',
-    selBg: '#F2F5FF', glow: 'none',
-    level: { basica: ['#FFF1DC', '#8A4B00'], medio: ['#E8EDFF', '#2B44A8'], superior: ['#E6F6EA', '#1F6B30'] },
+    bg: '#F5F3FA', surface: '#FFFFFF', surface2: '#F3F1F9', text: '#1B152D', muted: '#5F5979', border: '#E5E1EF',
+    accent: '#6741D9', onAccent: '#FFFFFF', accent2: '#F59F00', ok: '#2B8A3E', err: '#C92A2A', errBorder: '#F0B4B4',
+    selBg: '#F5F2FF', glow: 'none',
+    level: { basica: ['#FFF1DC', '#8A4B00'], medio: ['#F3F0FF', '#5F3DC4'], superior: ['#E6F6EA', '#1F6B30'] },
   },
   oscuro: {
-    bg: '#0E1120', surface: '#171B2E', surface2: '#20253B', text: '#E9ECF6', muted: '#9EA6C0', border: '#2A3049',
-    accent: '#7C9CFF', onAccent: '#0E1120', accent2: '#FFB347', ok: '#5BD27A', err: '#FF7070', errBorder: '#5A2A33',
-    selBg: '#1D2340', glow: 'none',
-    level: { basica: ['#3A2A12', '#FFC978'], medio: ['#25305A', '#C9D6FF'], superior: ['#173325', '#8EE6A6'] },
+    bg: '#110E20', surface: '#1A162E', surface2: '#24203B', text: '#ECE9F6', muted: '#A69EC0', border: '#2F2A49',
+    accent: '#B197FC', onAccent: '#110E20', accent2: '#FFB347', ok: '#5BD27A', err: '#FF7070', errBorder: '#5A2A33',
+    selBg: '#241D40', glow: 'none',
+    level: { basica: ['#3A2A12', '#FFC978'], medio: ['#2E2558', '#D0BFFF'], superior: ['#173325', '#8EE6A6'] },
   },
   neon: {
     bg: '#07060F', surface: '#110E22', surface2: '#1A1633', text: '#F4F2FF', muted: '#ABA5D6', border: '#2E2752',
