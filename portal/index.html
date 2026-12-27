@@ -30,7 +30,7 @@
     .lead { color: var(--muted); max-width: 560px; margin: 12px 0 0; }
 
     main { flex: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 28px 24px 40px; }
-    .apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+    .apps { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 
     .app {
       position: relative; height: 100%; display: flex; flex-direction: column; gap: 14px;
@@ -44,7 +44,12 @@
       display: grid; place-items: center; letter-spacing: -.02em; font: 700 26px "Space Grotesk", Inter, system-ui, sans-serif;
     }
     h2 { font-size: 22px; }
-    .app p { margin: 0; color: var(--muted); font-size: 14px; flex: 1; }
+    .app p { margin: 0; color: var(--muted); font-size: 14px; }
+    .app > .go, .app > .links { margin-top: auto; }
+    .uses { font-size: 13px; color: var(--text); }
+    .uses-title { display: block; font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+    .uses ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
+    .soon .uses { opacity: .62; }
     .go { font-weight: 700; color: var(--c); font-size: 15px; text-decoration: none; }
     .links { display: flex; flex-direction: column; gap: 6px; }
     .links .go:hover { text-decoration: underline; }
@@ -84,17 +89,26 @@
     // Cada aplicación tiene una o varias entradas («links»).
     // Si no tiene ninguna, la tarjeta sale como «Próximamente» (o con el texto de «status»).
     const APPS = [
-      { name: 'Meca-Rey', color: '#6741D9', text: 'Mecanografía: prácticas, retos y competiciones en clase.',
+      { name: 'Meca-Rey', color: '#6741D9', text: 'Mecanografía con lecciones guiadas, minijuegos, retos y competiciones. El profesorado saca la nota de los exámenes.',
+        uses: ['1.º FP Básica Servicios Administrativos: Tratamiento informático de datos',
+               '1.º GM Gestión Administrativa: Tratamiento informático de la información',
+               '1.º GS Administración y Finanzas: Ofimática y proceso de la información'],
         links: [{ label: 'Entrar', url: 'https://mecarey.pages.dev' }] },
-      { name: 'Quiz-Rey', color: '#E8590C', text: 'Juego de preguntas para la clase.',
+      { name: 'Quiz-Rey', color: '#E8590C', text: 'Concurso de preguntas en clase para repasar jugando.',
+        uses: ['Todos los ciclos y módulos: repaso con metodología de gamificación'],
         links: [{ label: 'Profesorado: crear la partida', url: 'https://administracion-rdg.onrender.com/profe' }],
         // Render duerme las apps gratuitas sin visitas: la despertamos al abrir esta página.
         wake: 'https://administracion-rdg.onrender.com/' },
-      { name: 'Conta-Rey', color: '#18794E', text: 'Prácticas de contabilidad. Versión en fase de pruebas.',
+      { name: 'Conta-Rey', color: '#18794E', text: 'Supuestos contables del PGC de PYMES con su solución y corrección al momento. Versión en fase de pruebas.',
+        uses: ['1.º GM Gestión Administrativa: Técnica Contable',
+               '2.º GM Gestión Administrativa: Tratamiento de la Documentación Contable',
+               '1.º GS Administración y Finanzas: Proceso Integral de la Actividad Comercial',
+               '2.º GS Administración y Finanzas: Contabilidad y Fiscalidad'],
         beta: true, links: [{ label: 'Entrar', url: 'https://contarey.pages.dev' }] },
       { name: 'Finan-Rey', color: '#1971C2', text: 'Prácticas de finanzas. Versión en fase de pruebas.',
         beta: true, links: [{ label: 'Entrar', url: 'https://finanrey.pages.dev' }] },
-      { name: 'Escape-Rey', color: '#0C8599', text: 'Escape room educativo para la clase. Versión en fase de pruebas.',
+      { name: 'Escape-Rey', color: '#0C8599', text: 'Escape room educativo: el grupo resuelve retos para escapar. Versión en fase de pruebas.',
+        uses: ['Todos los ciclos y módulos: repaso con metodología de gamificación'],
         beta: true, links: [{ label: 'Entrar', url: 'https://escape-rey.pages.dev' }] },
       { name: 'RH-Rey', logo: 'RH', color: '#C92A2A', text: 'Prácticas de recursos humanos. Aún en desarrollo: todavía no se puede usar.',
         status: 'En desarrollo', links: [] },
@@ -116,6 +130,14 @@
       const logo = el('span', 'logo', app.logo ?? app.name[0]);
       logo.setAttribute('aria-hidden', 'true');
       card.append(logo, el('h2', '', app.name), el('p', '', app.text));
+      if (app.uses) {
+        const box = el('div', 'uses');
+        box.append(el('span', 'uses-title', 'Dónde se usa'));
+        const ul = el('ul');
+        for (const u of app.uses) ul.append(el('li', '', u));
+        box.append(ul);
+        card.append(box);
+      }
 
       if (single) card.append(el('span', 'go', app.links[0].label + ' →'));
       else if (ready) {
