@@ -120,19 +120,19 @@ function Walker({ c }: { c: AvatarConfig }) {
   );
 }
 
-/** Cuerpo a pie bajo la cabeza grande (avatar completo, 64×80): camiseta del color elegido. */
+/** Cuerpo a pie bajo la cabeza grande (avatar completo; ocupa hasta y=89): camiseta del color elegido. */
 function WalkerBody({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
   const { skin, shade: skinShade } = skinOf(c);
   return (
     <g className="walker-body">
-      <Trail id={c.trail} x={22} y={72} />
+      <Trail id={c.trail} x={20} y={77} />
       <path d="M28.4 50 L35.6 50 L36.4 56.4 L27.6 56.4 Z" fill={skinShade} />
       {/* pantalón con costuras, y zapatillas con suela */}
-      <path d="M21.6 67 L42.4 67 L42.8 77 L33.4 77 L32 72 L30.6 77 L21.2 77 Z" fill={PANTS} stroke="rgba(0,0,0,.3)" strokeWidth={0.6} strokeLinejoin="round" />
-      <path d="M32 69 L32 72 M23.4 70.6 L23.2 76 M40.6 70.6 L40.8 76" stroke="rgba(0,0,0,.25)" strokeWidth={0.5} />
-      <path d="M18.8 79.4 Q18.6 76.6 22.4 75.8 L29.6 75.8 Q30.8 77.4 30.8 79.4 Z M45.2 79.4 Q45.4 76.6 41.6 75.8 L34.4 75.8 Q33.2 77.4 33.2 79.4 Z" fill="#fff" stroke="rgba(0,0,0,.4)" strokeWidth={0.5} strokeLinejoin="round" />
-      <path d="M19 78.4 L30.7 78.4 M45 78.4 L33.3 78.4 M23.6 77 L27 77 M40.4 77 L37 77" stroke="rgba(0,0,0,.3)" strokeWidth={0.5} strokeLinecap="round" />
+      <path d="M21.4 67 L42.6 67 L42 85.4 L33.6 85.4 L32 74 L30.4 85.4 L22 85.4 Z" fill={PANTS} stroke="rgba(0,0,0,.3)" strokeWidth={0.6} strokeLinejoin="round" />
+      <path d="M32 69.4 L32 74 M23.4 71 L24 84.4 M40.6 71 L40 84.4 M27.4 77.6 L30.6 77 M36.6 77.6 L33.4 77" stroke="rgba(0,0,0,.22)" strokeWidth={0.5} strokeLinecap="round" />
+      <path d="M18.8 88.4 Q18.6 85.6 22.4 84.4 L29.8 84.4 Q30.8 86.2 30.8 88.4 Z M45.2 88.4 Q45.4 85.6 41.6 84.4 L34.2 84.4 Q33.2 86.2 33.2 88.4 Z" fill="#fff" stroke="rgba(0,0,0,.4)" strokeWidth={0.5} strokeLinejoin="round" />
+      <path d="M19 87.3 L30.7 87.3 M45 87.3 L33.3 87.3 M23.6 85.8 L27 85.8 M40.4 85.8 L37 85.8" stroke="rgba(0,0,0,.3)" strokeWidth={0.5} strokeLinecap="round" />
       {/* brazos doblados, con el pulgar hacia arriba */}
       {['', 'translate(64 0) scale(-1 1)'].map((flip) => (
         <g key={flip} transform={flip || undefined}>
@@ -365,9 +365,12 @@ export default function AvatarView({ config, size = 96, helmetOnly = false, leve
   }
   return (
     <svg className="avatar" width={size} height={size * 1.25} viewBox="0 0 64 80" role="img" aria-label={avatarLabel(c, level)}>
-      {phase === 'walker' && <WalkerBody c={c} />}
-      <HeadShape config={c} phase={phase} />
-      {phase !== 'walker' && <VehicleShape config={c} level={level} y={48} />}
+      {phase === 'walker' ? (
+        // la gorra empieza en y=10: se sube todo 9 para que quepan las piernas
+        <g transform="translate(0 -9)"><WalkerBody c={c} /><HeadShape config={c} phase={phase} /></g>
+      ) : (
+        <><HeadShape config={c} phase={phase} /><VehicleShape config={c} level={level} y={48} /></>
+      )}
     </svg>
   );
 }
