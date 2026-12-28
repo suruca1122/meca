@@ -48,7 +48,7 @@ alguien. Se quiere que se enteren de cada versión con cambios visibles sin tene
 Fechas = días de trabajo según el historial de cambios; la publicación fue el mismo día o el siguiente.
 
 **1.6 · 23–27 dic. 2026**
-- Nueva dirección: https://mecarey.pages.dev (la antigua ya no funciona).
+- Nueva dirección: https://meca-rey.pages.dev (las antiguas ya no se usan; mecarey.pages.dev redirige a la nueva).
 - Meca-Rey cambia de color: ahora es violeta.
 
 **1.5 · 22 dic. 2026**

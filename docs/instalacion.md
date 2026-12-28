@@ -199,7 +199,8 @@ Si se ve a alguien haciendo trampa, «Descalificar» (con un motivo) lo quita de
 
 ## 5. Publicar la web en Cloudflare Pages
 
-La web está publicada en **https://mecarey.pages.dev**. GitHub la compila y la sube a Cloudflare Pages cada vez
+La web está publicada en **https://meca-rey.pages.dev**. La dirección anterior, https://mecarey.pages.dev,
+solo redirige a la nueva (lo hace la misma tarea de GitHub). GitHub la compila y la sube a Cloudflare Pages cada vez
 que cambia la rama `main` (tarea `.github/workflows/publicar-pages.yml`). Para montarlo desde cero:
 
 1. Entra en https://dash.cloudflare.com y crea una cuenta (plan gratuito).
@@ -207,10 +208,10 @@ que cambia la rama `main` (tarea `.github/workflows/publicar-pages.yml`). Para m
    Crear aplicación** (por ahí solo se crean Workers, con dirección `.workers.dev`), así que se crea con Wrangler:
 
    ```bash
-   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler pages project create mecarey --production-branch main
+   CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... npx wrangler pages project create meca-rey --production-branch main
    ```
 
-   El nombre del proyecto da la dirección: `mecarey` → `https://mecarey.pages.dev`.
+   El nombre del proyecto da la dirección: `meca-rey` → `https://meca-rey.pages.dev`.
 3. Crea un token en Cloudflare: **Mi perfil → Tokens de la API → Crear token → Empezar desde cero (Custom)**,
    con un solo permiso: **Cuenta · Cloudflare Pages · Editar**, y en recursos, tu cuenta.
 4. Guarda el token en GitHub: en el repositorio, **Settings → Secrets and variables → Actions → New repository
@@ -218,18 +219,18 @@ que cambia la rama `main` (tarea `.github/workflows/publicar-pages.yml`). Para m
    sustitúyelo aquí.
 5. Si usas otro proyecto de Supabase u otra cuenta de Cloudflare, cambia en `publicar-pages.yml` los valores de
    `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (la clave anon / public del paso 2), `CLOUDFLARE_ACCOUNT_ID` y
-   `--project-name`. **Nunca** pongas ahí la clave service_role.
+   los dos `--project-name`. **Nunca** pongas ahí la clave service_role.
 6. Sube el cambio a `main`. En la pestaña **Actions** de GitHub aparece «Publicar en Cloudflare Pages»; con el
    tick verde, la web ya está publicada (unos 2 minutos). También se puede lanzar a mano con **Run workflow**.
-7. En Supabase, **Authentication → URL Configuration**, pon `https://mecarey.pages.dev` en **Site URL** y
-   `https://mecarey.pages.dev/**` en **Redirect URLs**.
+7. En Supabase, **Authentication → URL Configuration**, pon `https://meca-rey.pages.dev` en **Site URL** y
+   `https://meca-rey.pages.dev/**` en **Redirect URLs**.
 8. Entra con la cuenta de administración, crea el curso escolar y da de alta al profesorado.
 
 ### 5 bis. Dirección antigua (Worker)
 
 Hasta diciembre de 2026 la web estaba en `https://meca-rey.meca-rey.workers.dev`, publicada como Worker con
 `./scripts/deploy-cloudflare.sh`. Ese Worker se ha borrado y esa dirección ya no funciona: usa siempre
-https://mecarey.pages.dev. El script sigue en el repositorio por si algún día se quisiera volver a publicar
+https://meca-rey.pages.dev. El script sigue en el repositorio por si algún día se quisiera volver a publicar
 como Worker, pero crearía de nuevo una dirección `.workers.dev`.
 
 ## 5 ter. Actualizar Meca-Rey a una versión nueva
