@@ -66,28 +66,43 @@ const Shadow = ({ rx = 28 }: { rx?: number }) => <ellipse cx={32} cy={30.6} rx={
 function Walker({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
   const cap = val(c.helmet);
-  const { skin } = skinOf(c);
+  const hair = hairOf(c);
+  const { skin, shade: skinShade } = skinOf(c);
+  const edge = { stroke: 'rgba(0,0,0,.35)', strokeWidth: 0.35, strokeLinejoin: 'round' } as const;
+  const limb = { fill: 'none', strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   return (
     <g className="vehicle-walker">
-      <Trail id={c.trail} x={24} y={20} />
-      {/* brazo y pierna de atrás, más oscuros */}
-      <path d="M31 13 L27 18 L29 21" fill="none" stroke={shirt} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" opacity={0.7} />
-      <path d="M33 21 L29 25 L25 27" fill="none" stroke={PANTS} strokeWidth={3.2} strokeLinecap="round" strokeLinejoin="round" opacity={0.75} />
-      <path d="M23 26.5 L26.5 28" stroke="#fff" strokeWidth={2.4} strokeLinecap="round" opacity={0.75} />
-      {/* tronco */}
-      <path d="M30.5 11 Q34 9.5 37.5 11 L38 21.5 L31 21.5 Z" fill={shirt} stroke="rgba(0,0,0,.3)" strokeWidth={0.6} />
-      {/* pierna y brazo de delante */}
-      <path d="M35 21 L39 25 L37 30" fill="none" stroke={PANTS} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M36 30.2 L41 30.2" stroke="#fff" strokeWidth={2.6} strokeLinecap="round" />
-      <path d="M37 13 L41 17 L44.5 14" fill="none" stroke={shirt} strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" />
-      <circle className="avatar-skin" cx={45} cy={13.5} r={1.4} fill={skin} />
-      {/* cabeza con gorra; coleta por detrás si es chica */}
-      {bodyOf(c) === 'chica' && <path className="hair-ponytail" d="M30.5 4.5 Q26 5.5 26.5 10 Q28.5 7.5 31 7 Z" fill={hairOf(c)} />}
-      <rect className="avatar-skin" x={33} y={8.5} width={2.4} height={2.5} fill={skin} />
-      <circle className="avatar-skin" cx={34} cy={5.5} r={4} fill={skin} />
-      <circle cx={36.3} cy={5.2} r={0.6} fill={DARK} />
-      <path d="M29.8 4.6 A4.3 4.3 0 0 1 38.4 4.6 Z" fill={cap} />
-      <path d="M37.5 4.2 L42 4.9 L37.5 5.4 Z" fill={cap} />
+      <Trail id={c.trail} x={21} y={13} />
+      {/* brazo de delante (el más lejano), pierna de atrás y su zapatilla */}
+      <path d="M35.6 12.4 L37.6 15.2 L40.2 13.6" {...limb} stroke={skinShade} strokeWidth={1.9} />
+      <path d="M34.6 10.6 L38.2 13.8 L36.2 15.4 L34 14 Z" fill={shade(shirt, 0.8)} {...edge} />
+      <path d="M32.6 18.4 L29.8 22.4 L25.2 23.1" {...limb} stroke={shade(PANTS, 0.75)} strokeWidth={3} />
+      <path d="M24.4 21.6 L22.6 21.1 Q21.2 21.3 21.2 23.4 Q21.2 26.6 22.7 27.3 Q23.8 27.3 23.8 25.6 L24.9 24.3 Z" fill="#E9ECEF" {...edge} />
+      {/* pierna de delante y su zapatilla */}
+      <path d="M33.2 18.2 L37.4 21.4 L38.2 26.4" {...limb} stroke={PANTS} strokeWidth={3.4} />
+      <path d="M37 27.4 L39.6 27.2 L43 28.1 Q43.9 28.6 43.3 29.2 L37.4 30.6 Q36.6 30.4 37 27.4 Z" fill="#fff" {...edge} />
+      <path d="M37 29.7 L43.2 28.4" stroke="rgba(0,0,0,.25)" strokeWidth={0.35} />
+      {/* cuello y camiseta */}
+      <path className="avatar-skin" d="M33.4 8.6 L36 9.4 L35.8 11.4 L33 10.8 Z" fill={skin} />
+      <path d="M32 10 Q34.2 11.4 36 10.7 Q37.4 12.4 36.5 14.4 L35.4 18.3 Q32.4 19.4 29.8 18 Q31.2 14.4 30.8 11 Z" fill={shirt} {...edge} />
+      {/* brazo de atrás (el más cercano), por encima de la camiseta */}
+      <path d="M30.6 11.8 L27.8 12.8 L28.1 16" {...limb} stroke={skinShade} strokeWidth={2} />
+      <path d="M32.4 10 Q30.6 9.8 29 10.8 L29.7 13.7 L33 13 Q33.6 11 32.4 10 Z" fill={shirt} {...edge} />
+      <circle className="avatar-skin" cx={28.3} cy={16.8} r={1.4} fill={skin} />
+      <circle className="avatar-skin" cx={40.6} cy={13} r={1.4} fill={skin} />
+      {/* pelo; coleta por detrás si es chica */}
+      {bodyOf(c) === 'chica' && <path className="hair-ponytail" d="M31.6 5.2 Q26.6 5 26.4 11 Q29 10.4 32 7.8 Z" fill={hair} />}
+      <path d="M30.8 5 Q30.8 8.4 33.4 9.6 L35.6 8 L37.6 4.4 Z" fill={hair} />
+      {/* cara de perfil, oreja, ojo, ceja y sonrisa */}
+      <path className="avatar-skin" d="M34.2 5 L38.6 4.6 L38.8 6.6 L39.5 7.5 L38.8 8.1 Q38.7 10.2 36.9 10.2 Q34.4 10 33.8 8 Z" fill={skin} />
+      <circle className="avatar-skin" cx={33.7} cy={7.3} r={1} fill={skin} />
+      <path d="M33.5 6.9 Q34.2 7.2 33.7 7.8" fill="none" stroke="rgba(0,0,0,.35)" strokeWidth={0.3} />
+      <ellipse cx={37.4} cy={6.6} rx={0.75} ry={0.95} fill="#fff" />
+      <ellipse cx={37.6} cy={6.7} rx={0.45} ry={0.7} fill={DARK} />
+      <path d="M36.9 8.7 Q37.8 9 38.5 8.4 Q38.2 9.7 36.9 8.7 Z" fill="#7A1F1F" />
+      {/* gorra con brillo y visera */}
+      <path d="M30.4 6 Q30 1 35 0.9 Q38.2 1 39 4 L41.6 3.6 Q42.4 4 41.4 4.7 Q39.4 5.5 37.4 4.9 Q33.6 4.5 30.4 6 Z" fill={cap} {...edge} />
+      <path d="M32.2 3.4 Q33 2 35 1.9" {...limb} stroke="rgba(255,255,255,.45)" strokeWidth={0.6} />
     </g>
   );
 }
