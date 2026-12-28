@@ -1,6 +1,6 @@
 # Web de acceso: https://reyapps.pages.dev
 
-Página única con enlaces a Meca-Rey, Quiz-Rey, Conta-Rey, Finan-Rey, Escape-Rey y RRHH-Rey.
+Página única con enlaces a Meca-Rey, Quiz-Rey, Conta-Rey, Finan-Rey, Escape-Rey, RRHH-Rey y Ofimática-Rey.
 
 - **Añadir o cambiar una aplicación:** edita la lista `APPS` de `index.html`. Una aplicación sin
   enlaces (`links: []`) sale como «Próximamente»; con `beta: true` lleva la etiqueta «En pruebas», y `status` cambia el texto de «Próximamente» (por ejemplo, «En desarrollo»).
