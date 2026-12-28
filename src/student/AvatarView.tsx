@@ -114,17 +114,22 @@ function WalkerBody({ c }: { c: AvatarConfig }) {
   return (
     <g className="walker-body">
       <Trail id={c.trail} x={22} y={72} />
-      <rect x={28} y={50} width={8} height={7} fill={skinShade} />
-      {/* manos */}
-      <circle className="avatar-skin" cx={12.5} cy={69} r={3} fill={skin} />
-      <circle className="avatar-skin" cx={51.5} cy={69} r={3} fill={skin} />
-      {/* camiseta con mangas */}
-      <path d="M19 57 Q32 52 45 57 L53 66 L48 69 L45 65.5 L45 73 L19 73 L19 65.5 L16 69 L11 66 Z"
-        fill={shirt} stroke="rgba(0,0,0,.3)" strokeWidth={0.8} strokeLinejoin="round" />
-      <path d="M27 55.5 Q32 59 37 55.5" fill="none" stroke="rgba(0,0,0,.25)" strokeWidth={1} />
-      {/* pantalón y zapatillas */}
-      <path d="M19.5 73 L44.5 73 L44 77 L33.5 77 L32 75 L30.5 77 L20 77 Z" fill={PANTS} />
-      <path d="M19 78.6 Q24 76.4 30 78.6 Z M34 78.6 Q40 76.4 45 78.6 Z" fill="#fff" stroke="rgba(0,0,0,.35)" strokeWidth={0.6} />
+      <path d="M28.4 50 L35.6 50 L36.4 56.4 L27.6 56.4 Z" fill={skinShade} />
+      {/* pantalón con costuras, y zapatillas con suela */}
+      <path d="M21.6 67 L42.4 67 L42.8 77 L33.4 77 L32 72 L30.6 77 L21.2 77 Z" fill={PANTS} stroke="rgba(0,0,0,.3)" strokeWidth={0.6} strokeLinejoin="round" />
+      <path d="M32 69 L32 72 M23.4 70.6 L23.2 76 M40.6 70.6 L40.8 76" stroke="rgba(0,0,0,.25)" strokeWidth={0.5} />
+      <path d="M18.8 79.4 Q18.6 76.6 22.4 75.8 L29.6 75.8 Q30.8 77.4 30.8 79.4 Z M45.2 79.4 Q45.4 76.6 41.6 75.8 L34.4 75.8 Q33.2 77.4 33.2 79.4 Z" fill="#fff" stroke="rgba(0,0,0,.4)" strokeWidth={0.5} strokeLinejoin="round" />
+      <path d="M19 78.4 L30.7 78.4 M45 78.4 L33.3 78.4 M23.6 77 L27 77 M40.4 77 L37 77" stroke="rgba(0,0,0,.3)" strokeWidth={0.5} strokeLinecap="round" />
+      {/* brazos y manos */}
+      <path className="avatar-skin" d="M16.4 61 L12.2 66.6 Q10.4 69.4 12.2 70.8 Q14.4 71.8 15.8 69.4 L20.2 63.4 Z" fill={skin} stroke="rgba(0,0,0,.25)" strokeWidth={0.5} strokeLinejoin="round" />
+      <path className="avatar-skin" d="M47.6 61 L51.8 66.6 Q53.6 69.4 51.8 70.8 Q49.6 71.8 48.2 69.4 L43.8 63.4 Z" fill={skin} stroke="rgba(0,0,0,.25)" strokeWidth={0.5} strokeLinejoin="round" />
+      {/* camiseta de manga corta: mangas, tronco, cuello y pliegues */}
+      <path d="M23.4 55.6 Q17.8 56.4 14.8 62 L19.8 65.4 L24 61.6 Z M40.6 55.6 Q46.2 56.4 49.2 62 L44.2 65.4 L40 61.6 Z"
+        fill={shade(shirt, 0.88)} stroke="rgba(0,0,0,.3)" strokeWidth={0.7} strokeLinejoin="round" />
+      <path d="M27.4 54.4 Q32 58.8 36.6 54.4 Q41.4 55.2 42.2 57 L43 69 Q32 70.8 21 69 L21.8 57 Q22.6 55.2 27.4 54.4 Z"
+        fill={shirt} stroke="rgba(0,0,0,.3)" strokeWidth={0.7} strokeLinejoin="round" />
+      <path d="M26.6 55 Q32 60.4 37.4 55" fill="none" stroke="rgba(0,0,0,.25)" strokeWidth={0.8} />
+      <path d="M21.3 67.6 Q32 69.4 42.7 67.6 M22 60.6 L24.6 63 M42 60.6 L39.4 63" fill="none" stroke="rgba(0,0,0,.2)" strokeWidth={0.6} strokeLinecap="round" />
     </g>
   );
 }
@@ -263,7 +268,7 @@ function Hair({ c, color }: { c: AvatarConfig; color: string }) {
     return <path className="hair-long" d="M12.8 29 Q7.6 41 10.4 55.4 Q15.4 58.6 20.4 56 Q16.4 48.6 17 41 L19.4 32 Z M51.2 29 Q56.4 41 53.6 55.4 Q48.6 58.6 43.6 56 Q47.6 48.6 47 41 L44.6 32 Z" fill={color} />;
   }
   if (body === 'chico') return <path className="hair-short" d="M13.8 29 Q13.4 34 14.8 38 Q17 36.4 18.4 32 Z M50.2 29 Q50.6 34 49.2 38 Q47 36.4 45.6 32 Z" fill={color} />;
-  return <path className="hair-mid" d="M13.8 29 Q12.4 37 14.6 42.6 Q18.4 39.4 20.4 32 Z M50.2 29 Q51.6 37 49.4 42.6 Q45.6 39.4 43.6 32 Z" fill={color} />;
+  return <path className="hair-mid" d="M12.6 29 Q7.4 39 12.6 47.4 Q17.4 46 17.4 40 L20.4 32 Z M51.4 29 Q56.6 39 51.4 47.4 Q46.6 46 46.6 40 L43.6 32 Z" fill={color} />;
 }
 
 /** Cabeza de frente (64×64): gorra a pie, casco con visera para los que tienen coche. */
