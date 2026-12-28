@@ -260,10 +260,10 @@ export function VehicleShape({ config, level = 1, x = 0, y = 0 }: { config: Avat
 function Hair({ c, color }: { c: AvatarConfig; color: string }) {
   const body = bodyOf(c);
   if (body === 'chica') {
-    return <path className="hair-long" d="M13.5 29 Q11 44 12.5 56 Q16 58 20 55.5 Q17 46 18.5 31 Z M50.5 29 Q53 44 51.5 56 Q48 58 44 55.5 Q47 46 45.5 31 Z" fill={color} />;
+    return <path className="hair-long" d="M12.8 29 Q7.6 41 10.4 55.4 Q15.4 58.6 20.4 56 Q16.4 48.6 17 41 L19.4 32 Z M51.2 29 Q56.4 41 53.6 55.4 Q48.6 58.6 43.6 56 Q47.6 48.6 47 41 L44.6 32 Z" fill={color} />;
   }
-  if (body === 'chico') return <path className="hair-short" d="M14.5 30 Q15 34 16.5 36 L17.5 31 Z M49.5 30 Q49 34 47.5 36 L46.5 31 Z" fill={color} />;
-  return <path className="hair-mid" d="M14.5 30 Q15 37 18 40 L18.5 31 Z M49.5 30 Q49 37 46 40 L45.5 31 Z" fill={color} />;
+  if (body === 'chico') return <path className="hair-short" d="M13.8 29 Q13.4 34 14.8 38 Q17 36.4 18.4 32 Z M50.2 29 Q50.6 34 49.2 38 Q47 36.4 45.6 32 Z" fill={color} />;
+  return <path className="hair-mid" d="M13.8 29 Q12.4 37 14.6 42.6 Q18.4 39.4 20.4 32 Z M50.2 29 Q51.6 37 49.4 42.6 Q45.6 39.4 43.6 32 Z" fill={color} />;
 }
 
 /** Cabeza de frente (64×64): gorra a pie, casco con visera para los que tienen coche. */
@@ -278,21 +278,31 @@ export function HeadShape({ config, phase }: { config: AvatarConfig; phase: Phas
     const lashes = bodyOf(c) === 'chica' && !glasses;
     return (
       <g>
-        {/* orejas, pelo y cara */}
-        <circle cx={14.5} cy={36} r={3.2} fill={skinShade} />
-        <circle cx={49.5} cy={36} r={3.2} fill={skinShade} />
-        <circle className="avatar-skin" cx={32} cy={34} r={18} fill={skin} stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
+        {/* orejas, cara con mentón y pelo */}
+        <path d="M15.4 35 Q10.8 34.4 11 38.4 Q11.6 42.4 16.2 42.4 Z M48.6 35 Q53.2 34.4 53 38.4 Q52.4 42.4 47.8 42.4 Z" fill={skinShade} />
+        <path d="M12.8 37 Q14.6 37.4 14 40 M51.2 37 Q49.4 37.4 50 40" fill="none" stroke="rgba(0,0,0,.3)" strokeWidth={0.7} strokeLinecap="round" />
+        <path className="avatar-skin" d="M14.6 28 Q13.8 41 19.4 47.4 Q25 53 32 53 Q39 53 44.6 47.4 Q50.2 41 49.4 28 Z" fill={skin} stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
         <Hair c={c} color={hair} />
-        {lashes && <path d="M21.6 37.4 L20.6 36.3 M28.4 37.4 L29.4 36.3 M35.6 37.4 L34.6 36.3 M42.4 37.4 L43.4 36.3" stroke={DARK} strokeWidth={0.8} strokeLinecap="round" />}
+        {lashes && <path d="M21.6 39.4 L20 38 M22.8 38 L21.8 36.8 M42.4 39.4 L44 38 M41.2 38 L42.2 36.8" stroke={DARK} strokeWidth={0.8} strokeLinecap="round" />}
         {glasses ? <rect x={19} y={36.5} width={26} height={6.5} rx={3} fill="#343A40" /> : (
           <g>
-            <ellipse cx={25} cy={39.5} rx={2.6} ry={3} fill="#fff" /><circle cx={25.6} cy={39.9} r={1.7} fill={DARK} /><circle cx={26.2} cy={39.2} r={0.5} fill="#fff" />
-            <ellipse cx={39} cy={39.5} rx={2.6} ry={3} fill="#fff" /><circle cx={39.6} cy={39.9} r={1.7} fill={DARK} /><circle cx={40.2} cy={39.2} r={0.5} fill="#fff" />
+            <path d="M22.4 36.6 Q25 35.2 27.8 36.4 M36.2 36.4 Q39 35.2 41.6 36.6" fill="none" stroke={hair} strokeWidth={1.2} strokeLinecap="round" />
+            {[25.2, 38.8].map((cx) => (
+              <g key={cx}>
+                <ellipse cx={cx} cy={41} rx={3} ry={3.5} fill="#fff" stroke="rgba(0,0,0,.35)" strokeWidth={0.4} />
+                <ellipse cx={cx} cy={41.3} rx={2} ry={2.5} fill="#5C3B1E" />
+                <ellipse cx={cx} cy={41.4} rx={1.2} ry={1.6} fill={DARK} />
+                <circle cx={cx + 0.8} cy={40.1} r={0.7} fill="#fff" />
+              </g>
+            ))}
           </g>
         )}
-        <circle cx={20.5} cy={44.5} r={2.4} fill="#FF8787" opacity={0.45} />
-        <circle cx={43.5} cy={44.5} r={2.4} fill="#FF8787" opacity={0.45} />
-        <path d="M27 46.5 Q32 50 37 46.5" fill="none" stroke={DARK} strokeWidth={1.6} strokeLinecap="round" />
+        <path d="M31 44.6 Q32 45.6 33 44.6" fill="none" stroke="rgba(0,0,0,.4)" strokeWidth={0.9} strokeLinecap="round" />
+        <ellipse cx={20.4} cy={46} rx={2.4} ry={1.6} fill="#FF8787" opacity={0.45} />
+        <ellipse cx={43.6} cy={46} rx={2.4} ry={1.6} fill="#FF8787" opacity={0.45} />
+        {/* sonrisa abierta con dientes */}
+        <path d="M27 46.8 Q32 48 37 46.8 Q36 51 32 51 Q28 51 27 46.8 Z" fill="#7A1F1F" stroke="rgba(0,0,0,.35)" strokeWidth={0.4} strokeLinejoin="round" />
+        <path d="M27.8 47 Q32 48 36.2 47 L35.6 48.4 Q32 49.2 28.4 48.4 Z" fill="#fff" />
         {/* gorra: tapa toda la parte de arriba de la cabeza */}
         <g className="head-cap">
           <path d="M12.6 31 A19.4 19.4 0 0 1 51.4 31 Z" fill={cap} stroke="rgba(0,0,0,.35)" strokeWidth={1} />
@@ -301,6 +311,7 @@ export function HeadShape({ config, phase }: { config: AvatarConfig; phase: Phas
           <path d="M13 31 L51 31" stroke="rgba(0,0,0,.3)" strokeWidth={1.4} />
           <path d="M16 30.5 Q32 27.5 48 30.5 Q47 34.5 32 35 Q17 34.5 16 30.5 Z" fill={cap} stroke="rgba(0,0,0,.35)" strokeWidth={0.9} />
           <path d="M18 31.5 Q32 34 46 31.5" fill="none" stroke="rgba(0,0,0,.2)" strokeWidth={0.8} />
+          <path d="M16.6 24 Q18.4 18.4 23 15.6" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={1.4} strokeLinecap="round" />
         </g>
         <Sticker value={sticker} x={32} y={23} width={26} />
       </g>
