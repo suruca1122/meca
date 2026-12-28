@@ -140,46 +140,50 @@ function CityCar({ c, level }: { c: AvatarConfig; level: number }) {
     <g className="vehicle-car">
       <Shadow />
       <Trail id={c.trail} x={8} y={16} />
-      {val(c.accessory) === 'antena' && <g><line x1={37} y1={7.6} x2={41} y2={0.5} stroke="#495057" strokeWidth={0.9} /><circle cx={41} cy={0.8} r={1} fill="#E03131" /></g>}
+      {val(c.accessory) === 'antena' && <g><line x1={30} y1={7} x2={26.5} y2={0.8} stroke="#495057" strokeWidth={0.9} /><circle cx={26.5} cy={1.1} r={1} fill="#E03131" /></g>}
       {mine && up === 'escape' && (
         <g className="upgrade-escape">
-          <rect x={0.5} y={23.2} width={6} height={1.6} rx={0.8} fill="#ADB5BD" stroke="#495057" strokeWidth={0.4} />
-          <rect x={0.5} y={25.4} width={6} height={1.6} rx={0.8} fill="#ADB5BD" stroke="#495057" strokeWidth={0.4} />
+          <rect x={0.5} y={24.2} width={7} height={1.6} rx={0.8} fill="#ADB5BD" stroke="#495057" strokeWidth={0.4} />
+          <rect x={0.5} y={26.4} width={7} height={1.6} rx={0.8} fill="#ADB5BD" stroke="#495057" strokeWidth={0.4} />
         </g>
       )}
-      {/* carrocería */}
-      <path d="M4.5 24.5 Q3.8 19.5 6 17.6 L14 15.6 Q16.5 8.6 22 7.6 L38.5 7.6 Q42.5 7.8 46.5 12 L50 15.4 Q56.5 16.2 59 18.6 Q60.4 21 59.8 24.5 Z"
-        fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.8} strokeLinejoin="round" />
-      {/* sombra baja y brillo del lateral */}
-      <path d="M4.6 21.5 L59.9 21.5 L59.8 24.5 L4.5 24.5 Z" fill="rgba(0,0,0,.16)" />
-      <path d="M7 17.4 L50 16.6" stroke="rgba(255,255,255,.45)" strokeWidth={0.8} strokeLinecap="round" />
-      {/* pasos de rueda */}
-      <circle cx={16} cy={25} r={6.8} fill="#2B2F33" />
-      <circle cx={48} cy={25} r={6.8} fill="#2B2F33" />
-      {/* cristales con reflejo */}
-      <path d="M17.6 15.2 Q19.6 9.6 23.6 9.3 L30.4 9.3 L30.4 15.2 Z" fill={glass} stroke="rgba(0,0,0,.3)" strokeWidth={0.5} />
-      <path d="M32.4 9.3 L38.2 9.3 Q41.3 9.4 44.4 12.4 L46.9 15.2 L32.4 15.2 Z" fill={glass} stroke="rgba(0,0,0,.3)" strokeWidth={0.5} />
-      <path d="M34.5 14 L38 10.4 M37.2 14 L40 11.2" stroke="rgba(255,255,255,.6)" strokeWidth={0.7} strokeLinecap="round" />
-      {/* puerta, tirador y retrovisor */}
-      <path d="M31.4 8.2 L31.4 23 M46.6 16 Q46.8 20 46 23" fill="none" stroke="rgba(0,0,0,.28)" strokeWidth={0.6} />
-      <rect x={33} y={17.4} width={3} height={0.9} rx={0.45} fill="rgba(0,0,0,.4)" />
-      <path d="M44.6 14.2 L47.4 13.4 L47.6 15.2 L45 15.4 Z" fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.4} />
-      {/* parachoques y luces */}
-      <rect x={3.4} y={21.8} width={5.4} height={2.6} rx={1.2} fill="#495057" />
-      <rect x={55.6} y={21.8} width={5.4} height={2.6} rx={1.2} fill="#495057" />
-      <rect x={5} y={17.6} width={2} height={3} rx={0.6} fill="#E03131" />
-      <path d="M56.2 18 Q58.6 18.4 59.3 20.2 L56.2 20.2 Z" fill={mine && up === 'faros' ? '#FFE066' : '#FFF9DB'} stroke="rgba(0,0,0,.3)" strokeWidth={0.3} />
-      {mine && up === 'faros' && <path className="upgrade-faros" d="M59.5 18.6 L64 16.5 L64 22.5 L59.5 20.4 Z" fill="#FFE066" opacity={0.55} />}
-      {val(c.accessory) === 'aleron' && <path d="M12.5 7.8 L21.5 7.2 L21 9.2 L14.5 9.6 Z" fill="#343A40" />}
+      {/* carrocería: portón trasero, techo, capó corto y morro */}
+      <path d="M9.6 7.8 Q16 6.3 24.5 6.3 Q32 6.3 36.4 7.7 Q41 9.6 47.2 14.2 Q53.6 14.8 56.6 16.4 Q59.4 18.4 60 21.6 L60.5 25.4 Q60.4 27 58.4 27.2 L6.6 27.2 Q3.6 26.8 3.5 24.6 Q3.4 21.4 4.6 19.6 Q5 14.4 9.6 7.8 Z"
+        fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.7} strokeLinejoin="round" />
+      {/* brillos del techo y del lateral, y sombra baja */}
+      <path d="M14 7.5 Q24 6.5 34 7.7" fill="none" stroke="rgba(255,255,255,.5)" strokeWidth={0.6} strokeLinecap="round" />
+      <path d="M8.6 16.6 Q30 15.4 54.6 17.4" fill="none" stroke="rgba(255,255,255,.4)" strokeWidth={0.8} strokeLinecap="round" />
+      <path d="M3.6 23.4 Q30 24.8 60.2 23.4 L60.5 25.4 Q60.4 27 58.4 27.2 L6.6 27.2 Q3.6 26.8 3.5 24.6 Z" fill="rgba(0,0,0,.18)" />
+      {/* cristales: marco oscuro, tres ventanillas, luna y reflejo */}
+      <path d="M11.6 13.4 Q13 9.6 15.4 8.4 Q25 7.4 34.4 8.4 Q38.6 10.4 42.6 15.4 L28 15 L14.2 14.4 Z" fill={DARK} strokeLinejoin="round" />
+      <path d="M12.7 12.9 Q13.8 10.3 15.4 9.4 L14.7 13.6 Z" fill={glass} />
+      <path d="M16.3 13.7 L17.2 9.1 Q21.6 8.6 26.4 8.5 L26.4 14.1 Z" fill={glass} />
+      <path d="M28.4 8.5 Q31.6 8.6 34 9.2 Q37.6 11 40.6 14.7 L29 14.2 Z" fill={glass} />
+      <path d="M37.4 8.8 Q41.4 10.6 45.8 14.2 L44.2 14.4 Q41 11.2 37.4 8.8 Z" fill={glass} stroke="rgba(0,0,0,.3)" strokeWidth={0.3} />
+      <path d="M31 13.2 L34 10.2 M33.6 13.2 L35.8 11" stroke="rgba(255,255,255,.65)" strokeWidth={0.7} strokeLinecap="round" />
+      {/* puertas, tiradores y retrovisor */}
+      <path d="M27.6 15 L27.8 25.4 L42.6 25.4 Q44 20.6 42.8 15.6 M14.6 14.6 Q14.8 18 17.4 20 Q18.8 22 19.4 25.4 L27.8 25.4" fill="none" stroke="rgba(0,0,0,.3)" strokeWidth={0.45} />
+      <rect x={16.4} y={16.7} width={3.2} height={0.9} rx={0.45} fill="rgba(0,0,0,.4)" />
+      <rect x={29.4} y={17} width={3.2} height={0.9} rx={0.45} fill="rgba(0,0,0,.4)" />
+      <path d="M39.2 15.4 Q38.8 13.2 40.4 13 Q42.6 13 42.6 14.6 L42.2 15.8 Z" fill={body} stroke="rgba(0,0,0,.45)" strokeWidth={0.4} />
+      {/* luces y toma de aire delantera */}
+      <path d="M6 15 L8.4 14.8 Q8.6 17.4 7 18.8 L4.9 19 Q5 16.6 6 15 Z" fill="#E03131" stroke="rgba(0,0,0,.35)" strokeWidth={0.3} />
+      <ellipse cx={56.8} cy={18.9} rx={1.7} ry={2} transform="rotate(-24 56.8 18.9)" fill={mine && up === 'faros' ? '#FFE066' : '#FFF9DB'} stroke="rgba(0,0,0,.4)" strokeWidth={0.4} />
+      <rect x={58} y={22.2} width={1.6} height={2.6} rx={0.7} fill={DARK} />
+      {mine && up === 'faros' && <path className="upgrade-faros" d="M58.4 17.6 L64 15.4 L64 23 L58.4 20.4 Z" fill="#FFE066" opacity={0.55} />}
+      {val(c.accessory) === 'aleron' && <path d="M4.6 5.4 L14.6 4.4 L14.2 6.2 L11.6 6.6 L11.2 8 L9.4 8.2 L9.4 6.8 L5.2 7.2 Z" fill="#343A40" stroke="rgba(255,255,255,.25)" strokeWidth={0.3} />}
       {mine && up === 'dorsal' && (
         <g className="upgrade-dorsal">
-          <circle cx={40} cy={18.8} r={3.6} fill="#fff" stroke={DARK} strokeWidth={0.6} />
-          <text x={40} y={19.2} fontSize={4.6} fontWeight={800} textAnchor="middle" dominantBaseline="middle" fill={DARK}>{level}</text>
+          <circle cx={36} cy={20.6} r={3.6} fill="#fff" stroke={DARK} strokeWidth={0.6} />
+          <text x={36} y={21} fontSize={4.6} fontWeight={800} textAnchor="middle" dominantBaseline="middle" fill={DARK}>{level}</text>
         </g>
       )}
+      {/* pasos de rueda y ruedas */}
+      <circle cx={12.4} cy={25.4} r={6} fill="#2B2F33" />
+      <circle cx={50.4} cy={25.4} r={6} fill="#2B2F33" />
       <g className={sport ? 'upgrade-llantas' : undefined}>
-        <Wheel cx={16} cy={25} r={5.6} rim={sport ? '#FAB005' : undefined} spokes={sport} />
-        <Wheel cx={48} cy={25} r={5.6} rim={sport ? '#FAB005' : undefined} spokes={sport} />
+        <Wheel cx={12.4} cy={25.6} r={5.1} rim={sport ? '#FAB005' : undefined} spokes={sport} />
+        <Wheel cx={50.4} cy={25.6} r={5.1} rim={sport ? '#FAB005' : undefined} spokes={sport} />
       </g>
     </g>
   );
@@ -198,40 +202,43 @@ function Formula({ c }: { c: AvatarConfig }) {
       {/* alerón trasero */}
       {mine && up === 'aleron-f1' ? (
         <g className="upgrade-aleron-f1">
-          <rect x={0.5} y={4.5} width={1.8} height={17} fill={DARK} />
-          <rect x={0.5} y={5} width={10} height={3.4} rx={0.8} fill={body} stroke={DARK} strokeWidth={0.6} />
-          <rect x={1.5} y={9.4} width={8.5} height={2} rx={0.6} fill={body} stroke={DARK} strokeWidth={0.5} />
-          <rect x={6.6} y={11} width={1.6} height={8} fill={DARK} />
+          <path d="M6.6 9 L8.8 9 L10.4 19 L7.6 19 Z" fill={DARK} />
+          <path d="M1 5.4 L11.4 4.4 L11.4 7.2 L1 8.4 Z M1.8 10 L10.6 9 L10.6 11 L1.8 12.2 Z" fill={body} stroke={DARK} strokeWidth={0.5} strokeLinejoin="round" />
+          <path d="M0.4 4.8 L2.8 4.6 L4 18.6 L1.4 18.6 Z" fill={DARK} />
         </g>
       ) : (
-        <g>
-          <rect x={1} y={9} width={1.5} height={12} fill={DARK} />
-          <rect x={1} y={9} width={8} height={2.4} rx={0.6} fill={DARK} />
-          <rect x={6.4} y={11} width={1.5} height={8} fill={DARK} />
+        <g fill={DARK}>
+          <path d="M6.4 12 L8.6 12 L10.4 19.6 L7.6 19.6 Z" />
+          <path d="M3 10.2 L10.2 9.8 L10.4 13 L3 13.4 Z" fill="#343A40" />
+          <path d="M1 10.4 L5.4 10.2 L6.2 18.8 L2.2 18.8 Z" />
         </g>
       )}
-      {/* fondo plano */}
-      <path d="M6 26 L58 26 L58 27.2 L6 27.2 Z" fill={DARK} />
-      {/* carrocería: motor, toma de aire, cabina y morro */}
-      <path d="M7 25.5 L7 18.5 Q7.4 15.8 10.5 15.3 L15.5 13.8 Q18.5 8.6 22.5 8.4 L25.5 8.4 Q27.6 8.6 28.2 11 L29 15 L37 15 Q40.5 15.2 43.5 17.2 L59.5 20.4 Q63 21.1 63.2 22.6 L63.2 23.8 L44 24.6 L42 26 L20 26 L17.5 25.5 Z"
-        fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.8} strokeLinejoin="round" />
-      <ellipse cx={24} cy={10.2} rx={1.4} ry={1.1} fill={DARK} />
-      {/* pontón lateral con su toma de aire */}
-      <path d="M19 18.4 L38.4 18.4 Q40.4 18.6 41 20.4 L41 24.6 L19.5 24.6 Z" fill="rgba(0,0,0,.14)" />
-      <path d="M38.6 18.6 L41 18.6 Q41.6 20 41.6 21.6 L41.6 22.4 L38.6 22.4 Z" fill={DARK} />
-      <path d="M43 19.6 L60 22.2" stroke="rgba(255,255,255,.55)" strokeWidth={0.8} strokeLinecap="round" />
-      <path d="M10 16.4 L27 15.8" stroke="rgba(255,255,255,.35)" strokeWidth={0.7} strokeLinecap="round" />
-      {/* piloto */}
-      <circle cx={32.2} cy={12.8} r={3.6} fill={val(c.helmet)} stroke="rgba(0,0,0,.4)" strokeWidth={0.5} />
-      <path d="M32.6 11.2 L35.7 11.2 Q35.9 13.3 34.9 14.1 L32.6 14.1 Z" fill={val(c.visor)} stroke="rgba(0,0,0,.3)" strokeWidth={0.3} />
-      <rect x={37.6} y={14} width={2.2} height={1} rx={0.4} fill={DARK} />
-      {mine && up === 'halo' && <path className="upgrade-halo" d="M28.6 15.2 Q29 8.6 33 8.4 Q36.4 8.4 39.6 15.6" fill="none" stroke={DARK} strokeWidth={1.5} strokeLinecap="round" />}
+      {/* fondo plano y suspensión delantera */}
+      <path d="M12 26 L45.6 25.6 L46 27.8 L36.4 28.6 L12 27.6 Z" fill={DARK} />
+      <path d="M43.4 20.6 L49.6 24 M43.4 23.6 L49.6 25.6" stroke={DARK} strokeWidth={0.8} />
+      {/* carrocería: cubierta motor, toma de aire, cabina y morro */}
+      <path d="M9.6 18.8 Q16 15.4 21.4 11.4 Q23.4 9.8 26 9.6 L29.6 9.8 L29.4 13.4 L28.6 17.6 L36 17.6 Q41 16.8 45.6 18.2 Q54.4 20.8 62.4 25.4 Q62.8 26.8 61.2 26.9 L52.4 24.6 L44 25.4 L34.6 26.2 L19.6 26.6 Q14.8 25.6 13.6 22.4 Z"
+        fill={body} stroke="rgba(0,0,0,.4)" strokeWidth={0.7} strokeLinejoin="round" />
+      <path d="M28.2 10.4 Q29.8 10.4 29.8 11.8 Q29.8 13.2 28.4 13.2 Q27.6 11.8 28.2 10.4 Z" fill={DARK} />
+      <rect x={24.8} y={8.8} width={3.2} height={1} rx={0.4} fill={DARK} />
+      {/* pontón lateral con su toma de aire, y brillos */}
+      <path d="M15.4 22 Q20 19.4 33.6 19.6 L35 25.8 L19.8 26.2 Q16.2 25.2 15.4 22 Z" fill="rgba(0,0,0,.16)" />
+      <path d="M33.4 19.6 L36.8 19.8 Q35.6 22 36 25 L34.6 25.6 Q33.2 22.6 33.4 19.6 Z" fill={DARK} />
+      <path d="M13.6 18.6 Q19.4 15.6 24 11.4" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={0.8} strokeLinecap="round" />
+      <path d="M17.4 21.2 Q23 20 32 20.4 M39 18.6 Q48 18.8 57.4 23.6" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={0.7} strokeLinecap="round" />
+      {/* piloto y retrovisor */}
+      <path d="M29.6 17.6 A3.3 3.3 0 1 1 35.4 17.6 Z" fill={val(c.helmet)} stroke="rgba(0,0,0,.45)" strokeWidth={0.5} />
+      <path d="M33 14.4 L35.6 14.6 Q36 16 35.4 17 L33.2 16.8 Q32.4 15.6 33 14.4 Z" fill={val(c.visor)} stroke="rgba(0,0,0,.35)" strokeWidth={0.3} />
+      <path d="M30.8 14.4 Q31.4 13.5 32.6 13.4" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth={0.5} strokeLinecap="round" />
+      <path d="M39 18 L39 16.8" stroke={DARK} strokeWidth={0.5} />
+      <rect x={37.8} y={15.6} width={2.6} height={1.5} rx={0.6} fill={body} stroke="rgba(0,0,0,.5)" strokeWidth={0.3} />
+      {mine && up === 'halo' && <path className="upgrade-halo" d="M28.8 16.6 Q29.2 11.4 33 11.4 Q36.8 11.6 38.6 17.6" fill="none" stroke={DARK} strokeWidth={1.4} strokeLinecap="round" />}
       {/* alerón delantero */}
-      <rect x={52} y={26} width={11.5} height={1.8} rx={0.6} fill={body} stroke={DARK} strokeWidth={0.5} />
-      <rect x={61.8} y={22.8} width={1.6} height={5} rx={0.4} fill={DARK} />
-      {[12.5, 50].map((cx) => (
+      <path d="M55.4 28.2 L63.4 27.8 L63.4 29 L55.4 29.4 Z" fill={DARK} />
+      <path d="M56.4 25.4 L61.6 26.4 L62.2 29 L56 29 Z" fill={body} stroke="rgba(0,0,0,.45)" strokeWidth={0.5} strokeLinejoin="round" />
+      {[8.2, 49.8].map((cx) => (
         <g key={cx} className={rain ? 'upgrade-lluvia' : undefined}>
-          <Wheel cx={cx} cy={24.2} r={cx < 30 ? 6.8 : 6.2} rim="#495057" band={rain ? '#1C7ED6' : '#E03131'} />
+          <Wheel cx={cx} cy={cx < 30 ? 24.2 : 24.8} r={cx < 30 ? 6.4 : 5.8} rim="#495057" band={rain ? '#1C7ED6' : '#E03131'} spokes />
         </g>
       ))}
     </g>
