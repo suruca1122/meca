@@ -62,6 +62,21 @@ function Wheel({ cx, cy, r, rim = '#CED4DA', band, spokes = false }: { cx: numbe
 
 const Shadow = ({ rx = 28 }: { rx?: number }) => <ellipse cx={32} cy={30.6} rx={rx} ry={1.4} fill="rgba(0,0,0,.18)" />;
 
+/** Mano abierta con los dedos hacia abajo y el pulgar a la derecha; el origen es la muñeca. */
+const Hand = ({ skin, transform }: { skin: string; transform: string }) => (
+  <g transform={transform} stroke="rgba(0,0,0,.35)" strokeWidth={0.4} strokeLinecap="round" strokeLinejoin="round">
+    <path className="avatar-skin" d="M-1.5 -.6 Q-2.5 .6 -2.4 2.4 L-2.2 4.2 Q-1.9 5 -1.2 4.7 Q-.7 5.5 0 5.1 Q.8 5.5 1.2 4.6 Q1.9 4.6 1.9 3.6 L1.9 2.7 Q3.4 3.5 3.8 2.4 Q3.8 1.6 2.6 .9 Q1.9 -.2 1.5 -.6" fill={skin} />
+    <path d="M-1.1 4.5 L-1 2.9 M0 4.9 L0 3 M1.1 4.4 L1 3" fill="none" />
+  </g>
+);
+/** Puño cerrado de lado, con los nudillos a la derecha; el origen es su centro. */
+const Fist = ({ skin, transform }: { skin: string; transform: string }) => (
+  <g transform={transform} stroke="rgba(0,0,0,.4)" strokeWidth={0.3} strokeLinecap="round">
+    <path className="avatar-skin" d="M-1.5 -1.2 Q0 -2 1.4 -1.4 Q2.1 -.4 1.8 .8 Q1.2 1.9 -.2 1.8 Q-1.7 1.6 -1.8 .2 Z" fill={skin} />
+    <path d="M1.9 -.5 L.7 -.4 M1.9 .3 L.7 .4 M-.9 -.8 Q.3 -.3 .4 1" fill="none" />
+  </g>
+);
+
 /** Avatar a pie corriendo, de lado (64×32): camiseta del color elegido y gorra del color del casco. */
 function Walker({ c }: { c: AvatarConfig }) {
   const shirt = val(c.car);
@@ -88,8 +103,8 @@ function Walker({ c }: { c: AvatarConfig }) {
       {/* brazo de atrás (el más cercano), por encima de la camiseta */}
       <path d="M30.6 11.8 L27.8 12.8 L28.1 16" {...limb} stroke={skinShade} strokeWidth={2} />
       <path d="M32.4 10 Q30.6 9.8 29 10.8 L29.7 13.7 L33 13 Q33.6 11 32.4 10 Z" fill={shirt} {...edge} />
-      <circle className="avatar-skin" cx={28.3} cy={16.8} r={1.4} fill={skin} />
-      <circle className="avatar-skin" cx={40.6} cy={13} r={1.4} fill={skin} />
+      <Fist skin={skin} transform="translate(28.3 17) rotate(80)" />
+      <Fist skin={skin} transform="translate(40.8 12.8) rotate(-35)" />
       {/* pelo; coleta por detrás si es chica */}
       {bodyOf(c) === 'chica' && <path className="hair-ponytail" d="M31.6 5.2 Q26.6 5 26.4 11 Q29 10.4 32 7.8 Z" fill={hair} />}
       <path d="M30.8 5 Q30.8 8.4 33.4 9.6 L35.6 8 L37.6 4.4 Z" fill={hair} />
@@ -121,8 +136,10 @@ function WalkerBody({ c }: { c: AvatarConfig }) {
       <path d="M18.8 79.4 Q18.6 76.6 22.4 75.8 L29.6 75.8 Q30.8 77.4 30.8 79.4 Z M45.2 79.4 Q45.4 76.6 41.6 75.8 L34.4 75.8 Q33.2 77.4 33.2 79.4 Z" fill="#fff" stroke="rgba(0,0,0,.4)" strokeWidth={0.5} strokeLinejoin="round" />
       <path d="M19 78.4 L30.7 78.4 M45 78.4 L33.3 78.4 M23.6 77 L27 77 M40.4 77 L37 77" stroke="rgba(0,0,0,.3)" strokeWidth={0.5} strokeLinecap="round" />
       {/* brazos y manos */}
-      <path className="avatar-skin" d="M16.4 61 L12.2 66.6 Q10.4 69.4 12.2 70.8 Q14.4 71.8 15.8 69.4 L20.2 63.4 Z" fill={skin} stroke="rgba(0,0,0,.25)" strokeWidth={0.5} strokeLinejoin="round" />
-      <path className="avatar-skin" d="M47.6 61 L51.8 66.6 Q53.6 69.4 51.8 70.8 Q49.6 71.8 48.2 69.4 L43.8 63.4 Z" fill={skin} stroke="rgba(0,0,0,.25)" strokeWidth={0.5} strokeLinejoin="round" />
+      <path className="avatar-skin" d="M16.4 61 L12.2 66 L15 68.2 L20.2 63.4 Z" fill={skin} stroke="rgba(0,0,0,.25)" strokeWidth={0.5} strokeLinejoin="round" />
+      <path className="avatar-skin" d="M47.6 61 L51.8 66 L49 68.2 L43.8 63.4 Z" fill={skin} stroke="rgba(0,0,0,.25)" strokeWidth={0.5} strokeLinejoin="round" />
+      <Hand skin={skin} transform="translate(13.4 67.2) rotate(36) scale(1.15)" />
+      <Hand skin={skin} transform="translate(50.6 67.2) scale(-1 1) rotate(36) scale(1.15)" />
       {/* camiseta de manga corta: mangas, tronco, cuello y pliegues */}
       <path d="M23.4 55.6 Q17.8 56.4 14.8 62 L19.8 65.4 L24 61.6 Z M40.6 55.6 Q46.2 56.4 49.2 62 L44.2 65.4 L40 61.6 Z"
         fill={shade(shirt, 0.88)} stroke="rgba(0,0,0,.3)" strokeWidth={0.7} strokeLinejoin="round" />
